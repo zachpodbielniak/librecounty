@@ -64,3 +64,32 @@ Keys become an =LcyDriveIntent= (=src/lcy-intent.h=), and =lcy_drive()= works th
 | F | gives it back |
 | Space, left Shift | hand brake, low range |
 | L | light bar and the lamps on the brush guard |
+
+** People, things and sounds
+
+| Key of a chapter | |
+|------------------+-|
+| =people= | who is there, see [[file:people.org][people]] |
+| =ears= | the one of them whose ears everything is heard with, and whose health and finds are drawn |
+| =containers= | =title=, =at= and =holds=: "muffs 1, batteries 8". Names of things are those of =data/items/items.yaml= |
+
+| Cue | |
+|-----+-|
+| =order=, =wake=, =noise= | see [[file:people.org][people]]; an order has =light: true= for a flashlight |
+| =ride= | with =car= somebody gets in, to drive, or on =seat=; without it they get out at the door of that side |
+| =air= | with =kpa= and =rate= (kPa a second): a compressor fills the tires of that car |
+| =play= | =wind=, =snarl=, =siren=, =beep=, =refused=, =accepted= or =compressor=, =from= a place, until =stop= with its =name= |
+
+A camera with =glasses: true= looks through binoculars.
+
+Somebody called Sam carries the lights =SamLight= (a spot) and =SamGlow= (a weak point light, what comes back from a lit wall) of the level.
+
+** Sound
+
+=LcyNoise= works out what the engine has no sound for: snarls, a siren, a keypad, a compressor, wind. Nothing is recorded. They go through the air of the level as shots do: round corners, through doors, with echoes.
+
+In a level whose =air-sound3d= has =microphone: ear= shots harm the ears of who plays: above 140 dB hearing goes dull for a while and rings at 5.2 kHz. =audio.hearing= and =audio.ringing= of the [[file:config.org][configuration]] turn that down or off; =muffs= among their things keep it away.
+
+Measured in =--chapter yard=: 857 shots a minute from the carbine, which has no number for that: it follows from gas, bolt and spring. After four bursts the tone stands at -40 dBFS, and 2 to 4 kHz are 40 dB down.
+
+A film is levelled: ears have room for 100 dB between wind and a rifle, a living room has not.

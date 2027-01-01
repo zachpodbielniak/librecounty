@@ -8,6 +8,7 @@
 #include "lcy-chapter.h"
 #include "lcy-config.h"
 #include "lcy-film.h"
+#include "lcy-hud.h"
 #include "lcy-intent.h"
 
 #include <raylib.h>
@@ -92,29 +93,9 @@ typedef struct
 	gboolean     report;    /* says where the cars are */
 	gint         width;
 	gint         height;
+	gfloat       hearing;
+	gfloat       ringing;
 } Showing;
-
-/* What is said, at the foot of the picture. */
-static void
-write_subtitle(
-	Font         font,
-	const gchar *who,
-	const gchar *text,
-	gint         width,
-	gint         height
-){
-	g_autofree gchar *line = NULL;
-	const gfloat      size = (gfloat)height * 0.033f;
-	Vector2           long_;
-	Vector2           at;
-
-	line = who != NULL ? g_strdup_printf ("%s:  %s", who, text) : g_strdup (text);
-	long_ = MeasureTextEx (font, line, size, 0.0f);
-	at.x = 0.5f * ((gfloat)width - long_.x);
-	at.y = (gfloat)height * 0.90f;
-	DrawTextEx (font, line, (Vector2) { at.x + 2.0f, at.y + 2.0f }, size, 0.0f, (Color) { 0, 0, 0, 200 });
-	DrawTextEx (font, line, at, size, 0.0f, (Color) { 236, 236, 230, 255 });
-}
 
 /* What a run of a chapter is for somebody who cannot see it. */
 static void
@@ -306,7 +287,9 @@ show_chapter(
 	LrgComponent               *driver;
 	gboolean                    by_hand = FALSE;
 	gboolean                    bar = FALSE;
-	Font                        font;
+	g_autoptr(LcyHud)           hud = NULL;
+	LcySession                 *session;
+	LcyActor                   *ears;
 	gdouble                     until;
 	gdouble                     began;
 	guint                       each;
@@ -317,11 +300,13 @@ show_chapter(
 	until = showing->until > 0.0 ? MIN (showing->until, lcy_chapter_get_length (chapter)) : lcy_chapter_get_length (chapter);
 	last = (guint)(until * 60.0 + 0.5);
 	each = showing->film != NULL ? 60u / showing->rate : 1u;
-	font = GetFontDefault ();
-	if (g_file_test ("/usr/share/fonts/dejavu-sans-fonts/DejaVuSans.ttf", G_FILE_TEST_EXISTS) && IsWindowReady ())
+	if (IsWindowReady ())
 	{
-		font = LoadFontEx ("/usr/share/fonts/dejavu-sans-fonts/DejaVuSans.ttf", MAX (showing->height / 24, 16), NULL, 0);
-		SetTextureFilter (font.texture, TEXTURE_FILTER_BILINEAR);
+		g_autofree gchar *data = lcy_data_folder ();
+
+		hud = lcy_hud_new (data, showing->height, error);
+		if (hud == NULL)
+			return FALSE;
 	}
 	if (showing->film != NULL)
 	{
@@ -350,6 +335,8 @@ show_chapter(
 
 	truck = lrg_world3d_find_by_name (world, "Truck");
 	driver = truck != NULL ? lrg_entity3d_get_component (truck, LRG_TYPE_MOTOR_DRIVER_COMPONENT) : NULL;
+	session = lcy_stage_get_session (stage);
+	ears = session != NULL && lcy_chapter_get_ears (chapter) != NULL ? lcy_session_get_actor (session, lcy_chapter_get_ears (chapter)) : NULL;
 	began = window != NULL ? GetTime () : 0.0;
 	/* who plays goes on after the last cue */
 	for (i = 0; i < last || (on == NULL && window != NULL); i++)
@@ -389,7 +376,25 @@ show_chapter(
 			by_hand = FALSE;
 		lcy_stage_step (stage);
 		lcy_chapter_look (chapter, stage, time, 1.0 / 60.0, &view);
-		lcy_stage_listen (stage, view.eye, view.target);
+		if (ears != NULL)
+		{
+			gfloat at[3];
+			gfloat to[3];
+
+			/* who holds a rifle hears it from there */
+			lcy_actor_get_eye (ears, at);
+			to[0] = at[0] + cosf (lcy_actor_get_yaw (ears));
+			to[1] = at[1];
+			to[2] = at[2] - sinf (lcy_actor_get_yaw (ears));
+			if (lcy_actor_get_car (ears) != NULL)
+				lcy_stage_listen (stage, view.eye, view.target);
+			else
+				lcy_stage_listen (stage, at, to);
+			if (i % 30 == 0)
+				lcy_stage_set_ears (stage, showing->hearing, showing->ringing, lcy_loot_count (lcy_session_get_loot (session), lcy_actor_get_name (ears), "muffs") > 0);
+		}
+		else
+			lcy_stage_listen (stage, view.eye, view.target);
 		if (mixer != NULL)
 		{
 			gsize              n = 0;
@@ -430,11 +435,27 @@ show_chapter(
 		lcy_stage_draw (stage, &view, on, showing->width, showing->height);
 		if (on != NULL)
 			grl_render_texture_begin (on);
+		if (lcy_chapter_is_through_glasses (chapter, time))
+			lcy_hud_draw_binoculars (hud, showing->width, showing->height);
+		if (ears != NULL)
+		{
+			lcy_hud_draw_hurt (hud, lcy_actor_get_health (ears), lcy_stage_get_hearing_loss (stage), showing->width, showing->height);
+			if (lcy_actor_is_searching (ears))
+			{
+				gfloat at[3];
+				gint   box;
+
+				lcy_actor_get_position (ears, at);
+				box = lcy_loot_find_near (lcy_session_get_loot (session), at);
+				if (box >= 0)
+					lcy_hud_draw_loot (hud, lcy_session_get_loot (session), (guint)box, showing->width, showing->height);
+			}
+		}
 		said = lcy_chapter_get_subtitle (chapter, time, &who);
 		if (on == NULL && i < 600u)
-			write_subtitle (font, NULL, "W A S D take the wheel   F gives it back   Space hand brake   Shift low range   L lamps", showing->width, showing->height * 53 / 50);
+			lcy_hud_draw_hint (hud, "W A S D take the wheel   F gives it back   Space hand brake   Shift low range   L lamps", showing->width, showing->height);
 		if (said != NULL)
-			write_subtitle (font, who, said, showing->width, showing->height);
+			lcy_hud_draw_subtitle (hud, who, said, showing->width, showing->height);
 		rlDrawRenderBatchActive ();
 		if (on != NULL)
 			grl_render_texture_end (on);
@@ -577,6 +598,8 @@ main(
 		height = chapter_name != NULL && (!hidden || bench) ? lcy_config_get_video (config)->height : 1080;
 	memset (&showing, 0, sizeof showing);
 	showing.film = film;
+	showing.hearing = (gfloat)lcy_config_get_audio (config)->hearing;
+	showing.ringing = (gfloat)lcy_config_get_audio (config)->ringing;
 	showing.stills = stills;
 	showing.every = MAX (every, 0.5);
 	showing.from = from;

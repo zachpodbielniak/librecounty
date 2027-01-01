@@ -1,0 +1,11 @@
+# patrol.rmat - a patrol car, white and dusty
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+version: 1
+name: patrol
+base_color: [0.50, 0.49, 0.45, 1]
+metallic: 0.0
+roughness: 0.5
+clearcoat: 0.3
+clearcoat_roughness: 0.4

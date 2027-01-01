@@ -1,0 +1,9 @@
+# enamel-red.rmat - painted sheet metal, red, faded
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+version: 1
+name: enamel-red
+base_color: [0.36, 0.075, 0.055, 1]
+metallic: 0
+roughness: 0.5

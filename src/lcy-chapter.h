@@ -70,6 +70,18 @@ lcy_chapter_get_length(
 );
 
 /**
+ * lcy_chapter_get_ears:
+ * @self: a chapter
+ *
+ * Returns: (transfer none) (nullable): whose ears everything is heard with; %NULL for
+ *   those of the camera
+ */
+const gchar *
+lcy_chapter_get_ears(
+	LcyChapter *self
+);
+
+/**
  * lcy_chapter_populate:
  * @self: a chapter
  * @stage: its level
@@ -128,6 +140,19 @@ lcy_chapter_look(
 	gdouble     time,
 	gdouble     delta,
 	LcyView    *view
+);
+
+/**
+ * lcy_chapter_is_through_glasses:
+ * @self: a chapter
+ * @time: seconds of the chapter
+ *
+ * Returns: whether the camera looks through binoculars then
+ */
+gboolean
+lcy_chapter_is_through_glasses(
+	LcyChapter *self,
+	gdouble     time
 );
 
 /**

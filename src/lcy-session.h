@@ -11,6 +11,7 @@
 #pragma once
 
 #include "lcy-actor.h"
+#include "lcy-loot.h"
 
 G_BEGIN_DECLS
 
@@ -49,6 +50,7 @@ typedef enum
  * @fights: whether foes are shot at
  * @searches: kneel down and search once there
  * @points: a finger out for a keypad once there
+ * @lights: their flashlight is on
  *
  * What somebody who is led has been told.
  */
@@ -65,6 +67,7 @@ typedef struct
 	gboolean     fights;
 	gboolean     searches;
 	gboolean     points;
+	gboolean     lights;
 } LcyOrder;
 
 /**
@@ -225,6 +228,35 @@ lcy_session_wake(
 );
 
 /**
+ * lcy_session_is_awake:
+ * @self: a session
+ * @nth: as of lcy_session_get_nth()
+ *
+ * Returns: whether that is an infected one that is up and after somebody
+ */
+gboolean
+lcy_session_is_awake(
+	LcySession *self,
+	guint       nth
+);
+
+/**
+ * lcy_session_set_deaf:
+ * @self: a session
+ * @name: of somebody of %LCY_MIND_INFECTED
+ * @deaf: whether noise does not wake them
+ *
+ * For one that has to wait until lcy_session_wake(): shut in somewhere, or a later wave.
+ * A hit wakes it all the same.
+ */
+void
+lcy_session_set_deaf(
+	LcySession  *self,
+	const gchar *name,
+	gboolean     deaf
+);
+
+/**
  * lcy_session_make_noise:
  * @self: a session
  * @at: (array fixed-size=3): where
@@ -238,6 +270,17 @@ lcy_session_make_noise(
 	LcySession   *self,
 	const gfloat *at,
 	gfloat        reach
+);
+
+/**
+ * lcy_session_get_loot:
+ * @self: a session
+ *
+ * Returns: (transfer none): what there is to find, and who has found what
+ */
+LcyLoot *
+lcy_session_get_loot(
+	LcySession *self
 );
 
 /**

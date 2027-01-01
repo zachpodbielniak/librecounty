@@ -1,0 +1,423 @@
+# wreck-blue.rprefab - a small car that was left behind
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Written by tools/make-places.py.
+type: prefab
+name: wreck-blue
+nodes:
+  - name: wreck-blue
+    guid: a59ed09e-464e-5b6e-a68f-949552b9887c
+    physics:
+      body: static
+      mass: 1230
+      friction: 0.4
+      shapes:
+        - {kind: box, half_extents: [1.6, 0.34, 0.85], offset: [-0.26, 0.6, 0]}
+        - {kind: box, half_extents: [0.4, 0.25, 0.75], offset: [1.62, 0.5, 0]}
+        - {kind: box, half_extents: [0.875, 0.23, 0.62], offset: [-0.7, 1.19, 0]}
+        - {kind: box, half_extents: [0.425, 0.08, 0.65], offset: [0.55, 1.1, 0], rotation: [0, 0, -31]}
+    children:
+      - name: body
+        guid: 6831cfa1-a899-5f99-a335-b68dce2ee2fa
+        visual: {kind: mesh_asset, asset: vehicles/hatchback/body.mesh.yaml, material: vehicles/wrecks/faded-blue.rmat}
+        children:
+          - name: body-trim
+            guid: ee676689-7eef-5f9d-b42e-1de2e31d744b
+            visual: {kind: mesh_asset, asset: vehicles/hatchback/body-trim.mesh.yaml, material: vehicles/common/trim.rmat}
+          - name: lining
+            guid: 38e02bf8-5e66-5fe4-8967-062bb574aaa4
+            visual: {kind: mesh_asset, asset: vehicles/hatchback/lining.mesh.yaml, material: vehicles/common/cabin-cloth.rmat}
+          - name: underbody
+            guid: b8ffee55-c4ac-5b6d-86c0-90839dea111a
+            visual: {kind: mesh_asset, asset: vehicles/hatchback/underbody.mesh.yaml, material: vehicles/common/trim.rmat}
+          - name: interior
+            guid: 1478fe4b-72f1-51d2-b4dc-b98b88b35d0b
+            visual: {kind: mesh_asset, asset: vehicles/hatchback/interior.mesh.yaml, material: vehicles/common/cabin-trim.rmat}
+          - name: engine
+            guid: 391e2f83-5a81-558e-9cb0-8c05ad017327
+            transform: {location: [1.42, 0.55, 0]}
+            visual: {kind: mesh_asset, asset: vehicles/hatchback/engine.mesh.yaml, material: vehicles/common/metal.rmat}
+          - name: windscreen
+            guid: c28dffa0-4c5f-56ca-8f76-8054ea9de773
+            transform: {location: [1.02, 0.955, 0]}
+            visual: {kind: mesh_asset, asset: vehicles/hatchback/windscreen.mesh.yaml, material: vehicles/common/glass.rmat}
+          - name: side-window-left
+            guid: 0c5bfea6-284d-59fa-afe7-c06ae62cd693
+            transform: {location: [-1.34, 1.01, -0.7]}
+            visual: {kind: mesh_asset, asset: vehicles/hatchback/side-window-left.mesh.yaml, material: vehicles/common/glass-dark.rmat}
+          - name: side-window-right
+            guid: b9c294f1-cd56-5180-baed-1d1682c4a896
+            transform: {location: [-1.34, 1.01, 0.7]}
+            visual: {kind: mesh_asset, asset: vehicles/hatchback/side-window-right.mesh.yaml, material: vehicles/common/glass-dark.rmat}
+          - name: bonnet
+            guid: e95fdbd1-8bf8-5547-9d74-77b5da6f26ae
+            transform: {location: [1.03, 0.95, 0]}
+            visual: {kind: mesh_asset, asset: vehicles/hatchback/bonnet.mesh.yaml, material: vehicles/wrecks/faded-blue.rmat}
+          - name: boot
+            guid: 15455d9c-65cf-55c6-a71e-85390e51905c
+            transform: {location: [-1.54, 1.385, 0]}
+            visual: {kind: mesh_asset, asset: vehicles/hatchback/boot.mesh.yaml, material: vehicles/wrecks/faded-blue.rmat}
+            children:
+              - name: boot-trim
+                guid: e49d9098-f471-5578-9561-4ed876409e69
+                visual: {kind: mesh_asset, asset: vehicles/hatchback/boot-trim.mesh.yaml, material: vehicles/common/trim.rmat}
+              - name: rear-window
+                guid: 7b90a4e4-5648-53a7-ad53-6335931bbe0d
+                transform: {location: [-0.12, -0.045, 0]}
+                visual: {kind: mesh_asset, asset: vehicles/hatchback/rear-window.mesh.yaml, material: vehicles/common/glass-dark.rmat}
+          - name: door-left
+            guid: caf813c0-6bed-5a11-8c9a-6b4ce2a91896
+            transform: {location: [0.82, 0.6, -0.8192]}
+            visual: {kind: mesh_asset, asset: vehicles/hatchback/door-left.mesh.yaml, material: vehicles/wrecks/faded-blue.rmat}
+            children:
+              - name: door-trim-left
+                guid: 053e6b46-05de-56b4-a798-8c521d4b25b1
+                visual: {kind: mesh_asset, asset: vehicles/hatchback/door-trim-left.mesh.yaml, material: vehicles/common/trim.rmat}
+              - name: door-window-left
+                guid: 87a0ab53-73aa-5518-9b93-cae08da20984
+                visual: {kind: mesh_asset, asset: vehicles/hatchback/door-window-left.mesh.yaml, material: vehicles/common/glass.rmat}
+              - name: mirror-left
+                guid: 37ee5950-1293-591f-87f6-dd283aea5a36
+                transform: {location: [-0.22, 0.385, 0.0192]}
+                visual: {kind: mesh_asset, asset: vehicles/common/mirror-left.mesh.yaml, material: vehicles/wrecks/faded-blue.rmat}
+                children:
+                  - name: mirror-glass-left
+                    guid: b7ecf469-d360-5566-b5f1-4d4474865dca
+                    transform: {location: [-0.031, 0.084, -0.142], rotation: [0, 0.12, 0]}
+                    visual: {kind: primitive, primitive: cube, material: vehicles/common/mirror.rmat, params: {size_x: 0.003, size_y: 0.092, size_z: 0.162}}
+          - name: door-right
+            guid: 1dcc5ee3-191b-5662-9584-072523383425
+            transform: {location: [0.82, 0.6, 0.8192]}
+            visual: {kind: mesh_asset, asset: vehicles/hatchback/door-right.mesh.yaml, material: vehicles/wrecks/faded-blue.rmat}
+            children:
+              - name: door-trim-right
+                guid: b31741fb-b444-5e7f-badb-5b0bc6bbc9a9
+                visual: {kind: mesh_asset, asset: vehicles/hatchback/door-trim-right.mesh.yaml, material: vehicles/common/trim.rmat}
+              - name: door-window-right
+                guid: 40576b6c-4a70-5727-a589-6447efdcba80
+                visual: {kind: mesh_asset, asset: vehicles/hatchback/door-window-right.mesh.yaml, material: vehicles/common/glass.rmat}
+              - name: mirror-right
+                guid: c1a31c6a-46f9-58db-b77b-80b42904a9c9
+                transform: {location: [-0.22, 0.385, -0.0192]}
+                visual: {kind: mesh_asset, asset: vehicles/common/mirror-right.mesh.yaml, material: vehicles/wrecks/faded-blue.rmat}
+                children:
+                  - name: mirror-glass-right
+                    guid: aeffdbe5-43ea-5277-afbb-4a3112772d94
+                    transform: {location: [-0.031, 0.084, 0.142], rotation: [0, -0.12, 0]}
+                    visual: {kind: primitive, primitive: cube, material: vehicles/common/mirror.rmat, params: {size_x: 0.003, size_y: 0.092, size_z: 0.162}}
+          - name: bumper-front
+            guid: 24fbf69a-77fc-52e9-8f3d-b7e6dc3a04ee
+            transform: {location: [1.655, 0.45, 0]}
+            visual: {kind: mesh_asset, asset: vehicles/hatchback/bumper-front.mesh.yaml, material: vehicles/wrecks/faded-blue.rmat}
+            children:
+              - name: bumper-trim-front
+                guid: 8062e169-59ee-5b66-b53e-5cdfc19ae672
+                visual: {kind: mesh_asset, asset: vehicles/hatchback/bumper-trim-front.mesh.yaml, material: vehicles/common/trim.rmat}
+          - name: bumper-rear
+            guid: 16c8472c-bcf1-5914-95c4-f3210e2aca3e
+            transform: {location: [-1.62, 0.45, 0]}
+            visual: {kind: mesh_asset, asset: vehicles/hatchback/bumper-rear.mesh.yaml, material: vehicles/wrecks/faded-blue.rmat}
+            children:
+              - name: bumper-trim-rear
+                guid: 2681351b-e6e1-5a00-8636-e6a67fd140ec
+                visual: {kind: mesh_asset, asset: vehicles/hatchback/bumper-trim-rear.mesh.yaml, material: vehicles/common/trim.rmat}
+          - name: headlamp-housing-left
+            guid: 2d7425b2-ef67-57d9-af5e-4e1d08d3ed08
+            transform: {location: [1.86, 0.735, -0.66]}
+            visual: {kind: mesh_asset, asset: vehicles/hatchback/headlamp-housing-left.mesh.yaml, material: vehicles/common/trim.rmat}
+          - name: headlamp-left
+            guid: cef35b68-395d-58e0-8648-8289a14490c4
+            transform: {location: [1.86, 0.735, -0.66]}
+            visual: {kind: mesh_asset, asset: vehicles/hatchback/headlamp-left.mesh.yaml, material: textures/lamp-dead-white.rmat}
+            children:
+              - name: headlamp-beam-left
+                guid: 9288b8ef-6e5c-5290-9d09-dab016a73769
+                transform: {location: [0.32, 0, 0.03], rotation: [-0.022, -1.5708, 0]}
+          - name: headlamp-high-left
+            guid: 0d59ac3b-ae85-5466-b131-6bffab01acb0
+            transform: {location: [1.86, 0.735, -0.66]}
+            visual: {kind: mesh_asset, asset: vehicles/hatchback/headlamp-high-left.mesh.yaml, material: textures/lamp-dead-white.rmat}
+            children:
+              - name: headlamp-high-beam-left
+                guid: 0a597077-32f6-50ce-9a59-6cd31a8879c5
+                transform: {location: [0.32, 0, 0.03], rotation: [-0.004, -1.5708, 0]}
+          - name: daylight-left
+            guid: 9846e605-5195-5615-a967-5a12ccf2721e
+            transform: {location: [1.86, 0.735, -0.66]}
+            visual: {kind: mesh_asset, asset: vehicles/hatchback/daylight-left.mesh.yaml, material: textures/lamp-dead-white.rmat}
+          - name: indicator-front-left
+            guid: ebded21d-9539-5cf8-8541-60579e3eea0f
+            transform: {location: [1.86, 0.735, -0.66]}
+            visual: {kind: mesh_asset, asset: vehicles/hatchback/indicator-front-left.mesh.yaml, material: textures/lamp-dead-amber.rmat}
+          - name: headlamp-lens-left
+            guid: aaee2454-b618-5ebf-9c41-1bc41f6205fb
+            transform: {location: [1.86, 0.735, -0.66]}
+            visual: {kind: mesh_asset, asset: vehicles/hatchback/headlamp-lens-left.mesh.yaml, material: vehicles/common/lens.rmat}
+          - name: headlamp-housing-right
+            guid: 8584b7b3-2a3e-55e6-b5d5-d6e9ee832065
+            transform: {location: [1.86, 0.735, 0.66]}
+            visual: {kind: mesh_asset, asset: vehicles/hatchback/headlamp-housing-right.mesh.yaml, material: vehicles/common/trim.rmat}
+          - name: headlamp-right
+            guid: 7c3fd62e-9495-5b2f-b2b4-0ea09617c209
+            transform: {location: [1.86, 0.735, 0.66]}
+            visual: {kind: mesh_asset, asset: vehicles/hatchback/headlamp-right.mesh.yaml, material: textures/lamp-dead-white.rmat}
+            children:
+              - name: headlamp-beam-right
+                guid: 9a689dba-d064-585e-9dfa-1dd981703f3a
+                transform: {location: [0.32, 0, -0.03], rotation: [-0.022, -1.5708, 0]}
+          - name: headlamp-high-right
+            guid: 745d478b-7b64-5298-9aa4-40dc14394d7b
+            transform: {location: [1.86, 0.735, 0.66]}
+            visual: {kind: mesh_asset, asset: vehicles/hatchback/headlamp-high-right.mesh.yaml, material: textures/lamp-dead-white.rmat}
+            children:
+              - name: headlamp-high-beam-right
+                guid: 7c8b3fbb-924d-5159-86b5-58d08c58d30b
+                transform: {location: [0.32, 0, -0.03], rotation: [-0.004, -1.5708, 0]}
+          - name: daylight-right
+            guid: ec1d6728-4b1d-5650-846a-bb5c18758844
+            transform: {location: [1.86, 0.735, 0.66]}
+            visual: {kind: mesh_asset, asset: vehicles/hatchback/daylight-right.mesh.yaml, material: textures/lamp-dead-white.rmat}
+          - name: indicator-front-right
+            guid: 21a24c05-5b4a-5686-bb48-7d9b153e2c33
+            transform: {location: [1.86, 0.735, 0.66]}
+            visual: {kind: mesh_asset, asset: vehicles/hatchback/indicator-front-right.mesh.yaml, material: textures/lamp-dead-amber.rmat}
+          - name: headlamp-lens-right
+            guid: 50551b96-0b94-5d38-ae75-28eadf74976f
+            transform: {location: [1.86, 0.735, 0.66]}
+            visual: {kind: mesh_asset, asset: vehicles/hatchback/headlamp-lens-right.mesh.yaml, material: vehicles/common/lens.rmat}
+          - name: tail-lamp-housing-left
+            guid: a8ec2d07-f2e0-585e-8a1d-9ef4882c376e
+            transform: {location: [-1.86, 0.85, -0.7]}
+            visual: {kind: mesh_asset, asset: vehicles/hatchback/tail-lamp-housing-left.mesh.yaml, material: vehicles/common/trim.rmat}
+          - name: tail-lamp-left
+            guid: 8cbe4ef3-6e37-5abc-b629-704d2a83855c
+            transform: {location: [-1.86, 0.85, -0.7]}
+            visual: {kind: mesh_asset, asset: vehicles/hatchback/tail-lamp-left.mesh.yaml, material: textures/lamp-dead-red.rmat}
+          - name: brake-lamp-left
+            guid: e2978aff-a2e1-55cd-800b-4aa040758b5d
+            transform: {location: [-1.86, 0.85, -0.7]}
+            visual: {kind: mesh_asset, asset: vehicles/hatchback/brake-lamp-left.mesh.yaml, material: textures/lamp-dead-red.rmat}
+          - name: indicator-rear-left
+            guid: 6fc919c2-5098-531c-9076-8188d2bf4b5a
+            transform: {location: [-1.86, 0.85, -0.7]}
+            visual: {kind: mesh_asset, asset: vehicles/hatchback/indicator-rear-left.mesh.yaml, material: textures/lamp-dead-amber.rmat}
+          - name: reversing-lamp-left
+            guid: c50ebb78-92fa-5e5c-bee4-6dafa736e1ae
+            transform: {location: [-1.86, 0.85, -0.7]}
+            visual: {kind: mesh_asset, asset: vehicles/hatchback/reversing-lamp-left.mesh.yaml, material: textures/lamp-dead-white.rmat}
+          - name: tail-lamp-lens-left
+            guid: 6ebc92e5-8658-58fa-875e-e4c8e4b129e8
+            transform: {location: [-1.86, 0.85, -0.7]}
+            visual: {kind: mesh_asset, asset: vehicles/hatchback/tail-lamp-lens-left.mesh.yaml, material: vehicles/common/lens-smoke.rmat}
+          - name: tail-lamp-housing-right
+            guid: 1b9622d9-6b8e-5ef2-9181-6dbae71ade70
+            transform: {location: [-1.86, 0.85, 0.7]}
+            visual: {kind: mesh_asset, asset: vehicles/hatchback/tail-lamp-housing-right.mesh.yaml, material: vehicles/common/trim.rmat}
+          - name: tail-lamp-right
+            guid: 5ef77253-04f5-59e2-ac1e-548738f19d1a
+            transform: {location: [-1.86, 0.85, 0.7]}
+            visual: {kind: mesh_asset, asset: vehicles/hatchback/tail-lamp-right.mesh.yaml, material: textures/lamp-dead-red.rmat}
+          - name: brake-lamp-right
+            guid: 7c32a7d9-fb13-5cf1-81aa-2c2ddb8e2398
+            transform: {location: [-1.86, 0.85, 0.7]}
+            visual: {kind: mesh_asset, asset: vehicles/hatchback/brake-lamp-right.mesh.yaml, material: textures/lamp-dead-red.rmat}
+          - name: indicator-rear-right
+            guid: a8fc08c5-1ee7-5189-873c-a2d056433cdf
+            transform: {location: [-1.86, 0.85, 0.7]}
+            visual: {kind: mesh_asset, asset: vehicles/hatchback/indicator-rear-right.mesh.yaml, material: textures/lamp-dead-amber.rmat}
+          - name: reversing-lamp-right
+            guid: 8b58a563-bfe1-5859-ac6e-bc91e83d9197
+            transform: {location: [-1.86, 0.85, 0.7]}
+            visual: {kind: mesh_asset, asset: vehicles/hatchback/reversing-lamp-right.mesh.yaml, material: textures/lamp-dead-white.rmat}
+          - name: tail-lamp-lens-right
+            guid: db6a2072-5bf0-56f3-94b3-b8c6ba47038c
+            transform: {location: [-1.86, 0.85, 0.7]}
+            visual: {kind: mesh_asset, asset: vehicles/hatchback/tail-lamp-lens-right.mesh.yaml, material: vehicles/common/lens-smoke.rmat}
+          - name: wiper-left
+            guid: 2fa9e0f7-a7f6-5a04-a20c-1494efd0c3c1
+            transform: {location: [1.0157, 0.8826, -0.6227], rotation: [-0.2233, 0, -0.7156]}
+            visual: {kind: mesh_asset, asset: vehicles/hatchback/wiper-left.mesh.yaml, material: vehicles/common/trim.rmat}
+          - name: wiper-right
+            guid: 720826c3-39f2-5262-a117-7f5d481012e3
+            transform: {location: [1.0157, 0.9737, -0.0502], rotation: [-0.0179, 0, -0.6943]}
+            visual: {kind: mesh_asset, asset: vehicles/hatchback/wiper-right.mesh.yaml, material: vehicles/common/trim.rmat}
+          - name: dashboard
+            guid: 3f4475f2-1402-593a-bf1f-9a335be515b2
+            transform: {location: [0.6, 0.945, 0]}
+            visual: {kind: mesh_asset, asset: vehicles/hatchback/dashboard.mesh.yaml, material: vehicles/common/cabin-trim.rmat}
+            children:
+              - name: gauge-revs
+                guid: d03bee19-2bff-5d6e-b2ab-b9dcb63f2517
+                transform: {location: [0.036, 0, -0.422], rotation: [0, 0, 1.45]}
+                visual: {kind: primitive, primitive: cylinder, material: vehicles/common/gauge.rmat, params: {radius: 0.046, height: 0.004}}
+              - name: gauge-speed
+                guid: 99310de6-f646-5151-b10e-0193352dc3cd
+                transform: {location: [0.036, 0, -0.298], rotation: [0, 0, 1.45]}
+                visual: {kind: primitive, primitive: cylinder, material: vehicles/common/gauge.rmat, params: {radius: 0.046, height: 0.004}}
+              - name: gauge-water
+                guid: 39fc86ca-5fec-5439-b611-4fccb8f646d8
+                transform: {location: [0.036, -0.014, -0.506], rotation: [0, 0, 1.45]}
+                visual: {kind: primitive, primitive: cylinder, material: vehicles/common/gauge.rmat, params: {radius: 0.024, height: 0.004}}
+              - name: gauge-fuel
+                guid: 66123f22-b844-57d5-9545-7ecc7bd0a498
+                transform: {location: [0.036, -0.014, -0.214], rotation: [0, 0, 1.45]}
+                visual: {kind: primitive, primitive: cylinder, material: vehicles/common/gauge.rmat, params: {radius: 0.024, height: 0.004}}
+          - name: steering-wheel
+            guid: ab6e2a74-7e17-557a-8b3d-ca238b14d756
+            transform: {location: [0.37, 0.88, -0.36], rotation: [0, 0, 1.12]}
+            visual: {kind: mesh_asset, asset: vehicles/common/steering-wheel.mesh.yaml, material: vehicles/common/cabin-leather.rmat}
+          - name: pedal-throttle
+            guid: b0f4f96f-f37a-5759-92e3-5015dfcebbbc
+            transform: {location: [0.685, 0.325, -0.265], rotation: [0, 0, -0.4]}
+            visual: {kind: mesh_asset, asset: vehicles/hatchback/pedal-throttle.mesh.yaml, material: vehicles/common/cabin-trim.rmat}
+          - name: pedal-brake
+            guid: c6773eed-4cef-5a2a-a1d5-4e19ca5fb7e3
+            transform: {location: [0.685, 0.29, -0.38], rotation: [0, 0, -0.4]}
+            visual: {kind: mesh_asset, asset: vehicles/hatchback/pedal-brake.mesh.yaml, material: vehicles/common/cabin-trim.rmat}
+          - name: gear-lever
+            guid: a99d6ff1-932d-5f60-bfaf-38f0dce8872f
+            transform: {location: [0.235, 0.605, 0]}
+            visual: {kind: mesh_asset, asset: vehicles/common/gear-lever.mesh.yaml, material: vehicles/common/cabin-leather.rmat}
+          - name: seat-left
+            guid: 545b1c36-e3cb-54c8-8ee8-64e08889fe57
+            transform: {location: [-0.115, 0.52, -0.36]}
+            visual: {kind: mesh_asset, asset: vehicles/common/seat.mesh.yaml, material: vehicles/common/cabin-cloth.rmat}
+          - name: seat-right
+            guid: c7b01040-723a-5d32-a654-7361b63dcce9
+            transform: {location: [-0.115, 0.52, 0.36]}
+            visual: {kind: mesh_asset, asset: vehicles/common/seat.mesh.yaml, material: vehicles/common/cabin-cloth.rmat}
+          - name: seat-rear
+            guid: 60287b85-c894-5a3f-8135-a981cc432093
+            transform: {location: [-1, 0.55, 0]}
+            visual: {kind: mesh_asset, asset: vehicles/hatchback/seat-rear.mesh.yaml, material: vehicles/common/cabin-cloth.rmat}
+          - name: mirror-inside
+            guid: b5a1bb74-cfc6-521b-99fe-85aa07fba3c4
+            transform: {location: [0.23, 1.335, 0]}
+            visual: {kind: mesh_asset, asset: vehicles/common/mirror-inside.mesh.yaml, material: vehicles/common/cabin-trim.rmat}
+            children:
+              - name: mirror-glass-inside
+                guid: a0d034b7-dab7-5751-bb08-5e21c5cafa8a
+                transform: {location: [-0.013, -0.065, 0], rotation: [0, 0.2, -0.1]}
+                visual: {kind: primitive, primitive: cube, material: vehicles/common/mirror.rmat, params: {size_x: 0.002, size_y: 0.05, size_z: 0.205}}
+          # where the hips of the driver belong
+          - name: driver
+            guid: 45bd97c7-20b4-5782-8d05-ab80d91d00ba
+            transform: {location: [-0.115, 0.52, -0.36]}
+          - name: exhaust-pipe
+            guid: 522bb6b0-d542-57e6-b77d-503d9da4fe83
+            visual: {kind: mesh_asset, asset: vehicles/hatchback/exhaust-pipe.mesh.yaml, material: vehicles/common/metal.rmat}
+            children:
+              # the open end; gas leaves along +X of this node
+              - name: exhaust
+                guid: c6c9d7c3-84f9-5b99-9c9e-f20d9acca4ff
+                transform: {location: [-2, 0.245, 0.52], rotation: [0, 3.1416, 0]}
+                children:
+                  - name: exhaust-gas
+                    guid: 42c3f79c-218a-55d5-9635-226968ef1102
+                    transform: {rotation: [0, 3.1416, 0]}
+      - name: hub-front-left
+        guid: acfd3584-994a-597b-9c38-ad01d5a22910
+        transform: {location: [1.3, 0.316, -0.77]}
+        children:
+          - name: wheel-front-left
+            guid: 6729da98-6911-5e0e-b643-c7a1ad5c10f1
+            children:
+              - name: rim-front-left
+                guid: 42fdc6b9-3775-58dd-80b0-ab487b685ae6
+                transform: {rotation: [0, 3.1416, 0]}
+                visual: {kind: mesh_asset, asset: vehicles/hatchback/front-rim.mesh.yaml, material: vehicles/common/alloy.rmat}
+              - name: tire-front-left
+                guid: 5538a714-7b68-567f-94a5-d6f0de222b76
+                transform: {rotation: [0, 3.1416, 0]}
+                visual: {kind: mesh_asset, asset: vehicles/hatchback/front-tire.mesh.yaml, material: vehicles/common/rubber.rmat}
+              - name: brake-disc-front-left
+                guid: 6d6e0e82-0d8e-5abb-a883-bb8bc14d4cf3
+                transform: {location: [0, 0, 0.03], rotation: [0, 3.1416, 0]}
+                visual: {kind: mesh_asset, asset: vehicles/hatchback/front-disc.mesh.yaml, material: vehicles/common/metal.rmat}
+          - name: caliper-front-left
+            guid: 4366fddf-f737-5667-90a4-505d1c965231
+            transform: {location: [0, 0, 0.03], rotation: [0, 0, 3.1416]}
+            visual: {kind: mesh_asset, asset: vehicles/hatchback/front-caliper.mesh.yaml, material: vehicles/common/metal.rmat}
+      - name: suspension-front-left
+        guid: b7275bdc-7298-5729-b546-d404ad3f1175
+        transform: {location: [1.3, 0.316, -0.77], rotation: [0, 3.1416, 0]}
+        visual: {kind: mesh_asset, asset: vehicles/common/suspension-front.mesh.yaml, material: vehicles/common/metal.rmat}
+      - name: hub-front-right
+        guid: fd02e732-e4e5-53f4-847d-7fcff26722ad
+        transform: {location: [1.3, 0.316, 0.77]}
+        children:
+          - name: wheel-front-right
+            guid: d8ac7740-2d7f-5b27-ba5e-5aedf376fd7a
+            children:
+              - name: rim-front-right
+                guid: 2e533b59-efb7-5abb-a795-0b3856d5fbe1
+                visual: {kind: mesh_asset, asset: vehicles/hatchback/front-rim.mesh.yaml, material: vehicles/common/alloy.rmat}
+              - name: tire-front-right
+                guid: 7eb081dd-2241-5e9f-8c1d-ee8253a2d5dc
+                visual: {kind: mesh_asset, asset: vehicles/hatchback/front-tire.mesh.yaml, material: vehicles/common/rubber.rmat}
+              - name: brake-disc-front-right
+                guid: 21085b2e-d5f9-53d5-9324-ad623912f7a5
+                transform: {location: [0, 0, -0.03]}
+                visual: {kind: mesh_asset, asset: vehicles/hatchback/front-disc.mesh.yaml, material: vehicles/common/metal.rmat}
+          - name: caliper-front-right
+            guid: ed547190-5104-522a-a57a-16e8b088bf75
+            transform: {location: [0, 0, -0.03], rotation: [0, 0, 3.1416]}
+            visual: {kind: mesh_asset, asset: vehicles/hatchback/front-caliper.mesh.yaml, material: vehicles/common/metal.rmat}
+      - name: suspension-front-right
+        guid: 7e2a464d-47d3-554d-a3b9-a6c1714414c9
+        transform: {location: [1.3, 0.316, 0.77]}
+        visual: {kind: mesh_asset, asset: vehicles/common/suspension-front.mesh.yaml, material: vehicles/common/metal.rmat}
+      - name: hub-rear-left
+        guid: 0790ecf7-6840-5fb8-a87c-64e699639278
+        transform: {location: [-1.3, 0.316, -0.77]}
+        children:
+          - name: wheel-rear-left
+            guid: 510b4b0f-d9df-52d8-8bd4-36caa87cf738
+            children:
+              - name: rim-rear-left
+                guid: ac556984-cff1-5f94-89e7-c649ea123b48
+                transform: {rotation: [0, 3.1416, 0]}
+                visual: {kind: mesh_asset, asset: vehicles/hatchback/rear-rim.mesh.yaml, material: vehicles/common/alloy.rmat}
+              - name: tire-rear-left
+                guid: 5c531a92-b6b2-5672-9603-0f1cb9d5fd1a
+                transform: {rotation: [0, 3.1416, 0]}
+                visual: {kind: mesh_asset, asset: vehicles/hatchback/rear-tire.mesh.yaml, material: vehicles/common/rubber.rmat}
+              - name: brake-disc-rear-left
+                guid: f112050c-da76-5eb9-a2a0-808f34dffb18
+                transform: {location: [0, 0, 0.03], rotation: [0, 3.1416, 0]}
+                visual: {kind: mesh_asset, asset: vehicles/hatchback/rear-disc.mesh.yaml, material: vehicles/common/metal.rmat}
+          - name: caliper-rear-left
+            guid: 3b124048-d3e5-520f-b69e-d4d401e3d5e6
+            transform: {location: [0, 0, 0.03], rotation: [0, 0, 3.1416]}
+            visual: {kind: mesh_asset, asset: vehicles/hatchback/rear-caliper.mesh.yaml, material: vehicles/common/metal.rmat}
+      - name: suspension-rear-left
+        guid: c7043020-17f9-5b20-9b28-809fc1d6b5b9
+        transform: {location: [-1.3, 0.316, -0.77], rotation: [0, 3.1416, 0]}
+        visual: {kind: mesh_asset, asset: vehicles/common/suspension-rear.mesh.yaml, material: vehicles/common/metal.rmat}
+      - name: hub-rear-right
+        guid: 5d3bd074-22c9-5fce-bede-29b483a20bac
+        transform: {location: [-1.3, 0.316, 0.77]}
+        children:
+          - name: wheel-rear-right
+            guid: 3fe909c8-47d5-5f0c-8e5c-ad391c3a9cde
+            children:
+              - name: rim-rear-right
+                guid: 353ae07e-2175-5eb5-8752-01c37d61099b
+                visual: {kind: mesh_asset, asset: vehicles/hatchback/rear-rim.mesh.yaml, material: vehicles/common/alloy.rmat}
+              - name: tire-rear-right
+                guid: 8b3a10af-1d20-5ae9-9801-219ea6cf46de
+                visual: {kind: mesh_asset, asset: vehicles/hatchback/rear-tire.mesh.yaml, material: vehicles/common/rubber.rmat}
+              - name: brake-disc-rear-right
+                guid: 4861752b-60c3-59f4-8ba5-de4a473a10d2
+                transform: {location: [0, 0, -0.03]}
+                visual: {kind: mesh_asset, asset: vehicles/hatchback/rear-disc.mesh.yaml, material: vehicles/common/metal.rmat}
+          - name: caliper-rear-right
+            guid: 6ba69675-7a62-5982-b311-d206f35e50cf
+            transform: {location: [0, 0, -0.03], rotation: [0, 0, 3.1416]}
+            visual: {kind: mesh_asset, asset: vehicles/hatchback/rear-caliper.mesh.yaml, material: vehicles/common/metal.rmat}
+      - name: suspension-rear-right
+        guid: 250a81c7-345a-527e-a620-276c1e50ad3f
+        transform: {location: [-1.3, 0.316, 0.77]}
+        visual: {kind: mesh_asset, asset: vehicles/common/suspension-rear.mesh.yaml, material: vehicles/common/metal.rmat}

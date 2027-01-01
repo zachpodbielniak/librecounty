@@ -32,3 +32,11 @@ Single trees and stones are thrown by =tools/scatter.sh=: it prints the =points=
 - Trees, stones and bushes of =lake= have bodies and give way (=solid-plants=, =plants-give= of =landscape3d=): branches bend, and break off and fall when they are bent too far. =levels/branches.rlevel= is a place to look at just that.
 - Nothing is heard yet when a branch breaks; the landscape tells of it with =snapped=.
 - =ray_tracing= is off in all levels: on an Iris Xe its reflections come out as coloured dots on dark paint.
+
+** Buildings
+
+=tools/make-places.py= writes =data/places/*.rprefab= and the meshes beside them: one for each material, whatever number of boxes a place is made of, with texture coordinates in metres. It also strips =data/vehicles/wrecks/= from cars of the engine. Change the program and run it again; do not edit what it writes.
+
+| Place | Levels |
+|-------+--------|
+| =station= | =station.rlevel= at dusk, =station-night.rlevel= |

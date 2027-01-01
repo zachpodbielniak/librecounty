@@ -1,0 +1,9 @@
+# galvanized.rmat - fence posts
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+version: 1
+name: galvanized
+base_color: [0.46, 0.47, 0.48, 1]
+metallic: 0.8
+roughness: 0.55

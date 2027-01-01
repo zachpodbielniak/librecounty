@@ -20,7 +20,11 @@ typedef enum
 	CUE_LAMPS,      /* lamps that follow no switch */
 	CUE_ORDER,      /* somebody is told what to do */
 	CUE_WAKE,       /* one of the infected has noticed something */
-	CUE_NOISE       /* something is heard */
+	CUE_NOISE,      /* something is heard */
+	CUE_RIDE,       /* somebody gets into a car, or out */
+	CUE_AIR,        /* a compressor fills tires */
+	CUE_PLAY,       /* a sound begins */
+	CUE_STOP        /* and ends */
 } CueKind;
 
 typedef struct
@@ -42,8 +46,25 @@ typedef struct
 	gchar    *faction;
 	LcyMind   mind;
 	gboolean  awake;
+	gboolean  deaf;
 	gdouble   tough;
 } Role;
+
+/* Something to search. */
+typedef struct
+{
+	gchar  *title;
+	gfloat  at[3];
+	gchar  *holds;          /* "muffs 1, batteries 4" */
+} Box;
+
+/* A compressor at work. */
+typedef struct
+{
+	gchar   *car;
+	gdouble  to;            /* kPa */
+	gdouble  rate;          /* kPa a second */
+} Airing;
 
 typedef enum
 {
@@ -61,6 +82,7 @@ typedef struct
 	gfloat      to[3];      /* what it looks at, the same way */
 	gfloat      fov;
 	gboolean    looks;      /* a fixed one that turns after @of */
+	gboolean    glasses;    /* through binoculars */
 } Camera;
 
 typedef struct
@@ -76,11 +98,14 @@ struct _LcyChapter
 	GObject    parent_instance;
 
 	gchar     *level;
+	gchar     *ears;
 	gdouble    length;
 	GArray    *cues;
 	GArray    *cameras;
 	GArray    *lines;
 	GArray    *roles;
+	GArray    *boxes;
+	GArray    *airing;      /* tires that are being filled */
 
 	/* of the camera that follows */
 	guint      shot;
@@ -103,6 +128,21 @@ cue_clear(
 	g_free (cue->component);
 	g_free (cue->property);
 	g_free (cue->value);
+}
+
+static void
+box_clear(
+	gpointer data
+){
+	g_free (((Box *)data)->title);
+	g_free (((Box *)data)->holds);
+}
+
+static void
+airing_clear(
+	gpointer data
+){
+	g_free (((Airing *)data)->car);
 }
 
 static void
@@ -138,10 +178,13 @@ lcy_chapter_finalize(
 
 	self = LCY_CHAPTER (object);
 	g_free (self->level);
+	g_free (self->ears);
 	g_array_unref (self->cues);
 	g_array_unref (self->cameras);
 	g_array_unref (self->lines);
 	g_array_unref (self->roles);
+	g_array_unref (self->boxes);
+	g_array_unref (self->airing);
 	G_OBJECT_CLASS (lcy_chapter_parent_class)->finalize (object);
 }
 
@@ -164,6 +207,10 @@ lcy_chapter_init(
 	g_array_set_clear_func (self->lines, line_clear);
 	self->roles = g_array_new (FALSE, TRUE, sizeof (Role));
 	g_array_set_clear_func (self->roles, role_clear);
+	self->boxes = g_array_new (FALSE, TRUE, sizeof (Box));
+	g_array_set_clear_func (self->boxes, box_clear);
+	self->airing = g_array_new (FALSE, TRUE, sizeof (Airing));
+	g_array_set_clear_func (self->airing, airing_clear);
 	self->shot = G_MAXUINT;
 }
 
@@ -259,6 +306,14 @@ has_only(
 }
 
 static gboolean
+get_flag(
+	YamlMapping *mapping,
+	const gchar *key
+){
+	return g_strcmp0 (get_text (mapping, key), "true") == 0;
+}
+
+static gboolean
 complain(
 	GError      **error,
 	const gchar  *place,
@@ -268,13 +323,6 @@ complain(
 	return FALSE;
 }
 
-static gboolean
-get_flag(
-	YamlMapping *mapping,
-	const gchar *key
-){
-	return g_strcmp0 (get_text (mapping, key), "true") == 0;
-}
 
 /* "{at: 3, order: Mara, go: [[1, 2], [4, 2]], pace: 1.4, fights: true}": all of what
  * somebody does from then on */
@@ -322,6 +370,38 @@ read_order(
 	cue->order.fights = get_flag (mapping, "fights");
 	cue->order.searches = get_flag (mapping, "searches");
 	cue->order.points = get_flag (mapping, "points");
+	cue->order.lights = get_flag (mapping, "light");
+	return TRUE;
+}
+
+/* "{title: Counter, at: [3, 1, 2], holds: muffs 1, batteries 4}" */
+static gboolean
+read_box(
+	LcyChapter   *self,
+	YamlMapping  *mapping,
+	const gchar  *place,
+	GError      **error
+){
+	Box           box;
+	g_auto(GStrv) lots = NULL;
+	guint         i;
+
+	memset (&box, 0, sizeof box);
+	if (!has_only (mapping, "title at holds", place, error))
+		return FALSE;
+	if (get_text (mapping, "title") == NULL || get_text (mapping, "holds") == NULL || !get_point (mapping, "at", box.at))
+		return complain (error, place, "a container has a title, a place at, and what it holds");
+	lots = g_strsplit (get_text (mapping, "holds"), ",", -1);
+	for (i = 0; lots[i] != NULL; i++)
+	{
+		const gchar *number = strrchr (g_strstrip (lots[i]), ' ');
+
+		if (number == NULL || g_ascii_strtoull (number + 1, NULL, 10) == 0)
+			return complain (error, place, "holds is a list of things, each with how many: \"muffs 1, batteries 4\"");
+	}
+	box.title = g_strdup (get_text (mapping, "title"));
+	box.holds = g_strdup (get_text (mapping, "holds"));
+	g_array_append_val (self->boxes, box);
 	return TRUE;
 }
 
@@ -337,7 +417,7 @@ read_role(
 	const gchar *mind;
 
 	memset (&role, 0, sizeof role);
-	if (!has_only (mapping, "name faction mind awake tough", place, error))
+	if (!has_only (mapping, "name faction mind awake tough deaf", place, error))
 		return FALSE;
 	if (get_text (mapping, "name") == NULL || get_text (mapping, "faction") == NULL)
 		return complain (error, place, "somebody has a name and a faction");
@@ -352,6 +432,7 @@ read_role(
 	if (!get_number (mapping, "tough", &role.tough) || role.tough < 0.0)
 		return complain (error, place, "tough is a number, 1 for a person, 0 for who cannot be hurt");
 	role.awake = get_flag (mapping, "awake");
+	role.deaf = get_flag (mapping, "deaf");
 	role.name = g_strdup (get_text (mapping, "name"));
 	role.faction = g_strdup (get_text (mapping, "faction"));
 	g_array_append_val (self->roles, role);
@@ -371,7 +452,7 @@ read_cue(
 	g_auto(GStrv) parts = NULL;
 
 	memset (&cue, 0, sizeof cue);
-	if (!has_only (mapping, "at set tires lamps to kpa order go pace follow look low ready fights searches points wake noise reach", place, error))
+	if (!has_only (mapping, "at set tires lamps to kpa order go pace follow look low ready fights searches points wake noise reach ride car seat light air rate play name stop from", place, error))
 		return FALSE;
 	if (!get_number (mapping, "at", &cue.at) || cue.at < 0.0)
 		return complain (error, place, "at is a number of seconds");
@@ -388,6 +469,49 @@ read_cue(
 	{
 		cue.kind = CUE_WAKE;
 		cue.entity = g_strdup (what);
+		g_array_append_val (self->cues, cue);
+		return TRUE;
+	}
+	if ((what = get_text (mapping, "stop")) != NULL)
+	{
+		cue.kind = CUE_STOP;
+		cue.entity = g_strdup (what);
+		g_array_append_val (self->cues, cue);
+		return TRUE;
+	}
+	if ((what = get_text (mapping, "play")) != NULL)
+	{
+		static const gchar *const names[] = { "wind", "snarl", "siren", "beep", "refused", "accepted", "compressor" };
+		guint                     i;
+
+		for (i = 0; i < G_N_ELEMENTS (names) && !g_str_equal (names[i], what); i++)
+			;
+		if (i == G_N_ELEMENTS (names) || !yaml_mapping_has_member (mapping, "from") || !get_point (mapping, "from", cue.place))
+			return complain (error, place, "play is wind, snarl, siren, beep, refused, accepted or compressor, and from is where");
+		cue.kind = CUE_PLAY;
+		cue.number = (gdouble)i;
+		cue.entity = g_strdup (get_text (mapping, "name") != NULL ? get_text (mapping, "name") : what);
+		g_array_append_val (self->cues, cue);
+		return TRUE;
+	}
+	if ((what = get_text (mapping, "air")) != NULL)
+	{
+		cue.kind = CUE_AIR;
+		cue.place[0] = 6.0f;
+		if (!get_number (mapping, "kpa", &cue.number) || cue.number < 5.0 || cue.number > 1000.0)
+			return complain (error, place, "kpa is the air the tires are to have, 5 to 1000");
+		if (get_text (mapping, "rate") != NULL)
+			cue.place[0] = (gfloat)g_ascii_strtod (get_text (mapping, "rate"), NULL);
+		cue.entity = g_strdup (what);
+		g_array_append_val (self->cues, cue);
+		return TRUE;
+	}
+	if ((what = get_text (mapping, "ride")) != NULL)
+	{
+		cue.kind = CUE_RIDE;
+		cue.entity = g_strdup (what);
+		cue.value = g_strdup (get_text (mapping, "car"));
+		cue.property = g_strdup (get_text (mapping, "seat"));
 		g_array_append_val (self->cues, cue);
 		return TRUE;
 	}
@@ -448,7 +572,7 @@ read_camera(
 	gdouble      fov;
 
 	memset (&camera, 0, sizeof camera);
-	if (!has_only (mapping, "from kind of eye to fov looks", place, error))
+	if (!has_only (mapping, "from kind of eye to fov looks glasses", place, error))
 		return FALSE;
 	kind = get_text (mapping, "kind");
 	if (g_strcmp0 (kind, "chase") == 0)
@@ -473,6 +597,7 @@ read_camera(
 	if (!get_point (mapping, "eye", camera.eye) || !get_point (mapping, "to", camera.to))
 		return complain (error, place, "eye and to are three numbers each");
 	camera.fov = (gfloat)fov;
+	camera.glasses = get_flag (mapping, "glasses");
 	camera.looks = g_strcmp0 (get_text (mapping, "looks"), "true") == 0;
 	if (get_text (mapping, "of") == NULL && (camera.kind != CAMERA_FIXED || camera.looks))
 		return complain (error, place, "of names whom it follows");
@@ -536,7 +661,7 @@ read_list(
 		if (!read (self, yaml_node_get_mapping (item), place, error))
 			return FALSE;
 	}
-	return list != NULL || complain (error, name, "cues, cameras, lines and people are lists");
+	return list != NULL || complain (error, name, "cues, cameras, lines, people and containers are lists");
 }
 
 static gint
@@ -576,9 +701,10 @@ lcy_chapter_new_from_data(
 		return NULL;
 	}
 	mapping = yaml_node_get_mapping (root);
-	if (!has_only (mapping, "level length cues cameras lines people", name, error))
+	if (!has_only (mapping, "level length cues cameras lines people containers ears", name, error))
 		return NULL;
 	self->level = g_strdup (get_text (mapping, "level"));
+	self->ears = g_strdup (get_text (mapping, "ears"));
 	if (self->level == NULL)
 	{
 		(void)complain (error, name, "level names a level");
@@ -591,7 +717,8 @@ lcy_chapter_new_from_data(
 		return NULL;
 	}
 	if (!read_list (self, mapping, "cues", read_cue, name, error) || !read_list (self, mapping, "cameras", read_camera, name, error)
-	    || !read_list (self, mapping, "lines", read_line, name, error) || !read_list (self, mapping, "people", read_role, name, error))
+	    || !read_list (self, mapping, "lines", read_line, name, error) || !read_list (self, mapping, "people", read_role, name, error)
+	    || !read_list (self, mapping, "containers", read_box, name, error))
 		return NULL;
 	if (self->cameras->len == 0)
 	{
@@ -700,6 +827,25 @@ do_cue(
 	GType         type;
 	guint         i;
 
+	if (cue->kind == CUE_PLAY)
+		lcy_stage_play (stage, cue->entity, (LcyNoiseKind)(gint)cue->number, cue->place);
+	if (cue->kind == CUE_STOP)
+		lcy_stage_stop (stage, cue->entity);
+	if (cue->kind == CUE_PLAY || cue->kind == CUE_STOP)
+		return TRUE;
+	if (cue->kind == CUE_RIDE)
+	{
+		LcyActor *actor = lcy_stage_get_session (stage) != NULL ? lcy_session_get_actor (lcy_stage_get_session (stage), cue->entity) : NULL;
+
+		entity = cue->value != NULL ? lrg_world3d_find_by_name (lcy_stage_get_world (stage), cue->value) : NULL;
+		if (actor == NULL || (cue->value != NULL && entity == NULL))
+		{
+			g_set_error (error, LCY_CONFIG_ERROR, LCY_CONFIG_ERROR_KEY, "%s cannot ride in %s: one of them is not here", cue->entity, cue->value != NULL ? cue->value : "nothing");
+			return FALSE;
+		}
+		lcy_actor_ride (actor, entity, cue->property);
+		return TRUE;
+	}
 	if (cue->kind == CUE_ORDER || cue->kind == CUE_WAKE || cue->kind == CUE_NOISE)
 	{
 		LcySession *session = lcy_stage_get_session (stage);
@@ -754,6 +900,48 @@ do_cue(
 	return set_from_text (G_OBJECT (component), cue, error);
 }
 
+const gchar *
+lcy_chapter_get_ears(
+	LcyChapter *self
+){
+	g_return_val_if_fail (LCY_IS_CHAPTER (self), NULL);
+
+	return self->ears;
+}
+
+/* A little more air in tires that hang on a compressor; drops those that are full. */
+static void
+fill_tires(
+	LcyChapter *self,
+	LcyStage   *stage,
+	gdouble     delta
+){
+	guint i;
+	guint k;
+
+	for (i = self->airing->len; i-- > 0;)
+	{
+		const Airing    *airing = &g_array_index (self->airing, Airing, i);
+		LrgEntity3D     *entity = lrg_world3d_find_by_name (lcy_stage_get_world (stage), airing->car);
+		LrgComponent    *motor = entity != NULL ? lrg_entity3d_get_component (entity, LRG_TYPE_MOTOR_VEHICLE_COMPONENT) : NULL;
+		LrgMotorVehicle *vehicle = motor != NULL ? lrg_motor_vehicle_component_get_vehicle (LRG_MOTOR_VEHICLE_COMPONENT (motor)) : NULL;
+		gboolean         full = TRUE;
+
+		for (k = 0; vehicle != NULL && k < 4; k++)
+		{
+			LrgTire      *tire = lrg_motor_vehicle_get_tire (vehicle, k / 2u, k % 2u);
+			const gdouble now = lrg_tire_get_pressure (tire);
+
+			if (now >= airing->to)
+				continue;
+			(void)lrg_tire_set_pressure (tire, MIN (now + airing->rate * delta, airing->to));
+			full = FALSE;
+		}
+		if (full)
+			g_array_remove_index (self->airing, i);
+	}
+}
+
 gboolean
 lcy_chapter_populate(
 	LcyChapter  *self,
@@ -778,6 +966,24 @@ lcy_chapter_populate(
 		if (actor == NULL)
 			return FALSE;
 		lcy_actor_set_toughness (actor, (gfloat)role->tough);
+		lcy_session_set_deaf (session, role->name, role->deaf);
+	}
+	for (i = 0; i < self->boxes->len; i++)
+	{
+		const Box     *box = &g_array_index (self->boxes, Box, i);
+		g_auto(GStrv)  lots = NULL;
+		guint          number;
+		guint          k;
+
+		number = lcy_loot_add_container (lcy_session_get_loot (session), box->title, box->at);
+		lots = g_strsplit (box->holds, ",", -1);
+		for (k = 0; lots[k] != NULL; k++)
+		{
+			gchar *count = strrchr (g_strstrip (lots[k]), ' ');
+
+			*count = '\0';
+			lcy_loot_put (lcy_session_get_loot (session), number, lots[k], (guint)g_ascii_strtoull (count + 1, NULL, 10));
+		}
 	}
 	lcy_stage_set_session (stage, session);
 	return TRUE;
@@ -799,9 +1005,21 @@ lcy_chapter_play(
 		const Cue *cue;
 
 		cue = &g_array_index (self->cues, Cue, i);
-		if (cue->at >= from && cue->at < to && !do_cue (cue, stage, error))
+		if (cue->at < from || cue->at >= to)
+			continue;
+		if (cue->kind == CUE_AIR)
+		{
+			Airing airing;
+
+			airing.car = g_strdup (cue->entity);
+			airing.to = cue->number;
+			airing.rate = (gdouble)cue->place[0];
+			g_array_append_val (self->airing, airing);
+		}
+		else if (!do_cue (cue, stage, error))
 			return FALSE;
 	}
+	fill_tires (self, stage, to - from);
 	return TRUE;
 }
 
@@ -891,6 +1109,21 @@ lcy_chapter_look(
 	memcpy (view->target, target, sizeof target);
 	view->fov = camera->fov;
 	view->cut = cut;
+}
+
+gboolean
+lcy_chapter_is_through_glasses(
+	LcyChapter *self,
+	gdouble     time
+){
+	gboolean glasses = FALSE;
+	guint    i;
+
+	g_return_val_if_fail (LCY_IS_CHAPTER (self), FALSE);
+
+	for (i = 0; i < self->cameras->len && g_array_index (self->cameras, Camera, i).from <= time; i++)
+		glasses = g_array_index (self->cameras, Camera, i).glasses;
+	return glasses;
 }
 
 const gchar *

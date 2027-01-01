@@ -1,0 +1,9 @@
+# enamel-green.rmat - a dumpster
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+version: 1
+name: enamel-green
+base_color: [0.07, 0.15, 0.10, 1]
+metallic: 0
+roughness: 0.6

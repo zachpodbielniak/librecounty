@@ -1,0 +1,20 @@
+# rust.texture.yaml - steel that was painted once
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+version: 1
+name: rust
+seed: 14
+plane_size: 2
+height_scale: 0.0025
+tileable: true
+nodes:
+  - {id: here, type: position}
+  - {id: patch, type: fbm, params: {octaves: 6, gain: 0.58, seed: 3}, inputs: {position: here.position, scale: 3.1}}
+  - {id: fine, type: fbm, params: {octaves: 5, seed: 8}, inputs: {position: here.position, scale: 46}}
+  - {id: eaten, type: smoothstep, inputs: {edge0: 0.42, edge1: 0.56, x: patch.out}}
+  - {id: both, type: blend, inputs: {a: "#5b3a26", b: "#6e6459", t: eaten.out}}
+  - {id: speck, type: remap, inputs: {in: fine.out, in_min: 0.25, in_max: 0.75, out_min: 0.68, out_max: 1.25}}
+  - {id: colour, type: mul, inputs: {a: both.out, b: speck.out}}
+  - {id: bump, type: lerp, inputs: {a: eaten.out, b: fine.out, t: 0.5}}
+  - {id: out, type: pbr_output, inputs: {albedo: colour.out, roughness: 0.84, height: bump.out}}

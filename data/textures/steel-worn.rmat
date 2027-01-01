@@ -1,0 +1,9 @@
+# steel-worn.rmat - worn steel
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+version: 1
+name: steel-worn
+base_color: [0.42, 0.42, 0.41, 1]
+metallic: 0.9
+roughness: 0.48

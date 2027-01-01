@@ -1,0 +1,13 @@
+# chainlink.rmat - a fence of wire
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+version: 1
+name: chainlink
+base_color: [1, 1, 1, 1]
+metallic: 0.6
+roughness: 0.5
+double_sided: true
+blend: cutout
+alpha_cutoff: 0.4
+textures: {albedo: chainlink.png}

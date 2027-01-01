@@ -59,10 +59,10 @@ show-config:
 # --- tests, install --------------------------------------------------------
 
 tests: $(GAME) $(TEST_BIN)
-	@# side by side, and each says what it has to say when it is done
-	@for t in $(TEST_BIN); do ( LRG_EXTERNAL_EDITOR=none $$t -q > $$t.log 2>&1; echo $$? > $$t.status ) & done; wait; \
-	bad=0; for t in $(TEST_BIN); do echo "  TEST    $$t"; cat $$t.log; [ "$$(cat $$t.status)" = 0 ] || { echo "FAILED  $$t"; bad=1; }; done; \
-	[ $$bad = 0 ] && echo "all tests passed"
+	@# each case is a run of its own, some of them side by side; xargs fails when one does
+	@for t in $(TEST_BIN); do for c in $$($$t -l | sed -n "s|^\# /|/|p"); do echo "$$t $$c"; done; done | \
+	xargs -P 6 -L 1 sh -c 'n=$$(echo "$$1" | tr / _); LRG_EXTERNAL_EDITOR=none "$$0" -q -p "$$1" > "$$0$$n.log" 2>&1 && echo "  ok      $$1" || { echo "  FAILED  $$1"; tail -5 "$$0$$n.log"; exit 1; }'
+	@echo "all tests passed"
 
 test: tests
 

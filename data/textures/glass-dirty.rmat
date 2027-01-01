@@ -1,0 +1,13 @@
+# glass-dirty.rmat - a pane nobody cleans
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+version: 1
+name: glass-dirty
+base_color: [0.72, 0.74, 0.70, 1]
+metallic: 0
+roughness: 0.12
+transmission: 0.82
+ior: 1.5
+thin_walled: true
+blend: alpha

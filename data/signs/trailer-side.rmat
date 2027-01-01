@@ -1,0 +1,10 @@
+# trailer-side.rmat - a sign
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+version: 1
+name: trailer-side
+base_color: [1, 1, 1, 1]
+metallic: 0
+roughness: 0.6
+textures: {albedo: trailer-side.png}

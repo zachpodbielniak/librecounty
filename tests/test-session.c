@@ -72,7 +72,7 @@ test_fight(
 		stage = open_yard (&chapter);
 		session = lcy_stage_get_session (stage);
 		g_assert_cmpuint (lcy_session_get_n_actors (session), ==, 7);
-		play (stage, chapter, 0, 14 * 60);
+		play (stage, chapter, 0, 18 * 60);
 		for (i = 0; i < 7; i++)
 			lcy_actor_get_position (lcy_session_get_nth (session, i), ends[run][i]);
 		g_test_message ("%u of 5 infected and %u of 2 wayfarers stand", lcy_session_count (session, "infected"), lcy_session_count (session, "wayfarers"));

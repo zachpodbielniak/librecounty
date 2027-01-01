@@ -1,0 +1,153 @@
+# station.rlevel - the gas station, the sun just gone
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+type: level
+name: station
+default_view: 3d
+materials: {wounds: on, bleeding: on, living: on, trajectory: on, handling: on, flames: on}
+environment:
+  sky: {source: equirect, path: levels/lake.backdrop.yaml}
+  ibl: {enabled: true, resolution: 512}
+  ambient: {color: [0.26, 0.29, 0.36], intensity: 1.0}
+  fog: {enabled: true, type: exponential, color: [0.62, 0.56, 0.50, 0.96], density: 0.004, sky: 0.8}
+  render_quality: {level: photoreal, ray_tracing: false, exposure_compensation: 0.0}
+nodes:
+  - name: Sun
+    visual: {kind: light, params: {light_type: directional, cast_shadows: true, intensity: 1.0}}
+  - name: Land
+    components:
+      - {type: landscape3d, props: {landscape-path: landscape/station.landscape.yaml, solid: true, solid-plants: true, plants-give: true, wind: "1.4 0 0.6"}}
+  - name: Station
+    prefab: {source: places/station.rprefab, storage: reference}
+  - name: Patrol
+    transform: {location: [-15.5, 0.05, 1.5], rotation: [0, 0.9, 0]}
+    prefab: {source: vehicles/wrecks/patrol.rprefab, storage: reference}
+  - name: WreckBlue
+    transform: {location: [6.9, 0.05, 0.2], rotation: [0, 2.9, 0]}
+    prefab: {source: vehicles/wrecks/wreck-blue.rprefab, storage: reference}
+  - name: WreckSand
+    transform: {location: [32, 0, 15.6], rotation: [0, -0.5, 0]}
+    prefab: {source: vehicles/wrecks/wreck-sand.rprefab, storage: reference}
+  - name: Blood
+    components:
+      - {type: wounds3d, props: {ground: concrete, level: little, most-drops: 96, most-stains: 500, most-pools: 12, most-people: 6, smears: off}}
+  # off the road and in front of the pumps
+  - name: Track
+    components:
+      - {type: drive-line3d, props: {width: 4, points: "-120 0 18.5; -90 0 18.5; -60 0 18.5; -40 0 18; -28 0 15; -18 0 11; -8 0 9.2; 2 0 9; 9 0 9"}}
+  - name: Air
+    transform: {location: [-3, 4, 0]}
+    components:
+      - {type: air-sound3d, props: {size-x: 84, size-y: 12, size-z: 52, cell: 1, live-cell: 0.5, microphone: ear, loudest: 122, ears: speakers, ringing: 34, ringing-delay: 1.6, ringing-beat: 2.5, recovery: 240}}
+  - name: Truck
+    transform: {location: [-76, 0.5, 18.5], rotation: [0, 0, 0]}
+    prefab: {source: vehicles/ridgeback/ridgeback.rprefab, storage: reference, overrides: [components/+motor-driver3d]}
+    components:
+      - {type: motor-driver3d, props: {line: Track, job: rest, most: 9, aside: 2, faster: 1.8, slower: 2.2, gap: 7.5, headway: 1.2}}
+    children:
+      - name: sound-truck
+        components:
+          - {type: vehicle-sound3d, props: {layout: v-cross, exhaust-length: 5.2, silencer: 0.45, throat: 0.9, seed: 3}}
+  - name: Lead
+    transform: {location: [-62, 0.5, 18.5], rotation: [0, 0, 0]}
+    prefab: {source: vehicles/offroader/offroader.rprefab, storage: reference, overrides: [components/+motor-driver3d]}
+    components:
+      - {type: motor-driver3d, props: {line: Track, job: rest, most: 9, aside: 2, faster: 1.8, slower: 2.2, gap: 6, headway: 1.2}}
+    children:
+      - name: seat-right
+        transform: {location: [-0.1, 0.95, 0.40]}
+      - name: sound-lead
+        components:
+          - {type: vehicle-sound3d, props: {exhaust-length: 3.6, silencer: 0.7, seed: 1}}
+  # --- who comes
+  - name: Survivor
+    transform: {location: [-76, 0.1, 20], rotation: [0, 0, 0]}
+    components:
+      - {type: person3d, props: {person-path: people/survivor.person.yaml}}
+      - {type: walker3d, props: {footwear: boot, mass: 82}}
+      - {type: living3d, props: {rises: false}}
+      - {type: wound3d, props: {falls: false}}
+      - {type: shooter3d, props: {gun: SurvivorGun, raised: false, skill: 0.75}}
+  - name: SurvivorGun
+    transform: {location: [-76, 1.2, 20]}
+    prefab: {source: firearms/carbine-556.rprefab, storage: reference}
+  - name: Mara
+    transform: {location: [-62, 0.1, 20], rotation: [0, 0, 0]}
+    components:
+      - {type: person3d, props: {person-path: people/driver.person.yaml}}
+      - {type: walker3d, props: {footwear: boot, mass: 82}}
+      - {type: living3d, props: {rises: false}}
+      - {type: wound3d, props: {falls: false}}
+      - {type: shooter3d, props: {gun: MaraGun, raised: false, skill: 0.75}}
+  - name: MaraGun
+    transform: {location: [-62, 1.2, 20]}
+    prefab: {source: firearms/carbine-556.rprefab, storage: reference}
+  - name: Joss
+    transform: {location: [-62, 0.1, 17], rotation: [0, 0, 0]}
+    components:
+      - {type: person3d, props: {person-path: people/scout.person.yaml}}
+      - {type: walker3d, props: {footwear: boot, mass: 82}}
+      - {type: living3d, props: {rises: false}}
+      - {type: wound3d, props: {falls: false}}
+      - {type: shooter3d, props: {gun: JossGun, raised: false, skill: 0.75}}
+  - name: JossGun
+    transform: {location: [-62, 1.2, 17]}
+    prefab: {source: firearms/carbine-556.rprefab, storage: reference}
+  # --- and who has been here
+  - name: Inf1
+    transform: {location: [-17.6, 0.06, 0.2], rotation: [0, 0.6, 0]}
+    components:
+      - {type: person3d, props: {person-path: people/infected-d.person.yaml}}
+      - {type: walker3d, props: {footwear: boot, mass: 82}}
+      - {type: living3d, props: {rises: false}}
+      - {type: wound3d, props: {falls: false}}
+  - name: Inf2
+    transform: {location: [-19.4, 0.06, -10.6], rotation: [0, 0, 0]}
+    components:
+      - {type: person3d, props: {person-path: people/infected-a.person.yaml}}
+      - {type: walker3d, props: {footwear: boot, mass: 82}}
+      - {type: living3d, props: {rises: false}}
+      - {type: wound3d, props: {falls: false}}
+  - name: Inf3
+    transform: {location: [-24, 0.06, -17.6], rotation: [0, 1.2, 0]}
+    components:
+      - {type: person3d, props: {person-path: people/infected-b.person.yaml}}
+      - {type: walker3d, props: {footwear: boot, mass: 82}}
+      - {type: living3d, props: {rises: false}}
+      - {type: wound3d, props: {falls: false}}
+  - name: Inf4
+    transform: {location: [-12.5, 0.06, -16.2], rotation: [0, 0, 0]}
+    components:
+      - {type: person3d, props: {person-path: people/infected-c.person.yaml}}
+      - {type: walker3d, props: {footwear: boot, mass: 82}}
+      - {type: living3d, props: {rises: false}}
+      - {type: wound3d, props: {falls: false}}
+  - name: Inf5
+    transform: {location: [-28, 0.06, -9], rotation: [0, 0.4, 0]}
+    components:
+      - {type: person3d, props: {person-path: people/infected-a.person.yaml}}
+      - {type: walker3d, props: {footwear: boot, mass: 82}}
+      - {type: living3d, props: {rises: false}}
+      - {type: wound3d, props: {falls: false}}
+  - name: Inf6
+    transform: {location: [12.5, 0.06, -9.8], rotation: [0, 2.0, 0]}
+    components:
+      - {type: person3d, props: {person-path: people/infected-b.person.yaml}}
+      - {type: walker3d, props: {footwear: boot, mass: 82}}
+      - {type: living3d, props: {rises: false}}
+      - {type: wound3d, props: {falls: false}}
+  - name: Inf7
+    transform: {location: [11.5, 0.06, -14.5], rotation: [0, 1.4, 0]}
+    components:
+      - {type: person3d, props: {person-path: people/infected-d.person.yaml}}
+      - {type: walker3d, props: {footwear: boot, mass: 82}}
+      - {type: living3d, props: {rises: false}}
+      - {type: wound3d, props: {falls: false}}
+  - name: Inf8
+    transform: {location: [-6.5, 0.06, -22], rotation: [0, 0, 0]}
+    components:
+      - {type: person3d, props: {person-path: people/infected-c.person.yaml}}
+      - {type: walker3d, props: {footwear: boot, mass: 82}}
+      - {type: living3d, props: {rises: false}}
+      - {type: wound3d, props: {falls: false}}

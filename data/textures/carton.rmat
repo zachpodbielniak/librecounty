@@ -1,0 +1,9 @@
+# carton.rmat - cardboard
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+version: 1
+name: carton
+base_color: [0.40, 0.285, 0.175, 1]
+metallic: 0
+roughness: 0.92

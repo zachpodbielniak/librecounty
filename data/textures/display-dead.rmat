@@ -1,0 +1,9 @@
+# display-dead.rmat - a screen without power
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+version: 1
+name: display-dead
+base_color: [0.02, 0.024, 0.026, 1]
+metallic: 0
+roughness: 0.12

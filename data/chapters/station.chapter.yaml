@@ -1,0 +1,56 @@
+# station.chapter.yaml - soft tires on asphalt, and what waits at the pumps
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+level: levels/station.rlevel
+length: 60
+ears: Survivor
+people:
+  - {name: Survivor, faction: wayfarers, mind: led, tough: 4}
+  - {name: Mara, faction: wayfarers, mind: led, tough: 4}
+  - {name: Joss, faction: wayfarers, mind: led, tough: 4}
+  - {name: Inf1, faction: infected, mind: infected, deaf: true}
+  - {name: Inf2, faction: infected, mind: infected, deaf: true}
+  - {name: Inf3, faction: infected, mind: infected, deaf: true}
+  - {name: Inf4, faction: infected, mind: infected, deaf: true}
+  - {name: Inf5, faction: infected, mind: infected, deaf: true}
+  - {name: Inf6, faction: infected, mind: infected, deaf: true}
+  - {name: Inf7, faction: infected, mind: infected, deaf: true}
+  - {name: Inf8, faction: infected, mind: infected, deaf: true}
+cues:
+  - {at: 0, tires: Truck, kpa: 95}
+  - {at: 0, set: Truck.motor-vehicle3d.tires-bulge, to: 2}
+  - {at: 0, tires: Lead, kpa: 90}
+  - {at: 0, set: Truck.motor-vehicle3d.lights, to: side}
+  - {at: 0, set: Lead.motor-vehicle3d.lights, to: side}
+  - {at: 0, ride: Survivor, car: Truck}
+  - {at: 0, ride: Mara, car: Lead}
+  - {at: 0, ride: Joss, car: Lead, seat: seat-right}
+  - {at: 0.2, set: Lead.motor-driver3d.job, to: follow}
+  - {at: 0.6, set: Truck.motor-driver3d.job, to: follow}
+  - {at: 21, ride: Mara}
+  - {at: 21.5, ride: Joss}
+  - {at: 22, ride: Survivor}
+  - {at: 21, order: Mara, go: [[8.6, 5.6]], look: [0, 1.2, -12], ready: true, fights: true}
+  - {at: 21.5, order: Joss, go: [[9.5, 11.4]], look: [13, 1.2, -4], ready: true, fights: true}
+  - {at: 22, order: Survivor, go: [[-4.6, 6.4]], look: [-16, 1.2, 0], ready: true, fights: true}
+  - {at: 26, wake: Inf1}
+  - {at: 29.5, wake: Inf2}
+  - {at: 30.5, wake: Inf3}
+  - {at: 34, wake: Inf4}
+  - {at: 34.5, wake: Inf8}
+  - {at: 38, wake: Inf5}
+  - {at: 38, wake: Inf7}
+  - {at: 39, wake: Inf6}
+cameras:
+  - {from: 0, kind: chase, of: Truck, fov: 48}
+  - {from: 9, kind: fixed, eye: [-20, 0.45, 7.4], of: Truck, to: [1.9, 0.5, -0.8], looks: true, fov: 30}
+  - {from: 16, kind: beside, of: Truck, eye: [3.6, 0.5, -3.0], to: [1.9, 0.42, -0.9], fov: 34}
+  # out of the cars
+  - {from: 20.6, kind: fixed, eye: [-9.5, 1.5, 4.2], to: [-3, 1.1, 7.6], fov: 52}
+  - {from: 24.5, kind: chase, of: Survivor, eye: [-1.9, 1.85, 0.75], to: [6, 1.2, 0.1], fov: 52}
+  # they come round the container
+  - {from: 30.5, kind: fixed, eye: [-13.2, 1.3, -1.2], to: [-20, 1.0, -9], fov: 50}
+  - {from: 33.5, kind: fixed, eye: [-9.3, 1.25, 7.0], of: Survivor, to: [0.4, 1.3, 0], looks: true, fov: 46}
+  - {from: 36.5, kind: chase, of: Mara, eye: [-1.8, 1.8, 0.7], to: [6, 1.2, 0.1], fov: 52}
+  - {from: 42, kind: fixed, eye: [2.5, 1.0, -4.5], to: [9, 1.1, 5], fov: 52}

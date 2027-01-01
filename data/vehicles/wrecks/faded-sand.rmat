@@ -1,0 +1,11 @@
+# faded-sand.rmat - sand, dull
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+version: 1
+name: faded-sand
+base_color: [0.33, 0.27, 0.18, 1]
+metallic: 0.1
+roughness: 0.6
+clearcoat: 0.3
+clearcoat_roughness: 0.4

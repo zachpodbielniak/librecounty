@@ -1,0 +1,9 @@
+# goods-white.rmat - packets and tins
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+version: 1
+name: goods-white
+base_color: [0.55, 0.53, 0.48, 1]
+metallic: 0
+roughness: 0.6

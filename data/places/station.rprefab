@@ -1,0 +1,394 @@
+# station.rprefab - the gas station: forecourt, canopy, shop, yard with a container, and a delivery trailer
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Written by tools/make-places.py.
+type: prefab
+name: station
+nodes:
+  - name: station
+    guid: d1b806ca-aa19-5718-96fc-68292546d209
+    children:
+      - name: pallet
+        guid: e8aa3c34-f70a-5ca2-abe4-18bb24918ed9
+        transform: {location: [-16.2, 0.03, -18.6], rotation: [0, 0.1, 0]}
+        visual: {kind: mesh_asset, asset: vehicles/cargo/pallet.mesh.yaml, material: textures/planks.texture.yaml}
+        physics: {body: static, shapes: [{kind: box, half_extents: [0.6, 0.07, 0.4], offset: [0, 0.07, 0]}]}
+      - name: pallet-2
+        guid: 3ad3e5e6-b255-5f88-a558-a673a12d5e74
+        transform: {location: [-16.1, 0.175, -18.6], rotation: [0, 0.16, 0]}
+        visual: {kind: mesh_asset, asset: vehicles/cargo/pallet.mesh.yaml, material: textures/planks.texture.yaml}
+        physics: {body: static, shapes: [{kind: box, half_extents: [0.6, 0.07, 0.4], offset: [0, 0.07, 0]}]}
+      - name: pallet-3
+        guid: ba7de56a-2f49-50d9-8a64-99bf7686d551
+        transform: {location: [-16.25, 0.32, -18.55], rotation: [0, 0.04, 0]}
+        visual: {kind: mesh_asset, asset: vehicles/cargo/pallet.mesh.yaml, material: textures/planks.texture.yaml}
+        physics: {body: static, shapes: [{kind: box, half_extents: [0.6, 0.07, 0.4], offset: [0, 0.07, 0]}]}
+      - name: step-pallet
+        guid: 9d9e1c79-d524-583f-b458-9664c45e22b7
+        transform: {location: [9.6, 0.05, -5], rotation: [0, 1.57, 0]}
+        visual: {kind: mesh_asset, asset: vehicles/cargo/pallet.mesh.yaml, material: textures/planks.texture.yaml}
+        physics: {body: static, shapes: [{kind: box, half_extents: [0.6, 0.07, 0.4], offset: [0, 0.07, 0]}]}
+      - name: station-price
+        guid: e5ecda95-dfad-5c62-b1b4-8f35443d6992
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/station/price.obj, material: signs/price.rmat}
+      - name: station-road
+        guid: c42c1ff1-9f37-5763-a709-ad580b1756c6
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/station/road.obj, material: signs/road.rmat}
+      - name: station-shop
+        guid: b55dd261-6612-5618-ae7d-6511da9b6974
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/station/shop.obj, material: signs/shop.rmat}
+      - name: station-trailer-side
+        guid: 95d3465b-013d-5e44-8c73-17f6597c5689
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/station/trailer-side.obj, material: signs/trailer-side.rmat}
+      - name: station-aluminium
+        guid: 36f572eb-3424-5c97-8eda-40fa9f7ae68b
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/station/aluminium.obj, material: textures/aluminium.rmat}
+      - name: station-block
+        guid: 52788d04-f234-57a9-8fd3-9d6f8f90b204
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/station/block.obj, material: textures/block.texture.yaml}
+      - name: station-carton
+        guid: 9ed78a86-9e72-508d-b854-30edd541908b
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/station/carton.obj, material: textures/carton.rmat}
+      - name: station-ceiling
+        guid: 99aa8caa-c6ca-5fc0-9463-74c2820c2cdb
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/station/ceiling.obj, material: textures/ceiling.texture.yaml}
+      - name: station-chainlink
+        guid: ec551476-174b-5bb2-9915-5f01a681ace8
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/station/chainlink.obj, material: textures/chainlink.rmat}
+      - name: station-concrete
+        guid: 90bd7f9e-8782-5652-99c0-b9cbb82dfee9
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/station/concrete.obj, material: textures/concrete.texture.yaml}
+      - name: station-corrugated-blue
+        guid: 766d8690-0a6a-5710-85e5-5ef4e242b022
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/station/corrugated-blue.obj, material: textures/corrugated-blue.texture.yaml}
+      - name: station-counter
+        guid: cb3dabff-b6ba-5aa9-9ab6-a03d5feb5f21
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/station/counter.obj, material: textures/counter.rmat}
+      - name: station-display-dead
+        guid: 9a44f7ea-6757-5611-ab77-168d02a0a20b
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/station/display-dead.obj, material: textures/display-dead.rmat}
+      - name: station-enamel-green
+        guid: 2f24a158-eef4-5853-b017-fc3a25459a7d
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/station/enamel-green.obj, material: textures/enamel-green.rmat}
+      - name: station-enamel-red
+        guid: dd9b0d09-dcbb-52c9-ba70-32edb1d74838
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/station/enamel-red.obj, material: textures/enamel-red.rmat}
+      - name: station-enamel
+        guid: bd685a9b-7567-540f-b083-e7d9faf1ff53
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/station/enamel.obj, material: textures/enamel.rmat}
+      - name: station-fascia-stripe
+        guid: ad5e4bc7-6b89-5573-9280-0f9de483e2d9
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/station/fascia-stripe.obj, material: textures/fascia-stripe.rmat}
+      - name: station-fascia
+        guid: 8d4d56e5-fd4e-50e0-b6e9-360e8c4a77e6
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/station/fascia.obj, material: textures/fascia.rmat}
+      - name: station-galvanized
+        guid: 3f4b1a6b-d179-5980-8966-fd18f8c2ddee
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/station/galvanized.obj, material: textures/galvanized.rmat}
+      - name: station-glass-dirty
+        guid: a6d6a40a-58c0-560c-99be-b4f2dbcaf6b8
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/station/glass-dirty.obj, material: textures/glass-dirty.rmat}
+      - name: station-goods-blue
+        guid: c6a1f8ca-a1ad-546f-8b99-b3b00d08d8cc
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/station/goods-blue.obj, material: textures/goods-blue.rmat}
+      - name: station-goods-green
+        guid: a5fdd92c-6739-5cf4-b3d9-c4378d35da06
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/station/goods-green.obj, material: textures/goods-green.rmat}
+      - name: station-goods-red
+        guid: 29eb6001-7071-5028-b917-c9773d23ffc7
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/station/goods-red.obj, material: textures/goods-red.rmat}
+      - name: station-goods-white
+        guid: 52863aaf-426c-567a-8970-eb5f08dda098
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/station/goods-white.obj, material: textures/goods-white.rmat}
+      - name: station-goods-yellow
+        guid: b4ac6556-1485-5a4c-9aa4-93a6ba580ffc
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/station/goods-yellow.obj, material: textures/goods-yellow.rmat}
+      - name: station-hazard
+        guid: 0f87d397-5a66-50c5-8b39-6def4800d87b
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/station/hazard.obj, material: textures/hazard.texture.yaml}
+      - name: station-kerb
+        guid: bd7bb4de-dcd4-5401-bd94-bfd7b9c28e73
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/station/kerb.obj, material: textures/kerb.texture.yaml}
+      - name: station-lamp-dead
+        guid: 26d3a5c2-d7bc-534d-88cc-da009ea2b583
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/station/lamp-dead.obj, material: textures/lamp-dead.rmat}
+      - name: station-paper
+        guid: 12ec6169-45d2-530c-b642-1383e86b31aa
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/station/paper.obj, material: textures/paper.rmat}
+      - name: station-planks
+        guid: 95186e0a-0e8c-576f-921d-17e7ce0e4c6b
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/station/planks.obj, material: textures/planks.texture.yaml}
+      - name: station-plaster
+        guid: aec94061-ddca-5815-aa09-bbba6c933621
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/station/plaster.obj, material: textures/plaster.texture.yaml}
+      - name: station-roofing
+        guid: 00267209-1ae1-53ad-89c4-10b0c9ef65e5
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/station/roofing.obj, material: textures/roofing.texture.yaml}
+      - name: station-rubber-black
+        guid: 6d136633-9512-5252-b603-876ec33675de
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/station/rubber-black.obj, material: textures/rubber-black.rmat}
+      - name: station-rust
+        guid: 0bd100f0-6ae6-5ea8-b53e-f95fd831f99b
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/station/rust.obj, material: textures/rust.texture.yaml}
+      - name: station-steel-worn
+        guid: 02db2d87-19c0-5aaa-9946-91829e06a9bf
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/station/steel-worn.obj, material: textures/steel-worn.rmat}
+      - name: station-vinyl
+        guid: df0984a4-e12f-5151-b85b-0f1fdc0786ed
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/station/vinyl.obj, material: textures/vinyl.texture.yaml}
+      - name: station-body-0
+        guid: 72e52028-5feb-54fd-8faf-20874ce1c275
+        transform: {location: [0, 0, 0]}
+        physics:
+          body: static
+          shapes:
+            - {kind: box, half_extents: [0.24, 0.45, 0.24], offset: [-6.2, 0.5, -0.6]}
+            - {kind: box, half_extents: [0.24, 0.45, 0.24], offset: [-6.2, 0.5, 5.8]}
+            - {kind: box, half_extents: [0.24, 0.45, 0.24], offset: [6.2, 0.5, -0.6]}
+            - {kind: box, half_extents: [0.24, 0.45, 0.24], offset: [6.2, 0.5, 5.8]}
+            - {kind: cylinder, radius: 0.09, height: 0.95, offset: [-5.85, 0.525, 2.6]}
+            - {kind: cylinder, radius: 0.09, height: 0.95, offset: [-1.35, 0.525, 2.6]}
+            - {kind: cylinder, radius: 0.09, height: 0.95, offset: [1.35, 0.525, 2.6]}
+            - {kind: cylinder, radius: 0.09, height: 0.95, offset: [5.85, 0.525, 2.6]}
+            - {kind: box, half_extents: [2.6, 0.07, 0.42], offset: [-4.6, 0.2, -11.6]}
+            - {kind: box, half_extents: [2.6, 0.07, 0.42], offset: [-4.6, 0.2, -13.6]}
+            - {kind: box, half_extents: [2.6, 0.07, 0.42], offset: [-4.6, 0.2, -15.6]}
+            - {kind: box, half_extents: [3.05, 0.075, 1.22], offset: [-23.35, 0.125, -13.98]}
+            - {kind: box, half_extents: [0.07, 1.315, 0.06], offset: [-20.35, 1.365, -15.14]}
+            - {kind: box, half_extents: [0.07, 1.315, 0.06], offset: [-20.35, 1.365, -12.82]}
+            - {kind: box, half_extents: [9.75, 1.1, 0.006], offset: [-20.25, 1.1, -20]}
+            - {kind: box, half_extents: [0.006, 1.1, 7], offset: [-30, 1.1, -13]}
+            - {kind: box, half_extents: [2.75, 1.1, 0.006], offset: [-27.25, 1.1, -6]}
+            - {kind: cylinder, radius: 0.29, height: 0.88, offset: [-18.4, 0.47, -18.9]}
+            - {kind: cylinder, radius: 0.29, height: 0.88, offset: [-19.1, 0.47, -18.5]}
+            - {kind: cylinder, radius: 0.29, height: 0.88, offset: [-18.7, 0.47, -18.1]}
+            - {kind: box, half_extents: [0.04, 0.06, 1.25], offset: [11.24, 0.56, -5.05]}
+            - {kind: box, half_extents: [0.06, 0.465, 0.06], offset: [17.26, 0.515, -5.8]}
+            - {kind: box, half_extents: [0.06, 0.465, 0.06], offset: [17.26, 0.515, -4.3]}
+      - name: station-body-1
+        guid: 6b20c29b-fa97-56ae-9be9-781a36384960
+        transform: {location: [0, 0, 0]}
+        physics:
+          body: static
+          shapes:
+            - {kind: box, half_extents: [3.6, 0.02, 1.28], offset: [14.8, 3.54, -5.05]}
+        components:
+          - {type: weight3d, props: {made-of: "aluminium 1 mm"}}
+      - name: station-body-2
+        guid: e91a56aa-b2d6-5433-bcd4-ded0997e46c7
+        transform: {location: [0, 0, 0]}
+        physics:
+          body: static
+          shapes:
+            - {kind: box, half_extents: [3.6, 1.23, 0.015], offset: [14.8, 2.29, -6.315]}
+            - {kind: box, half_extents: [3.6, 1.23, 0.015], offset: [14.8, 2.29, -3.785]}
+            - {kind: box, half_extents: [0.015, 1.23, 1.25], offset: [18.415, 2.29, -5.05]}
+            - {kind: box, half_extents: [0.61, 1.24, 0.02], offset: [10.59, 2.26, -3.74]}
+            - {kind: box, half_extents: [0.61, 1.24, 0.02], offset: [10.59, 2.26, -6.36]}
+        components:
+          - {type: weight3d, props: {made-of: "aluminium 2 mm"}}
+      - name: station-body-3
+        guid: 9fb668cd-937d-5743-88a1-506edac76752
+        transform: {location: [0, 0, 0]}
+        physics:
+          body: static
+          shapes:
+            - {kind: box, half_extents: [0.31, 0.2945, 0.31], offset: [17.7, 1.3545, -5.8], rotation: [0, -6.2634, 0]}
+            - {kind: box, half_extents: [0.29, 0.2755, 0.29], offset: [17.7, 1.3355, -5.05], rotation: [0, 10.595, 0]}
+            - {kind: box, half_extents: [0.31, 0.2945, 0.31], offset: [17.7, 1.3545, -4.3], rotation: [0, -8.5639, 0]}
+            - {kind: box, half_extents: [0.25, 0.2375, 0.25], offset: [17.7, 1.9175, -5.75], rotation: [0, 4.6941, 0]}
+            - {kind: box, half_extents: [0.275, 0.2612, 0.275], offset: [17, 1.3213, -5.8], rotation: [0, -9.5069, 0]}
+            - {kind: box, half_extents: [0.225, 0.2137, 0.225], offset: [15.1, 1.2738, -4.25], rotation: [0, -5.7882, 0]}
+            - {kind: box, half_extents: [0.25, 0.2375, 0.25], offset: [13.9, 1.2975, -5.9], rotation: [0, 11.4392, 0]}
+            - {kind: box, half_extents: [0.22, 0.209, 0.22], offset: [17.75, 1.889, -4.4], rotation: [0, -6.6601, 0]}
+        components:
+          - {type: weight3d, props: {made-of: "cardboard 4 mm"}}
+      - name: station-body-4
+        guid: 31211bd8-0719-5c09-afc7-565a9b4d1ee6
+        transform: {location: [0, 0, 0]}
+        physics:
+          body: static
+          shapes:
+            - {kind: box, half_extents: [19, 0.25, 10.1], offset: [0, -0.2, 0.9]}
+            - {kind: box, half_extents: [10.3, 0.26, 5.2], offset: [0, -0.14, -13.2]}
+            - {kind: box, half_extents: [2, 0.075, 0.55], offset: [-3.6, 0.125, 2.6]}
+            - {kind: box, half_extents: [2, 0.075, 0.55], offset: [3.6, 0.125, 2.6]}
+            - {kind: box, half_extents: [0.7, 1.65, 0.11], offset: [-8.9, 1.77, -9]}
+            - {kind: box, half_extents: [1.5, 0.375, 0.11], offset: [-6.7, 0.495, -9]}
+            - {kind: box, half_extents: [1.5, 0.4, 0.11], offset: [-6.7, 3.02, -9]}
+            - {kind: box, half_extents: [0.3, 1.65, 0.11], offset: [-4.9, 1.77, -9]}
+            - {kind: box, half_extents: [1.55, 0.375, 0.11], offset: [-3.05, 0.495, -9]}
+            - {kind: box, half_extents: [1.55, 0.4, 0.11], offset: [-3.05, 3.02, -9]}
+            - {kind: box, half_extents: [0.44, 1.65, 0.11], offset: [-1.06, 1.77, -9]}
+            - {kind: box, half_extents: [0.62, 0.55, 0.11], offset: [0, 2.87, -9]}
+            - {kind: box, half_extents: [0.54, 1.65, 0.11], offset: [1.16, 1.77, -9]}
+            - {kind: box, half_extents: [1.65, 0.375, 0.11], offset: [3.35, 0.495, -9]}
+            - {kind: box, half_extents: [1.65, 0.4, 0.11], offset: [3.35, 3.02, -9]}
+            - {kind: box, half_extents: [2.3, 1.65, 0.11], offset: [7.3, 1.77, -9]}
+            - {kind: box, half_extents: [7.9, 1.65, 0.11], offset: [-1.7, 1.77, -18]}
+            - {kind: box, half_extents: [0.475, 0.6, 0.11], offset: [6.675, 2.82, -18]}
+            - {kind: box, half_extents: [1.225, 1.65, 0.11], offset: [8.375, 1.77, -18]}
+            - {kind: box, half_extents: [0.11, 1.65, 4.4], offset: [-9.5, 1.77, -13.5]}
+            - {kind: box, half_extents: [0.11, 1.65, 2.75], offset: [9.5, 1.77, -15.15]}
+            - {kind: box, half_extents: [0.11, 0.65, 0.6], offset: [9.5, 0.77, -11.8]}
+            - {kind: box, half_extents: [0.11, 0.5, 0.6], offset: [9.5, 2.92, -11.8]}
+            - {kind: box, half_extents: [0.11, 1.65, 1.05], offset: [9.5, 1.77, -10.15]}
+            - {kind: box, half_extents: [9.85, 0.24, 7], offset: [-20.15, -0.21, -13]}
+        components:
+          - {type: weight3d, props: {made-of: "concrete"}}
+      - name: station-body-5
+        guid: e11a44ee-127e-5fea-a4c1-41d89eaebaff
+        transform: {location: [0, 0, 0]}
+        physics:
+          body: static
+          shapes:
+            - {kind: box, half_extents: [0.28, 0.475, 0.275], offset: [0, 0.525, 2.625]}
+            - {kind: box, half_extents: [2.6, 0.725, 0.02], offset: [-4.6, 0.855, -11.6]}
+            - {kind: box, half_extents: [2.6, 0.725, 0.02], offset: [-4.6, 0.855, -13.6]}
+            - {kind: box, half_extents: [2.6, 0.725, 0.02], offset: [-4.6, 0.855, -15.6]}
+            - {kind: box, half_extents: [0.465, 1.04, 0.35], offset: [-8.435, 1.16, -17.5]}
+            - {kind: box, half_extents: [0.465, 1.04, 0.35], offset: [-7.485, 1.16, -17.5]}
+            - {kind: box, half_extents: [0.465, 1.04, 0.35], offset: [-6.535, 1.16, -17.5]}
+            - {kind: box, half_extents: [0.465, 1.04, 0.35], offset: [-5.585, 1.16, -17.5]}
+        components:
+          - {type: weight3d, props: {made-of: "mild-steel 1 mm"}}
+      - name: station-body-6
+        guid: 2b17f428-4474-5f94-9774-d691e64e8fc6
+        transform: {location: [0, 0, 0]}
+        physics:
+          body: static
+          shapes:
+            - {kind: box, half_extents: [9.9, 0.1, 5.05], offset: [0, 3.52, -13.35]}
+        components:
+          - {type: weight3d, props: {made-of: "mild-steel 1 mm, pine"}}
+      - name: station-body-7
+        guid: aa63cfe9-593e-57ef-9ae4-b6aa492717cf
+        transform: {location: [0, 0, 0]}
+        physics:
+          body: static
+          shapes:
+            - {kind: box, half_extents: [0.36, 0.55, 0.27], offset: [-4.55, 0.75, 2.6]}
+            - {kind: box, half_extents: [0.4, 0.325, 0.3], offset: [-4.55, 1.625, 2.6]}
+            - {kind: box, half_extents: [0.36, 0.55, 0.27], offset: [-2.65, 0.75, 2.6]}
+            - {kind: box, half_extents: [0.4, 0.325, 0.3], offset: [-2.65, 1.625, 2.6]}
+            - {kind: box, half_extents: [0.36, 0.55, 0.27], offset: [2.65, 0.75, 2.6]}
+            - {kind: box, half_extents: [0.4, 0.325, 0.3], offset: [2.65, 1.625, 2.6]}
+            - {kind: box, half_extents: [0.36, 0.55, 0.27], offset: [4.55, 0.75, 2.6]}
+            - {kind: box, half_extents: [0.4, 0.325, 0.3], offset: [4.55, 1.625, 2.6]}
+        components:
+          - {type: weight3d, props: {made-of: "mild-steel 1.5 mm"}}
+      - name: station-body-8
+        guid: a84fd00d-8be2-50f4-911e-c91f8ecf6a17
+        transform: {location: [0, 0, 0]}
+        physics:
+          body: static
+          shapes:
+            - {kind: box, half_extents: [9, 0.14, 5.8], offset: [0, 4.86, 2.6]}
+            - {kind: box, half_extents: [3.05, 1.21, 0.025], offset: [-23.35, 1.41, -15.175]}
+            - {kind: box, half_extents: [3.05, 1.21, 0.025], offset: [-23.35, 1.41, -12.785]}
+            - {kind: box, half_extents: [0.025, 1.21, 1.22], offset: [-26.375, 1.41, -13.98]}
+            - {kind: box, half_extents: [3.05, 0.04, 1.22], offset: [-23.35, 2.62, -13.98]}
+            - {kind: box, half_extents: [0.59, 1.17, 0.025], offset: [-19.71, 1.39, -12.715]}
+        components:
+          - {type: weight3d, props: {made-of: "mild-steel 2 mm"}}
+      - name: station-body-9
+        guid: 71613603-78d8-5168-af4f-45b03143e075
+        transform: {location: [0, 0, 0]}
+        physics:
+          body: static
+          shapes:
+            - {kind: box, half_extents: [1.1, 0.635, 0.7], offset: [-12.5, 0.815, -18.3]}
+        components:
+          - {type: weight3d, props: {made-of: "mild-steel 3 mm"}}
+      - name: station-body-10
+        guid: 33df105a-e9c0-50e1-97fb-2f5a19d61ecf
+        transform: {location: [0, 0, 0]}
+        physics:
+          body: static
+          shapes:
+            - {kind: box, half_extents: [0.17, 2.325, 0.17], offset: [-6.2, 2.375, -0.6]}
+            - {kind: box, half_extents: [0.17, 2.325, 0.17], offset: [-6.2, 2.375, 5.8]}
+            - {kind: box, half_extents: [0.17, 2.325, 0.17], offset: [6.2, 2.375, -0.6]}
+            - {kind: box, half_extents: [0.17, 2.325, 0.17], offset: [6.2, 2.375, 5.8]}
+        components:
+          - {type: weight3d, props: {made-of: "mild-steel 4 mm"}}
+      - name: station-body-11
+        guid: 5c17d678-66bf-54a6-befa-3e16e73e34c7
+        transform: {location: [0, 0, 0]}
+        physics:
+          body: static
+          shapes:
+            - {kind: box, half_extents: [0.125, 3.6, 0.125], offset: [15.525, 3.6, 12.325]}
+            - {kind: box, half_extents: [0.125, 3.6, 0.125], offset: [17.275, 3.6, 12.325]}
+        components:
+          - {type: weight3d, props: {made-of: "mild-steel 5 mm"}}
+      - name: station-body-12
+        guid: 21b7ce56-b358-5376-b969-8c31d3332968
+        transform: {location: [0, 0, 0]}
+        physics:
+          body: static
+          shapes:
+            - {kind: box, half_extents: [1.65, 0.48, 0.3], offset: [3.65, 0.6, -11.6]}
+            - {kind: box, half_extents: [0.25, 0.48, 1.2], offset: [1.75, 0.6, -10.7]}
+        components:
+          - {type: weight3d, props: {made-of: "particle-board 19 mm"}}
+      - name: station-body-13
+        guid: d472fb03-574d-5411-ab1e-2243c6b2418a
+        transform: {location: [0, 0, 0]}
+        physics:
+          body: static
+          shapes:
+            - {kind: box, half_extents: [3.6, 0.04, 1.25], offset: [14.8, 1.02, -5.05]}
+            - {kind: box, half_extents: [0.225, 0.165, 0.525], offset: [10.425, 0.215, -5.025]}
+            - {kind: box, half_extents: [0.275, 0.335, 0.525], offset: [10.925, 0.385, -5.025]}
+        components:
+          - {type: weight3d, props: {made-of: "pine"}}
+      - name: station-body-14
+        guid: e8936ce8-8400-5eb0-b42f-8a350e491114
+        transform: {location: [0, 0, 0]}
+        physics:
+          body: static
+          shapes:
+            - {kind: box, half_extents: [0.06, 1.65, 1.25], offset: [5.6, 1.77, -16.65]}
+            - {kind: box, half_extents: [0.06, 0.61, 0.475], offset: [5.6, 2.81, -14.925]}
+            - {kind: box, half_extents: [0.06, 1.65, 2.675], offset: [5.6, 1.77, -11.775]}
+        components:
+          - {type: weight3d, props: {made-of: "plaster 25 mm"}}

@@ -1,0 +1,20 @@
+# hazard.texture.yaml - yellow and black, chipped
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+version: 1
+name: hazard
+seed: 5
+plane_size: 1
+height_scale: 0.001
+tileable: true
+nodes:
+  - {id: here, type: position}
+  - {id: at, type: split, inputs: {in: here.position}}
+  - {id: slant, type: add, inputs: {a: at.x, b: at.y}}
+  - {id: bar, type: stripes, inputs: {in: slant.out, scale: 4, width: 0.5}}
+  - {id: chips, type: fbm, params: {octaves: 6, gain: 0.6, seed: 4}, inputs: {position: here.position, scale: 9}}
+  - {id: gone, type: smoothstep, inputs: {edge0: 0.58, edge1: 0.63, x: chips.out}}
+  - {id: paint, type: blend, inputs: {a: "#1c1b19", b: "#b08a1e", t: bar.out}}
+  - {id: colour, type: blend, inputs: {a: paint.out, b: "#6b6154", t: gone.out}}
+  - {id: out, type: pbr_output, inputs: {albedo: colour.out, roughness: 0.7, height: chips.out}}

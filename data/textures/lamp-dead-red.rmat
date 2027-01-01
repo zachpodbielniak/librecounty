@@ -1,0 +1,9 @@
+# lamp-dead-red.rmat - a lamp of a car without power
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+version: 1
+name: lamp-dead-red
+base_color: [0.24, 0.02, 0.018, 1]
+metallic: 0
+roughness: 0.22

@@ -42,6 +42,7 @@ typedef struct
  * @grabs: whether bare hands are to take hold of whoever is in front
  * @searches: whether they kneel down and go through what is there
  * @points: whether a finger is out for a keypad
+ * @lights: whether their flashlight is on
  *
  * What somebody on their feet wants.
  */
@@ -56,6 +57,7 @@ typedef struct
 	gboolean grabs;
 	gboolean searches;
 	gboolean points;
+	gboolean lights;
 } LcyWalkIntent;
 
 /**

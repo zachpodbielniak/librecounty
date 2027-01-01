@@ -1,0 +1,9 @@
+# counter.rmat - laminate
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+version: 1
+name: counter
+base_color: [0.30, 0.215, 0.14, 1]
+metallic: 0
+roughness: 0.45

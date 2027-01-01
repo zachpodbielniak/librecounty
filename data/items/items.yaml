@@ -1,0 +1,18 @@
+# items.yaml - what can be found
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Each thing: what it is called, kg of one, the colour of its card, and a line about it.
+muffs:      {title: Ear muffs, mass: 0.3, color: "#3f6f8f", about: "shots stay shots, and ears stay ears"}
+compressor: {title: Tire compressor, mass: 5.2, color: "#8f3a2c", about: "12 V, clips onto the battery"}
+toolkit:    {title: Tool kit, mass: 3.8, color: "#8a6a2f", about: "sockets, pliers, a tire gauge"}
+batteries:  {title: Batteries, mass: 0.1, color: "#5d7f3a", about: "for lights"}
+beans:      {title: Tinned beans, mass: 0.45, color: "#7a4a2a", about: "a day, if you share"}
+water:      {title: Water, mass: 1.0, color: "#3a6a8a", about: "sealed"}
+bandage:    {title: Bandages, mass: 0.05, color: "#a59c88", about: "clean ones"}
+ammo-556:   {title: 5.56 mm, mass: 0.012, color: "#8f7a3a", about: "loose rounds"}
+fuel:       {title: Fuel can, mass: 16, color: "#8f2c2c", about: "twenty litres of diesel"}
+note:       {title: A folded note, mass: 0.01, color: "#b5aa8a", about: "four numbers in pencil"}
+chocolate:  {title: Chocolate, mass: 0.1, color: "#5a3424", about: "white with age"}
+keys:       {title: Keys, mass: 0.05, color: "#9a9a92", about: "for something big"}

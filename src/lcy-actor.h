@@ -18,7 +18,8 @@ G_DECLARE_FINAL_TYPE (LcyActor, lcy_actor, LCY, ACTOR, GObject)
 /**
  * lcy_actor_new:
  * @world: a level
- * @name: an entity of it with a `person3d`; a `shooter3d` beside it gives them a gun
+ * @name: an entity of it with a `person3d`; a `shooter3d` beside it gives them a gun, and
+ *   an entity of that name with "Light" behind it is their flashlight
  * @faction: whom they belong to
  * @player: whether a person plays them
  * @error: return location
@@ -166,6 +167,33 @@ lcy_actor_is_blocked(
 );
 
 /**
+ * lcy_actor_ride:
+ * @self: an actor
+ * @car: (nullable): a vehicle; %NULL to get out
+ * @seat: (nullable): an entity below it to sit on, %NULL to drive it
+ *
+ * Gets in, or out at the door of that side.  Who rides goes where the car goes, and their
+ * gun is put away.
+ */
+void
+lcy_actor_ride(
+	LcyActor    *self,
+	LrgEntity3D *car,
+	const gchar *seat
+);
+
+/**
+ * lcy_actor_get_car:
+ * @self: an actor
+ *
+ * Returns: (transfer none) (nullable): what they ride in
+ */
+LrgEntity3D *
+lcy_actor_get_car(
+	LcyActor *self
+);
+
+/**
  * lcy_actor_hurt:
  * @self: an actor
  * @amount: of 100
@@ -211,6 +239,17 @@ lcy_actor_get_health(
  */
 gboolean
 lcy_actor_is_down(
+	LcyActor *self
+);
+
+/**
+ * lcy_actor_is_searching:
+ * @self: an actor
+ *
+ * Returns: whether they are down on a knee with their hands in something
+ */
+gboolean
+lcy_actor_is_searching(
 	LcyActor *self
 );
 

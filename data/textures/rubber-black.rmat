@@ -1,0 +1,9 @@
+# rubber-black.rmat - hoses, lids and tires
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+version: 1
+name: rubber-black
+base_color: [0.022, 0.022, 0.022, 1]
+metallic: 0
+roughness: 0.85

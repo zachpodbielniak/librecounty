@@ -1,0 +1,20 @@
+# corrugated.texture.yaml - bare corrugated iron
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+version: 1
+name: corrugated
+seed: 5
+plane_size: 2
+height_scale: 0.018
+tileable: true
+nodes:
+  - {id: here, type: position}
+  - {id: at, type: split, inputs: {in: here.position}}
+  - {id: ribs, type: stripes, inputs: {in: at.x, scale: 13, width: 0.5}}
+  - {id: dirt, type: fbm, params: {octaves: 6, gain: 0.56, seed: 7}, inputs: {position: here.position, scale: 2.4}}
+  - {id: eaten, type: smoothstep, inputs: {edge0: 0.56, edge1: 0.64, x: dirt.out}}
+  - {id: coat, type: blend, inputs: {a: "#7d7f7c", b: "#6f4a30", t: eaten.out}}
+  - {id: deep, type: remap, inputs: {in: ribs.height, in_min: 0, in_max: 1, out_min: 0.72, out_max: 1.05}}
+  - {id: colour, type: mul, inputs: {a: coat.out, b: deep.out}}
+  - {id: out, type: pbr_output, inputs: {albedo: colour.out, roughness: 0.66, height: ribs.height}}

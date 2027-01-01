@@ -40,6 +40,8 @@ struct _LcyActor
 	LrgPersonComponent     *person;
 	LrgShooterComponent    *shooter;
 	LrgCharacterController *controller;
+	LrgEntity3D            *light;
+	LrgEntity3D            *glow;       /* what comes back from where it shines */
 
 	gfloat   at[3];
 	gfloat   way[2];
@@ -54,6 +56,10 @@ struct _LcyActor
 	gfloat   grabs;
 	gboolean bites;
 	gfloat   stoops;
+	/* what they ride in, on which side, and seconds of getting out that are left */
+	LrgEntity3D *car;
+	gfloat   side_of_car;
+	gfloat   gets_out;
 	gboolean low;
 	gboolean searches;
 	gboolean points;
@@ -69,6 +75,9 @@ lcy_actor_finalize(
 	LcyActor *self = LCY_ACTOR (object);
 
 	g_clear_object (&self->controller);
+	g_clear_object (&self->car);
+	g_clear_object (&self->light);
+	g_clear_object (&self->glow);
 	g_clear_object (&self->entity);
 	g_clear_object (&self->world);
 	g_free (self->faction);
@@ -129,6 +138,19 @@ lcy_actor_new(
 	living = lrg_entity3d_get_component (entity, LRG_TYPE_LIVING_COMPONENT);
 	if (living != NULL)
 		lrg_component_set_enabled (living, FALSE);
+	{
+		g_autofree gchar *light = NULL;
+
+		light = g_strconcat (name, "Light", NULL);
+		self->light = lrg_world3d_find_by_name (world, light);
+		if (self->light != NULL)
+			(void)g_object_ref (self->light);
+		g_free (light);
+		light = g_strconcat (name, "Glow", NULL);
+		self->glow = lrg_world3d_find_by_name (world, light);
+		if (self->glow != NULL)
+			(void)g_object_ref (self->glow);
+	}
 	self->controller = lrg_character_controller_new (RADIUS, UPRIGHT);
 	lrg_character_controller_set_step_height (self->controller, 0.38f);
 	lrg_entity3d_get_world_position (entity, self->at);
@@ -291,6 +313,64 @@ lcy_actor_take_bite(
 	return bites;
 }
 
+gboolean
+lcy_actor_is_searching(
+	LcyActor *self
+){
+	g_return_val_if_fail (LCY_IS_ACTOR (self), FALSE);
+
+	return self->searches && self->stoops > 0.8f;
+}
+
+/* The flashlight is held beside the gun and shines where they look. */
+static void
+carry_light(
+	LcyActor            *self,
+	const LcyWalkIntent *intent
+){
+	gfloat at[3];
+	gfloat to[3];
+	gfloat euler[3];
+	gfloat side;
+
+	if (self->light == NULL)
+		return;
+	lrg_entity3d_set_visible (self->light, intent->lights && !self->down && self->car == NULL);
+	if (self->glow != NULL)
+		lrg_entity3d_set_visible (self->glow, intent->lights && !self->down && self->car == NULL);
+	if (!intent->lights)
+		return;
+	lcy_actor_get_eye (self, at);
+	side = 0.16f;
+	at[0] += 0.52f * cosf (self->yaw) + side * sinf (self->yaw);
+	at[1] -= 0.24f;
+	at[2] += -0.52f * sinf (self->yaw) + side * cosf (self->yaw);
+	if (intent->looks || intent->searches)
+		memcpy (to, intent->look, sizeof to);
+	if (!intent->looks)
+	{
+		to[0] = at[0] + 4.0f * cosf (self->yaw);
+		to[1] = at[1] - (intent->searches ? 3.0f : 0.5f);
+		to[2] = at[2] - 4.0f * sinf (self->yaw);
+	}
+	/* light goes along -Z of its entity */
+	euler[0] = atan2f (to[1] - at[1], hypotf (to[0] - at[0], to[2] - at[2]));
+	euler[1] = atan2f (-(to[0] - at[0]), -(to[2] - at[2]));
+	euler[2] = 0.0f;
+	lrg_entity3d_set_position (self->light, at);
+	lrg_entity3d_set_rotation_euler (self->light, euler);
+	if (self->glow != NULL)
+	{
+		const gfloat far = MAX (hypotf (to[0] - at[0], to[2] - at[2]), 0.1f);
+		const gfloat off = MIN (1.3f, 0.7f * far);
+
+		at[0] += off * (to[0] - at[0]) / far;
+		at[1] += 0.25f;
+		at[2] += off * (to[2] - at[2]) / far;
+		lrg_entity3d_set_position (self->glow, at);
+	}
+}
+
 /* A switch of the animation, when it has one of that name. */
 static void
 tell_graph(
@@ -369,6 +449,80 @@ lcy_actor_hurt(
 	}
 }
 
+LrgEntity3D *
+lcy_actor_get_car(
+	LcyActor *self
+){
+	g_return_val_if_fail (LCY_IS_ACTOR (self), NULL);
+
+	return self->car;
+}
+
+static void
+show_gun(
+	LcyActor *self,
+	gboolean  shows
+){
+	LrgFirearmComponent *gun;
+
+	gun = lcy_actor_get_gun (self);
+	if (gun != NULL)
+		lrg_entity3d_set_visible (lrg_component_get_entity (LRG_COMPONENT (gun)), shows);
+	if (self->shooter != NULL)
+		lrg_component_set_enabled (LRG_COMPONENT (self->shooter), shows);
+}
+
+/* The ground beside the door they get out at. */
+static void
+find_door(
+	LcyActor *self,
+	gfloat   *out,
+	gfloat   *yaw
+){
+	gfloat q[4];
+	gfloat at[3];
+	gfloat ahead;
+
+	lrg_entity3d_get_world_position (self->car, at);
+	lrg_entity3d_get_world_rotation (self->car, q);
+	/* only the way it looks counts: it may stand on a slope */
+	ahead = atan2f (-2.0f * (q[0] * q[2] - q[3] * q[1]), 1.0f - 2.0f * (q[1] * q[1] + q[2] * q[2]));
+	out[0] = at[0] + 0.35f * cosf (ahead) + 1.62f * self->side_of_car * sinf (ahead);
+	out[1] = at[1] + 0.4f;
+	out[2] = at[2] - 0.35f * sinf (ahead) + 1.62f * self->side_of_car * cosf (ahead);
+	*yaw = ahead;
+}
+
+void
+lcy_actor_ride(
+	LcyActor    *self,
+	LrgEntity3D *car,
+	const gchar *seat
+){
+	g_return_if_fail (LCY_IS_ACTOR (self));
+
+	if (self->down || car == self->car)
+		return;
+	if (car != NULL)
+	{
+		g_autofree gchar *path = NULL;
+
+		(void)g_set_object (&self->car, car);
+		self->side_of_car = seat != NULL ? 1.0f : -1.0f;
+		path = seat != NULL ? g_strdup_printf ("%s/%s", lrg_entity3d_get_name (car), seat) : g_strdup (lrg_entity3d_get_name (car));
+		g_object_set (self->person, seat != NULL ? "seat" : "drives", path, "seat-time", 1.4f, NULL);
+		self->gets_out = 0.0f;
+		show_gun (self, FALSE);
+		return;
+	}
+	find_door (self, self->at, &self->yaw);
+	lcy_actor_place (self, self->at, self->yaw);
+	g_object_set (self->person, "seat", NULL, "drives", NULL, NULL);
+	g_clear_object (&self->car);
+	self->grounded = FALSE;
+	self->gets_out = 1.7f;
+}
+
 /* Where the feet get to in a step. */
 static void
 walk(
@@ -439,7 +593,20 @@ lcy_actor_step(
 
 	if (self->down)
 		return;
+	if (self->car != NULL)
+	{
+		carry_light (self, intent);
+		lrg_entity3d_get_world_position (self->car, self->at);
+		return;
+	}
 	memcpy (wish, intent->move, sizeof wish);
+	if (self->gets_out > 0.0f)
+	{
+		self->gets_out -= delta;
+		wish[0] = wish[1] = 0.0f;
+		if (self->gets_out <= 0.0f)
+			show_gun (self, TRUE);
+	}
 	/* hands first: a grab takes its time, and a hit ends it */
 	if (self->reels > 0.0f)
 	{
@@ -493,9 +660,11 @@ lcy_actor_step(
 	lrg_entity3d_set_world_position (self->entity, self->at);
 	lrg_entity3d_set_world_rotation (self->entity, q);
 
+	carry_light (self, intent);
+
 	/* the gun goes up before the finger pulls, and not in a run or with full hands */
 	gun = lcy_actor_get_gun (self);
-	if (gun == NULL)
+	if (gun == NULL || self->gets_out > 0.0f)
 		return;
 	aims = intent->aims && intent->looks && !intent->searches && !intent->points && self->reels <= 0.0f;
 	if (aims != self->raised)

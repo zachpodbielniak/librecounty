@@ -11,6 +11,13 @@
 #include <raylib.h>
 #include <rlgl.h>
 
+/* Something that is heard until it stops. */
+typedef struct
+{
+	LcyNoise *noise;
+	guint     id;
+} Voice;
+
 struct _LcyStage
 {
 	GObject             parent_instance;
@@ -20,6 +27,10 @@ struct _LcyStage
 	LrgWorld3DRenderer *renderer;    /* NULL when nobody looks */
 	LrgEntity3D        *ears;
 	LcySession *session;
+	gfloat      rings;          /* dB, as the level has it */
+	gboolean    knows_ears;
+	GHashTable *voices;         /* names to Voice */
+	guint       steps;
 };
 
 G_DEFINE_FINAL_TYPE (LcyStage, lcy_stage, G_TYPE_OBJECT)
@@ -36,6 +47,7 @@ lcy_stage_dispose(
 		lrg_world3d_renderer_release (self->renderer);
 	g_clear_object (&self->renderer);
 	g_clear_object (&self->ears);
+	g_clear_pointer (&self->voices, g_hash_table_unref);
 	g_clear_object (&self->session);
 	g_clear_object (&self->world);
 	G_OBJECT_CLASS (lcy_stage_parent_class)->dispose (object);
@@ -244,6 +256,117 @@ lcy_stage_get_session(
 	return self->session;
 }
 
+static LrgAirSoundComponent *
+find_air(
+	LcyStage *self
+){
+	LrgEntity3D *air;
+
+	air = lrg_world3d_find_by_name (self->world, "Air");
+	return air != NULL ? (LrgAirSoundComponent *)lrg_entity3d_get_component (air, LRG_TYPE_AIR_SOUND_COMPONENT) : NULL;
+}
+
+static LrgAirSound *
+find_sound(
+	LcyStage *self
+){
+	LrgAirSoundComponent *air = find_air (self);
+
+	return air != NULL && lrg_component_get_enabled (LRG_COMPONENT (air)) ? lrg_air_sound_component_get_sound (air) : NULL;
+}
+
+static void
+voice_free(
+	gpointer data
+){
+	g_object_unref (((Voice *)data)->noise);
+	g_free (data);
+}
+
+void
+lcy_stage_stop(
+	LcyStage    *self,
+	const gchar *name
+){
+	Voice *voice;
+
+	g_return_if_fail (LCY_IS_STAGE (self));
+
+	voice = self->voices != NULL ? (Voice *)g_hash_table_lookup (self->voices, name) : NULL;
+	if (voice == NULL)
+		return;
+	if (find_sound (self) != NULL)
+		lrg_air_sound_stop (find_sound (self), voice->id);
+	g_hash_table_remove (self->voices, name);
+}
+
+void
+lcy_stage_play(
+	LcyStage     *self,
+	const gchar  *name,
+	LcyNoiseKind  kind,
+	const gfloat *at
+){
+	LrgAirSound *sound;
+	Voice       *voice;
+
+	g_return_if_fail (LCY_IS_STAGE (self) && name != NULL);
+
+	lcy_stage_stop (self, name);
+	sound = find_sound (self);
+	if (sound == NULL)
+		return;
+	if (self->voices == NULL)
+		self->voices = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, voice_free);
+	voice = g_new0 (Voice, 1);
+	voice->noise = lcy_noise_new (kind, g_str_hash (name));
+	voice->id = lrg_air_sound_play_source (sound, LRG_AUDIO_SOURCE (voice->noise), lcy_noise_get_level (kind), at);
+	g_hash_table_insert (self->voices, g_strdup (name), voice);
+}
+
+/* The infected that are awake are heard, and wind is there all the time. */
+static void
+let_people_be_heard(
+	LcyStage *self
+){
+	LrgAirSound *sound = find_sound (self);
+	guint        i;
+
+	if (sound == NULL)
+		return;
+	if (self->voices == NULL || g_hash_table_lookup (self->voices, "wind") == NULL)
+	{
+		const gfloat above[3] = { 0.0f, 7.0f, 0.0f };
+
+		lcy_stage_play (self, "wind", LCY_NOISE_WIND, above);
+	}
+	for (i = 0; self->session != NULL && i < lcy_session_get_n_actors (self->session); i++)
+	{
+		LcyActor         *actor = lcy_session_get_nth (self->session, i);
+		const gboolean    snarls = lcy_session_is_awake (self->session, i) && !lcy_actor_is_down (actor);
+		g_autofree gchar *name = NULL;
+		Voice            *voice;
+		gfloat            at[3];
+
+		name = g_strconcat ("snarl ", lcy_actor_get_name (actor), NULL);
+		voice = (Voice *)g_hash_table_lookup (self->voices, name);
+		if (!snarls)
+		{
+			if (voice != NULL)
+				lcy_stage_stop (self, name);
+			continue;
+		}
+		lcy_actor_get_eye (actor, at);
+		if (voice == NULL)
+			lcy_stage_play (self, name, LCY_NOISE_SNARL, at);
+		else
+		{
+			lrg_air_sound_move (sound, voice->id, at, NULL);
+			lcy_noise_set_force (voice->noise, 0.25f + 0.17f * lcy_actor_get_speed (actor));
+		}
+	}
+}
+
 void
 lcy_stage_step(
 	LcyStage *self
@@ -253,6 +376,8 @@ lcy_stage_step(
 	if (self->session != NULL)
 		lcy_session_step (self->session, LCY_STEP);
 	lrg_world3d_step (self->world, LCY_STEP);
+	if (self->steps++ % 3u == 0)
+		let_people_be_heard (self);
 }
 
 void
@@ -273,6 +398,42 @@ lcy_stage_listen(
 	turn[2] = 0.0f;
 	lrg_entity3d_set_position (self->ears, at);
 	lrg_entity3d_set_rotation_euler (self->ears, turn);
+}
+
+
+void
+lcy_stage_set_ears(
+	LcyStage *self,
+	gfloat    hearing,
+	gfloat    ringing,
+	gboolean  muffs
+){
+	LrgAirSoundComponent *air;
+
+	g_return_if_fail (LCY_IS_STAGE (self));
+
+	air = find_air (self);
+	if (air == NULL)
+		return;
+	if (!self->knows_ears)
+	{
+		g_object_get (air, "ringing", &self->rings, NULL);
+		self->knows_ears = TRUE;
+	}
+	g_object_set (air, "hearing", hearing, "ringing", ringing > 0.0f ? CLAMP (self->rings + 20.0f * log10f (ringing), -100.0f, 60.0f) : -100.0f,
+	              "protection", muffs ? 27.0f : 0.0f, NULL);
+}
+
+gfloat
+lcy_stage_get_hearing_loss(
+	LcyStage *self
+){
+	LrgAirSoundComponent *air;
+
+	g_return_val_if_fail (LCY_IS_STAGE (self), 0.0f);
+
+	air = find_air (self);
+	return air != NULL ? CLAMP ((gfloat)lrg_air_sound_component_get_threshold_shift (air) / 45.0f, 0.0f, 1.0f) : 0.0f;
 }
 
 void

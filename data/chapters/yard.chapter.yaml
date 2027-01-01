@@ -3,7 +3,8 @@
 # Copyright 2027 Zach Podbielniak
 # SPDX-License-Identifier: AGPL-3.0-or-later
 level: levels/yard.rlevel
-length: 14
+length: 24
+ears: Survivor
 people:
   - {name: Survivor, faction: wayfarers, mind: led}
   - {name: Mara, faction: wayfarers, mind: led}

@@ -28,6 +28,7 @@ typedef struct
 
 	/* what they know */
 	gboolean       awake;
+	gboolean       deaf;
 	gint           foe;
 	gboolean       sees;
 	gfloat         looks_in;
@@ -71,6 +72,7 @@ struct _LcySession
 	LcyRules   *rules;
 	GRand      *chance;
 	GPtrArray  *members;
+	LcyLoot    *loot;
 };
 
 G_DEFINE_TYPE (LcySession, lcy_session, G_TYPE_OBJECT)
@@ -116,6 +118,7 @@ lcy_session_finalize(
 
 	g_clear_pointer (&self->members, g_ptr_array_unref);
 	g_clear_pointer (&self->chance, g_rand_free);
+	g_clear_object (&self->loot);
 	g_clear_object (&self->rules);
 	g_clear_object (&self->world);
 	G_OBJECT_CLASS (lcy_session_parent_class)->finalize (object);
@@ -133,6 +136,7 @@ lcy_session_init(
 	LcySession *self
 ){
 	self->members = g_ptr_array_new_with_free_func (member_free);
+	self->loot = lcy_loot_new ();
 }
 
 LcySession *
@@ -429,6 +433,15 @@ lcy_session_order(
 	return TRUE;
 }
 
+LcyLoot *
+lcy_session_get_loot(
+	LcySession *self
+){
+	g_return_val_if_fail (LCY_IS_SESSION (self), NULL);
+
+	return self->loot;
+}
+
 gboolean
 lcy_session_has_arrived(
 	LcySession  *self,
@@ -440,6 +453,31 @@ lcy_session_has_arrived(
 
 	i = find (self, name);
 	return i >= 0 && nth (self, (guint)i)->leg >= nth (self, (guint)i)->order.n_places;
+}
+
+gboolean
+lcy_session_is_awake(
+	LcySession *self,
+	guint       index
+){
+	g_return_val_if_fail (LCY_IS_SESSION (self), FALSE);
+
+	return index < self->members->len && nth (self, index)->mind == LCY_MIND_INFECTED && nth (self, index)->awake;
+}
+
+void
+lcy_session_set_deaf(
+	LcySession  *self,
+	const gchar *name,
+	gboolean     deaf
+){
+	gint i;
+
+	g_return_if_fail (LCY_IS_SESSION (self));
+
+	i = find (self, name);
+	if (i >= 0)
+		nth (self, (guint)i)->deaf = deaf;
 }
 
 gboolean
@@ -473,7 +511,7 @@ lcy_session_make_noise(
 		gfloat  own[3];
 		gfloat  far;
 
-		if (member->mind != LCY_MIND_INFECTED || lcy_actor_is_down (member->actor))
+		if (member->mind != LCY_MIND_INFECTED || lcy_actor_is_down (member->actor) || (member->deaf && !member->awake))
 			continue;
 		lcy_actor_get_position (member->actor, own);
 		far = hypotf (own[0] - at[0], own[2] - at[2]);
@@ -525,9 +563,11 @@ look_around(
 		gfloat  at[3];
 		gfloat  far;
 
-		if (other == member || lcy_actor_is_down (other->actor) || !is_foe (self, member, other))
+		if (other == member || lcy_actor_is_down (other->actor) || lcy_actor_get_car (other->actor) != NULL || !is_foe (self, member, other))
 			continue;
-		/* nobody minds the infected that lie still or stand asleep, unless told to fight */
+		/* let sleeping ones stand: a shot would wake all the others */
+		if (other->mind == LCY_MIND_INFECTED && !other->awake)
+			continue;
 		lcy_actor_get_position (other->actor, at);
 		at[1] += 1.25f;
 		far = hypotf (at[0] - eye[0], at[2] - eye[2]);
@@ -764,6 +804,7 @@ think_led(
 	intent->low = order->low;
 	intent->searches = order->searches && there;
 	intent->points = order->points && there;
+	intent->lights = order->lights;
 	if (order->looks && (there || order->ready))
 	{
 		intent->looks = TRUE;
@@ -806,7 +847,7 @@ push_apart(
 		gfloat at[3];
 		gfloat far;
 
-		if (i == index || lcy_actor_is_down (nth (self, i)->actor))
+		if (i == index || lcy_actor_is_down (nth (self, i)->actor) || lcy_actor_get_car (nth (self, i)->actor) != NULL)
 			continue;
 		lcy_actor_get_position (nth (self, i)->actor, at);
 		far = hypotf (own[0] - at[0], own[2] - at[2]);
@@ -855,7 +896,7 @@ lcy_session_step(
 
 		listen_to_gun (self, i);
 		member->since_shot += delta;
-		if (lcy_actor_is_down (member->actor))
+		if (lcy_actor_is_down (member->actor) || lcy_actor_get_car (member->actor) != NULL)
 			continue;
 		if (member->mind != LCY_MIND_NONE && (member->mind != LCY_MIND_INFECTED || member->awake))
 		{
@@ -878,5 +919,15 @@ lcy_session_step(
 	{
 		lcy_actor_step (nth (self, i)->actor, &wants[i], delta);
 		leave_trail (nth (self, i));
+		if (lcy_actor_is_searching (nth (self, i)->actor))
+		{
+			gfloat at[3];
+			gint   box;
+
+			lcy_actor_get_position (nth (self, i)->actor, at);
+			box = lcy_loot_find_near (self->loot, at);
+			if (box >= 0)
+				(void)lcy_loot_search (self->loot, lcy_actor_get_name (nth (self, i)->actor), (guint)box, delta);
+		}
 	}
 }

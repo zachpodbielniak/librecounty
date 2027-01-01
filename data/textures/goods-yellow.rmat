@@ -1,0 +1,9 @@
+# goods-yellow.rmat - packets and tins
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+version: 1
+name: goods-yellow
+base_color: [0.52, 0.34, 0.05, 1]
+metallic: 0
+roughness: 0.6

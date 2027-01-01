@@ -9,6 +9,7 @@
 
 #include <graylib.h>
 
+#include "lcy-noise.h"
 #include "lcy-session.h"
 
 G_BEGIN_DECLS
@@ -137,6 +138,63 @@ lcy_stage_listen(
 	LcyStage     *self,
 	const gfloat *at,
 	const gfloat *toward
+);
+
+/**
+ * lcy_stage_play:
+ * @self: a stage
+ * @name: what it is called, to stop it again
+ * @kind: what makes the sound
+ * @at: (array fixed-size=3): where it comes from
+ *
+ * Something is heard from now on, through the rooms and doors of the level.  What plays
+ * under that name already stops.
+ */
+void
+lcy_stage_play(
+	LcyStage     *self,
+	const gchar  *name,
+	LcyNoiseKind  kind,
+	const gfloat *at
+);
+
+/**
+ * lcy_stage_stop:
+ * @self: a stage
+ * @name: as lcy_stage_play() had it
+ */
+void
+lcy_stage_stop(
+	LcyStage    *self,
+	const gchar *name
+);
+
+/**
+ * lcy_stage_set_ears:
+ * @self: a stage
+ * @hearing: how much loud noise harms them: 0 not at all, 1 as in life
+ * @ringing: how loud they ring then: 0 not at all, 1 as the level has it
+ * @muffs: whether muffs are worn
+ *
+ * Those of whoever plays, when the `air-sound3d` of the level has a microphone called ear.
+ */
+void
+lcy_stage_set_ears(
+	LcyStage *self,
+	gfloat    hearing,
+	gfloat    ringing,
+	gboolean  muffs
+);
+
+/**
+ * lcy_stage_get_hearing_loss:
+ * @self: a stage
+ *
+ * Returns: how much of it is gone for now, 0 to 1
+ */
+gfloat
+lcy_stage_get_hearing_loss(
+	LcyStage *self
 );
 
 /**

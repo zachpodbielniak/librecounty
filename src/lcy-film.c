@@ -193,10 +193,12 @@ lcy_film_close(
 		g_set_error (error, G_IO_ERROR, G_IO_ERROR_FAILED, "cannot write %s", self->path);
 		return FALSE;
 	}
-	/* the limiter only touches what would be cut off */
+	/* Ears have room for 100 dB between wind and a rifle, a living room has not: what is
+	 * quiet comes up, and after a burst it takes a second to.  The limiter only touches
+	 * what would be cut off. */
 	join = g_subprocess_new (G_SUBPROCESS_FLAGS_NONE, error, "ffmpeg", "-loglevel", "error", "-y", "-i", self->silent,
 	                         "-f", "f32le", "-ar", "48000", "-ac", "2", "-i", self->wave, "-c:v", "copy",
-	                         "-af", "alimiter=limit=0.94:attack=1:release=60:level=false", "-c:a", "aac", "-b:a", "256k", "-shortest",
+	                         "-af", "compand=attacks=0.015:decays=0.8:points=-100/-74|-65/-38|-40/-24|-20/-12|0/-1:soft-knee=6:volume=-60:delay=0.012,alimiter=limit=0.94:attack=1:release=60:level=false", "-c:a", "aac", "-b:a", "256k", "-shortest",
 	                         "-movflags", "+faststart", self->path, NULL);
 	if (join == NULL || !g_subprocess_wait_check (join, NULL, error))
 		return FALSE;
