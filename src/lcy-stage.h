@@ -7,8 +7,9 @@
 
 #pragma once
 
-#include <libregnum.h>
 #include <graylib.h>
+
+#include "lcy-session.h"
 
 G_BEGIN_DECLS
 
@@ -86,6 +87,39 @@ lcy_stage_get_world(
  */
 LrgWorld3DRenderer *
 lcy_stage_get_renderer(
+	LcyStage *self
+);
+
+/**
+ * lcy_stage_set_session:
+ * @self: a stage
+ * @session: (nullable): the people in it, who step with it
+ */
+void
+lcy_stage_set_session(
+	LcyStage   *self,
+	LcySession *session
+);
+
+/**
+ * lcy_stage_get_session:
+ * @self: a stage
+ *
+ * Returns: (transfer none) (nullable): the people in it
+ */
+LcySession *
+lcy_stage_get_session(
+	LcyStage *self
+);
+
+/**
+ * lcy_stage_step:
+ * @self: a stage
+ *
+ * One step of %LCY_STEP: people decide and move, and then the level goes on.
+ */
+void
+lcy_stage_step(
 	LcyStage *self
 );
 

@@ -1,0 +1,41 @@
+# infected.ranim - when they do what: the game sets speed and turn, and asks for "grab" and "reel"
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+version: 1
+name: infected
+clips:
+  slump: {source: infected.motion.yaml}
+  shamble: {source: infected.motion.yaml}
+  sprint: {source: infected.motion.yaml}
+  grab: {source: infected.motion.yaml}
+  reel: {source: infected.motion.yaml}
+parameters:
+  - {name: speed, type: float}
+  - {name: turn, type: float}
+  - {name: grab, type: trigger}
+  - {name: reel, type: trigger}
+layers:
+  - name: body
+    default: stand
+    states:
+      - {name: stand, clip: slump}
+      - name: go
+        blend_tree:
+          type: 1d
+          parameter: speed
+          children:
+            - {clip: shamble, threshold: 0.80}
+            - {clip: sprint, threshold: 4.40}
+      - {name: grab, clip: grab}
+      - {name: reel, clip: reel}
+    transitions:
+      - {from: stand, to: reel, duration: 0.05, conditions: [{parameter: reel}]}
+      - {from: go, to: reel, duration: 0.05, conditions: [{parameter: reel}]}
+      - {from: grab, to: reel, duration: 0.05, conditions: [{parameter: reel}]}
+      - {from: stand, to: grab, duration: 0.10, conditions: [{parameter: grab}]}
+      - {from: go, to: grab, duration: 0.10, conditions: [{parameter: grab}]}
+      - {from: stand, to: go, duration: 0.25, conditions: [{parameter: speed, op: '>', value: 0.15}]}
+      - {from: go, to: stand, duration: 0.35, conditions: [{parameter: speed, op: '<', value: 0.10}]}
+      - {from: grab, to: stand, duration: 0.15, exit_time: 0.95}
+      - {from: reel, to: stand, duration: 0.15, exit_time: 0.92}

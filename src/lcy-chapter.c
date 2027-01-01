@@ -17,7 +17,10 @@ typedef enum
 {
 	CUE_SET,        /* a property of a component, or of an entity */
 	CUE_TIRES,      /* air in all tires of a car */
-	CUE_LAMPS       /* lamps that follow no switch */
+	CUE_LAMPS,      /* lamps that follow no switch */
+	CUE_ORDER,      /* somebody is told what to do */
+	CUE_WAKE,       /* one of the infected has noticed something */
+	CUE_NOISE       /* something is heard */
 } CueKind;
 
 typedef struct
@@ -29,7 +32,18 @@ typedef struct
 	gchar   *property;
 	gchar   *value;
 	gdouble  number;
+	gfloat   place[3];
+	LcyOrder order;         /* its follow is in value */
 } Cue;
+
+typedef struct
+{
+	gchar    *name;
+	gchar    *faction;
+	LcyMind   mind;
+	gboolean  awake;
+	gdouble   tough;
+} Role;
 
 typedef enum
 {
@@ -66,6 +80,7 @@ struct _LcyChapter
 	GArray    *cues;
 	GArray    *cameras;
 	GArray    *lines;
+	GArray    *roles;
 
 	/* of the camera that follows */
 	guint      shot;
@@ -88,6 +103,16 @@ cue_clear(
 	g_free (cue->component);
 	g_free (cue->property);
 	g_free (cue->value);
+}
+
+static void
+role_clear(
+	gpointer data
+){
+	Role *role = (Role *)data;
+
+	g_free (role->name);
+	g_free (role->faction);
 }
 
 static void
@@ -116,6 +141,7 @@ lcy_chapter_finalize(
 	g_array_unref (self->cues);
 	g_array_unref (self->cameras);
 	g_array_unref (self->lines);
+	g_array_unref (self->roles);
 	G_OBJECT_CLASS (lcy_chapter_parent_class)->finalize (object);
 }
 
@@ -136,6 +162,8 @@ lcy_chapter_init(
 	g_array_set_clear_func (self->cameras, camera_clear);
 	self->lines = g_array_new (FALSE, TRUE, sizeof (Line));
 	g_array_set_clear_func (self->lines, line_clear);
+	self->roles = g_array_new (FALSE, TRUE, sizeof (Role));
+	g_array_set_clear_func (self->roles, role_clear);
 	self->shot = G_MAXUINT;
 }
 
@@ -240,6 +268,96 @@ complain(
 	return FALSE;
 }
 
+static gboolean
+get_flag(
+	YamlMapping *mapping,
+	const gchar *key
+){
+	return g_strcmp0 (get_text (mapping, key), "true") == 0;
+}
+
+/* "{at: 3, order: Mara, go: [[1, 2], [4, 2]], pace: 1.4, fights: true}": all of what
+ * somebody does from then on */
+static gboolean
+read_order(
+	Cue          *cue,
+	YamlMapping  *mapping,
+	const gchar  *place,
+	GError      **error
+){
+	YamlNode     *node;
+	YamlSequence *list;
+	gdouble       pace;
+	guint         i;
+
+	pace = 1.4;
+	if (!get_number (mapping, "pace", &pace) || pace <= 0.0 || pace > 6.0)
+		return complain (error, place, "pace is metres a second, up to 6");
+	cue->order.pace = (gfloat)pace;
+	node = yaml_mapping_get_member (mapping, "go");
+	if (node != NULL)
+	{
+		list = yaml_node_get_node_type (node) == YAML_NODE_SEQUENCE ? yaml_node_get_sequence (node) : NULL;
+		if (list == NULL || yaml_sequence_get_length (list) > LCY_ORDER_PLACES)
+			return complain (error, place, "go is a list of at most 12 places, [x, z] each");
+		for (i = 0; i < yaml_sequence_get_length (list); i++)
+		{
+			YamlNode     *item = yaml_sequence_get_element (list, i);
+			YamlSequence *pair = yaml_node_get_node_type (item) == YAML_NODE_SEQUENCE ? yaml_node_get_sequence (item) : NULL;
+			guint         k;
+
+			if (pair == NULL || yaml_sequence_get_length (pair) != 2)
+				return complain (error, place, "go is a list of places, [x, z] each");
+			for (k = 0; k < 2; k++)
+				cue->order.places[i][k] = (gfloat)g_ascii_strtod (yaml_node_get_scalar (yaml_sequence_get_element (pair, k)), NULL);
+			cue->order.n_places++;
+		}
+	}
+	cue->order.looks = yaml_mapping_has_member (mapping, "look");
+	if (!get_point (mapping, "look", cue->order.look))
+		return complain (error, place, "look is three numbers");
+	cue->value = g_strdup (get_text (mapping, "follow"));
+	cue->order.low = get_flag (mapping, "low");
+	cue->order.ready = get_flag (mapping, "ready");
+	cue->order.fights = get_flag (mapping, "fights");
+	cue->order.searches = get_flag (mapping, "searches");
+	cue->order.points = get_flag (mapping, "points");
+	return TRUE;
+}
+
+/* "{name: Mara, faction: wayfarers, mind: led}" */
+static gboolean
+read_role(
+	LcyChapter   *self,
+	YamlMapping  *mapping,
+	const gchar  *place,
+	GError      **error
+){
+	Role         role;
+	const gchar *mind;
+
+	memset (&role, 0, sizeof role);
+	if (!has_only (mapping, "name faction mind awake tough", place, error))
+		return FALSE;
+	if (get_text (mapping, "name") == NULL || get_text (mapping, "faction") == NULL)
+		return complain (error, place, "somebody has a name and a faction");
+	mind = get_text (mapping, "mind");
+	if (g_strcmp0 (mind, "led") == 0)
+		role.mind = LCY_MIND_LED;
+	else if (g_strcmp0 (mind, "infected") == 0)
+		role.mind = LCY_MIND_INFECTED;
+	else
+		return complain (error, place, "mind is led or infected");
+	role.tough = 1.0;
+	if (!get_number (mapping, "tough", &role.tough) || role.tough < 0.0)
+		return complain (error, place, "tough is a number, 1 for a person, 0 for who cannot be hurt");
+	role.awake = get_flag (mapping, "awake");
+	role.name = g_strdup (get_text (mapping, "name"));
+	role.faction = g_strdup (get_text (mapping, "faction"));
+	g_array_append_val (self->roles, role);
+	return TRUE;
+}
+
 /* "{at: 3, set: Lead.motor-driver3d.job, to: follow}", "{at: 0, tires: Truck, kpa: 95}", "{at: 2, lamps: Truck.pod-, to: true}" */
 static gboolean
 read_cue(
@@ -253,10 +371,35 @@ read_cue(
 	g_auto(GStrv) parts = NULL;
 
 	memset (&cue, 0, sizeof cue);
-	if (!has_only (mapping, "at set tires lamps to kpa", place, error))
+	if (!has_only (mapping, "at set tires lamps to kpa order go pace follow look low ready fights searches points wake noise reach", place, error))
 		return FALSE;
 	if (!get_number (mapping, "at", &cue.at) || cue.at < 0.0)
 		return complain (error, place, "at is a number of seconds");
+	if ((what = get_text (mapping, "order")) != NULL)
+	{
+		cue.kind = CUE_ORDER;
+		if (!read_order (&cue, mapping, place, error))
+			return FALSE;
+		cue.entity = g_strdup (what);
+		g_array_append_val (self->cues, cue);
+		return TRUE;
+	}
+	if ((what = get_text (mapping, "wake")) != NULL)
+	{
+		cue.kind = CUE_WAKE;
+		cue.entity = g_strdup (what);
+		g_array_append_val (self->cues, cue);
+		return TRUE;
+	}
+	if (yaml_mapping_has_member (mapping, "noise"))
+	{
+		cue.kind = CUE_NOISE;
+		cue.number = 40.0;
+		if (!get_point (mapping, "noise", cue.place) || !get_number (mapping, "reach", &cue.number))
+			return complain (error, place, "noise is a place, and reach how far it is heard");
+		g_array_append_val (self->cues, cue);
+		return TRUE;
+	}
 	if ((what = get_text (mapping, "tires")) != NULL)
 	{
 		cue.kind = CUE_TIRES;
@@ -393,7 +536,7 @@ read_list(
 		if (!read (self, yaml_node_get_mapping (item), place, error))
 			return FALSE;
 	}
-	return list != NULL || complain (error, name, "cues, cameras and lines are lists");
+	return list != NULL || complain (error, name, "cues, cameras, lines and people are lists");
 }
 
 static gint
@@ -433,7 +576,7 @@ lcy_chapter_new_from_data(
 		return NULL;
 	}
 	mapping = yaml_node_get_mapping (root);
-	if (!has_only (mapping, "level length cues cameras lines", name, error))
+	if (!has_only (mapping, "level length cues cameras lines people", name, error))
 		return NULL;
 	self->level = g_strdup (get_text (mapping, "level"));
 	if (self->level == NULL)
@@ -448,7 +591,7 @@ lcy_chapter_new_from_data(
 		return NULL;
 	}
 	if (!read_list (self, mapping, "cues", read_cue, name, error) || !read_list (self, mapping, "cameras", read_camera, name, error)
-	    || !read_list (self, mapping, "lines", read_line, name, error))
+	    || !read_list (self, mapping, "lines", read_line, name, error) || !read_list (self, mapping, "people", read_role, name, error))
 		return NULL;
 	if (self->cameras->len == 0)
 	{
@@ -557,6 +700,24 @@ do_cue(
 	GType         type;
 	guint         i;
 
+	if (cue->kind == CUE_ORDER || cue->kind == CUE_WAKE || cue->kind == CUE_NOISE)
+	{
+		LcySession *session = lcy_stage_get_session (stage);
+		LcyOrder    order = cue->order;
+
+		/* a stage without people, as one to look at only, has nobody to tell */
+		if (session == NULL)
+			return TRUE;
+		order.follow = cue->value;
+		if (cue->kind == CUE_NOISE)
+			lcy_session_make_noise (session, cue->place, (gfloat)cue->number);
+		else if (cue->kind == CUE_ORDER ? !lcy_session_order (session, cue->entity, &order) : !lcy_session_wake (session, cue->entity))
+		{
+			g_set_error (error, LCY_CONFIG_ERROR, LCY_CONFIG_ERROR_KEY, "nobody here is called %s", cue->entity);
+			return FALSE;
+		}
+		return TRUE;
+	}
 	entity = lrg_world3d_find_by_name (lcy_stage_get_world (stage), cue->entity);
 	if (entity == NULL)
 	{
@@ -591,6 +752,35 @@ do_cue(
 		return FALSE;
 	}
 	return set_from_text (G_OBJECT (component), cue, error);
+}
+
+gboolean
+lcy_chapter_populate(
+	LcyChapter  *self,
+	LcyStage    *stage,
+	LcyRules    *rules,
+	GError     **error
+){
+	g_autoptr(LcySession) session = NULL;
+	guint                 i;
+
+	g_return_val_if_fail (LCY_IS_CHAPTER (self) && LCY_IS_STAGE (stage) && LCY_IS_RULES (rules), FALSE);
+
+	if (self->roles->len == 0)
+		return TRUE;
+	session = lcy_session_new (lcy_stage_get_world (stage), rules, 7);
+	for (i = 0; i < self->roles->len; i++)
+	{
+		const Role *role = &g_array_index (self->roles, Role, i);
+		LcyActor   *actor;
+
+		actor = lcy_session_add (session, role->name, role->faction, role->mind, role->awake, error);
+		if (actor == NULL)
+			return FALSE;
+		lcy_actor_set_toughness (actor, (gfloat)role->tough);
+	}
+	lcy_stage_set_session (stage, session);
+	return TRUE;
 }
 
 gboolean

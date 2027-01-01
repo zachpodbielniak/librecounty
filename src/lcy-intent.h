@@ -32,6 +32,33 @@ typedef struct
 } LcyDriveIntent;
 
 /**
+ * LcyWalkIntent:
+ * @move: (array fixed-size=2): where they want to go, metres a second along x and z
+ * @look: (array fixed-size=3): what they look at, and aim at
+ * @looks: whether @look counts; without it they look where they go
+ * @low: whether they want to stay low
+ * @aims: whether the gun is up
+ * @fires: whether the trigger is pulled
+ * @grabs: whether bare hands are to take hold of whoever is in front
+ * @searches: whether they kneel down and go through what is there
+ * @points: whether a finger is out for a keypad
+ *
+ * What somebody on their feet wants.
+ */
+typedef struct
+{
+	gfloat   move[2];
+	gfloat   look[3];
+	gboolean looks;
+	gboolean low;
+	gboolean aims;
+	gboolean fires;
+	gboolean grabs;
+	gboolean searches;
+	gboolean points;
+} LcyWalkIntent;
+
+/**
  * lcy_drive:
  * @car: an entity with a `motor-vehicle3d`
  * @intent: what its driver wants

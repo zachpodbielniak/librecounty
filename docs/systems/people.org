@@ -1,0 +1,60 @@
+#+title: People
+#+description: Actors, the session, minds, orders, and how people are put together
+#+authors: Zach Podbielniak
+#+created: 2027-01-01T14:30:00-05:00
+#+updated: 2027-01-01T14:30:00-05:00
+#+version: 0.1
+
+* People
+
+Somebody in a level is an =LcyActor=; all of them together are an =LcySession=. The session decides everything in steps of 1/60 s, from intents and orders. It reads no key, no camera and no clock, and chance comes from a seed: the same orders give the same fight, which =tests/test-session.c= checks.
+
+** From a wish to a step
+
+| Who | What it does |
+|-----+--------------|
+| a mind, or the keys of whoever plays | fills in an =LcyWalkIntent=: where to go, what to look at, trigger, hands |
+| =LcySession= | asks all minds first and moves all afterwards, so that nobody is first |
+| =LcyActor= | does what the body can: takes time to get going and to turn, slides along walls, reels when hit |
+| libregnum | =person3d= walks, =shooter3d= holds the gun, =firearm3d= fires it, =wound3d= says where a bullet went, =living3d= falls |
+
+** Minds
+
+| =mind= | |
+|--------+-|
+| =led= | does what its order says, and shoots at foes when =fights= is on: bursts, longer ones near by, never through a friend, backwards when teeth are near |
+| =infected= | sleeps on its feet until it is hit, woken or hears something; then goes for the nearest foe it sees, else along the trail of the last one, else to where it was loud |
+| none | somebody plays them |
+
+A shot is heard over 70 m, an awake infected runs 3.6 to 4.9 m/s, and a grab bites after 0.44 s if its foe is still within 1.15 m.
+
+** Hits
+
+The engine works out the way of a bullet through clothes, skin and bones. What it left in the body, over 600 J, times 42 for chest and belly, 130 for head and neck and 20 for limbs, is taken from 100. Who may hurt whom is asked of =lcy_rules_may_hurt()= for bites and for bullets; the bullet belongs to whoever fired in the last second and aims closest to there.
+
+Physics takes a body when it goes down, and not before: a grazed one who balances by muscles alone stands for a long time.
+
+** In a chapter
+
+#+begin_src yaml
+people:
+  - {name: Mara, faction: wayfarers, mind: led}
+  - {name: Inf1, faction: infected, mind: infected, awake: false, tough: 1}
+cues:
+  - {at: 2, order: Mara, go: [[4, 1], [9, 1]], pace: 1.4, look: [20, 1.2, 0], fights: true}
+  - {at: 5, wake: Inf1}
+  - {at: 6, noise: [10, 0, 2], reach: 30}
+#+end_src
+
+An order replaces the one before. Its keys: =go= (up to 12 places, x and z), =pace=, =follow= (somebody to stay behind, by the way they went), =look=, =low=, =ready= (gun up), =fights=, =searches=, =points=. =tough= is what hits are divided by; 0 cannot be hurt.
+
+** How they are made
+
+=data/people/*.person.yaml= are put together from heads, hands and clothes of the engine's examples and from =carrier= and =pack= here, in other colours. =infected-skin=, =infected-arm= and =infected-shirt= have blood where it would be: at the mouth, the hands and down the chest. =infected.ranim= and =survivor.ranim= say when they do what, =*.motion.yaml= how: =shamble=, =sprint=, =grab=, =reel=; =low=, =sneak=, =search=, =point=.
+
+=levels/people.rlevel= has all of them in a row, =--chapter yard= a fight to try things in.
+
+** Limits
+
+- Nobody finds a way: they go straight, along trails, and sideways along what is in between.
+- Somebody who walks backwards slides, there is no clip for it.

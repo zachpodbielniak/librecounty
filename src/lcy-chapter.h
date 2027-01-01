@@ -70,6 +70,26 @@ lcy_chapter_get_length(
 );
 
 /**
+ * lcy_chapter_populate:
+ * @self: a chapter
+ * @stage: its level
+ * @rules: who may hurt whom
+ * @error: return location
+ *
+ * Gives the stage a session with the people the chapter names.  A chapter without any
+ * leaves it as it is.
+ *
+ * Returns: %FALSE when somebody is not there
+ */
+gboolean
+lcy_chapter_populate(
+	LcyChapter  *self,
+	LcyStage    *stage,
+	LcyRules    *rules,
+	GError     **error
+);
+
+/**
  * lcy_chapter_play:
  * @self: a chapter
  * @stage: its level

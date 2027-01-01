@@ -1,0 +1,59 @@
+# people.rlevel - to look at the people of the game, by daylight
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+type: level
+name: people
+default_view: 3d
+environment:
+  sky: {source: equirect, path: vehicles/stage/sky.backdrop.yaml}
+  ibl: {enabled: true, resolution: 512}
+  ambient: {color: [0.40, 0.43, 0.48], intensity: 1.0}
+  render_quality: {level: high, exposure_compensation: 0.2}
+nodes:
+  - name: Sun
+    visual: {kind: light, params: {light_type: directional, cast_shadows: true, intensity: 1.0}}
+  - name: Ground
+    transform: {location: [0, -0.05, 0]}
+    visual: {kind: primitive, primitive: cube, material: vehicles/stage/ground.rmat, params: {size_x: 60, size_y: 0.1, size_z: 60}}
+    physics: {body: static, shapes: [{kind: box, half_extents: [30, 0.05, 30]}]}
+  - name: Survivor
+    transform: {location: [0, 0, -6.3]}
+    components:
+      - {type: person3d, props: {person-path: people/survivor.person.yaml}}
+  - name: Driver
+    transform: {location: [0, 0, -4.9]}
+    components:
+      - {type: person3d, props: {person-path: people/driver.person.yaml}}
+  - name: Scout
+    transform: {location: [0, 0, -3.5]}
+    components:
+      - {type: person3d, props: {person-path: people/scout.person.yaml}}
+  - name: HostileA
+    transform: {location: [0, 0, -2.1]}
+    components:
+      - {type: person3d, props: {person-path: people/hostile-a.person.yaml}}
+  - name: HostileB
+    transform: {location: [0, 0, -0.7]}
+    components:
+      - {type: person3d, props: {person-path: people/hostile-b.person.yaml}}
+  - name: HostileC
+    transform: {location: [0, 0, 0.7]}
+    components:
+      - {type: person3d, props: {person-path: people/hostile-c.person.yaml}}
+  - name: InfectedA
+    transform: {location: [0, 0, 2.1]}
+    components:
+      - {type: person3d, props: {person-path: people/infected-a.person.yaml}}
+  - name: InfectedB
+    transform: {location: [0, 0, 3.5]}
+    components:
+      - {type: person3d, props: {person-path: people/infected-b.person.yaml}}
+  - name: InfectedC
+    transform: {location: [0, 0, 4.9]}
+    components:
+      - {type: person3d, props: {person-path: people/infected-c.person.yaml}}
+  - name: InfectedD
+    transform: {location: [0, 0, 6.3]}
+    components:
+      - {type: person3d, props: {person-path: people/infected-d.person.yaml}}

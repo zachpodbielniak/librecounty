@@ -1,0 +1,22 @@
+# hostile-b.person.yaml - of those who come for the house: a black cap of wool
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+version: 1
+name: Hostile
+rig: ../../deps/libregnum/examples/data/photoreal-game/people/person.rig.yaml
+motion: survivor.ranim
+parts:
+  - {name: head, mesh: ../../deps/libregnum/examples/data/photoreal-game/people/sam-head.mesh.yaml, material: ../../deps/libregnum/examples/data/photoreal-game/people/skin.rmat, texture: ../../deps/libregnum/examples/data/photoreal-game/people/skin.texture.yaml, texture_size: 1536, color: [0.9, 0.84, 0.8], bones: neck head chest jaw lid* brow* corner* lip* cheek*}
+  - {name: eye left, mesh: ../../deps/libregnum/examples/data/photoreal-game/people/eye.mesh.yaml, material: ../../deps/libregnum/examples/data/photoreal-game/people/eye.rmat, texture: ../../deps/libregnum/examples/data/photoreal-game/people/eye.texture.yaml, texture_size: 512, at: [0.0745, 1.620, -0.0315], bones: eye.L, levels: [1, 0.3, 0]}
+  - {name: eye right, mesh: ../../deps/libregnum/examples/data/photoreal-game/people/eye.mesh.yaml, material: ../../deps/libregnum/examples/data/photoreal-game/people/eye.rmat, texture: ../../deps/libregnum/examples/data/photoreal-game/people/eye.texture.yaml, texture_size: 512, at: [0.0745, 1.620, 0.0315], bones: eye.R, levels: [1, 0.3, 0]}
+  - {name: teeth, mesh: ../../deps/libregnum/examples/data/photoreal-game/people/teeth.mesh.yaml, material: ../../deps/libregnum/examples/data/photoreal-game/people/teeth.rmat, bones: head jaw, levels: [1, 0, 0]}
+  - {name: trousers, mesh: ../../deps/libregnum/examples/data/photoreal-game/people/trousers.mesh.yaml, material: ../../deps/libregnum/examples/data/photoreal-game/people/cloth.rmat, texture: ../../deps/libregnum/examples/data/photoreal-game/people/denim.texture.yaml, texture_size: 1024, color: [0.55, 0.5, 0.4], bones: hips upper_leg.* lower_leg.*}
+  - {name: boots, mesh: ../../deps/libregnum/examples/data/photoreal-game/people/boot.mesh.yaml, material: ../../deps/libregnum/examples/data/photoreal-game/people/boots.rmat, texture: ../../deps/libregnum/examples/data/photoreal-game/people/leather.texture.yaml, texture_size: 1024, color: [0.3, 0.28, 0.25], at: [0, 0, -0.106], turn: [0, 4, 0], mirror: true, bones: lower_leg.* foot.* toes.*}
+  - {name: hands, mesh: ../../deps/libregnum/examples/data/photoreal-game/people/hand.mesh.yaml, material: ../../deps/libregnum/examples/data/photoreal-game/people/skin.rmat, texture: ../../deps/libregnum/examples/data/photoreal-game/people/skin.texture.yaml, texture_size: 1024, color: [0.84, 0.76, 0.72], at: [0.006, 0.985, -0.474], turn: [35, 0, 0], scale: [1.06, 1.0, 1.08], mirror: true, bones: hand.* lower_arm* thumb* index* middle* ring* pinky*}
+  - {name: jacket, mesh: ../../deps/libregnum/examples/data/photoreal-game/people/alex-coat.mesh.yaml, material: ../../deps/libregnum/examples/data/photoreal-game/people/canvas.rmat, texture: ../../deps/libregnum/examples/data/photoreal-game/people/canvas.texture.yaml, texture_size: 1536, bones: hips spine chest clavicle.* upper_arm.* lower_arm*, color: [0.34, 0.36, 0.34]}
+  - {name: jumper, mesh: ../../deps/libregnum/examples/data/photoreal-game/people/jumper.mesh.yaml, material: ../../deps/libregnum/examples/data/photoreal-game/people/wool.rmat, texture: ../../deps/libregnum/examples/data/photoreal-game/people/scarf.texture.yaml, texture_size: 1024, bones: chest neck, color: [0.14, 0.14, 0.15]}
+  - {name: carrier, mesh: carrier.mesh.yaml, material: ../../deps/libregnum/examples/data/photoreal-game/people/canvas.rmat, texture: nylon.texture.yaml, texture_size: 1536, color: [0.55, 0.52, 0.45], bones: spine chest}
+  - {name: pack, mesh: pack.mesh.yaml, material: ../../deps/libregnum/examples/data/photoreal-game/people/canvas.rmat, texture: nylon.texture.yaml, texture_size: 1536, color: [0.5, 0.5, 0.55], bones: chest}
+  - {name: hat, wear: "hat:beanie", on: head, color: [0.12, 0.12, 0.13]}
+  - {name: brows, groom: ../../deps/libregnum/examples/data/photoreal-game/people/sam-brows.rgroom, on: head, material: ../../deps/libregnum/examples/data/photoreal-game/people/hair.rmat, levels: [1, 0.4, 0]}

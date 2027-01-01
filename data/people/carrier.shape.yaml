@@ -1,0 +1,33 @@
+# carrier.shape.yaml - a plate carrier with three magazine pouches, over a jacket
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+version: 1
+shape:
+  type: subtract
+  smooth: 0.006
+  color: [0.20, 0.19, 0.14]
+  children:
+    - type: union
+      smooth: 0.004
+      children:
+        - type: union
+          smooth: 0.014
+          children:
+            - {type: box, name: front plate, size: [0.045, 0.310, 0.255], round: 0.018, location: [0.147, 1.245, 0], rotation: [0, 0, 0.05]}
+            - {type: box, name: back plate, size: [0.045, 0.330, 0.265], round: 0.018, location: [-0.178, 1.250, 0], rotation: [0, 0, -0.03]}
+            - {type: box, name: cummerbund, size: [0.335, 0.140, 0.418], round: 0.030, location: [-0.014, 1.150, 0]}
+            - type: mirror
+              axis: z
+              children:
+                - {type: capsule, name: strap in front, from: [0.140, 1.370, 0.085], to: [0.085, 1.462, 0.098], radius: 0.020}
+                - {type: capsule, name: strap above, from: [0.085, 1.462, 0.098], to: [-0.060, 1.484, 0.100], radius: 0.020}
+                - {type: capsule, name: strap behind, from: [-0.060, 1.484, 0.100], to: [-0.172, 1.395, 0.092], radius: 0.020}
+        - {type: box, name: magazine left, size: [0.040, 0.135, 0.070], round: 0.007, location: [0.186, 1.165, -0.080]}
+        - {type: box, name: magazine middle, size: [0.040, 0.135, 0.070], round: 0.007, location: [0.190, 1.165, 0]}
+        - {type: box, name: magazine right, size: [0.040, 0.135, 0.070], round: 0.007, location: [0.186, 1.165, 0.080]}
+        - {type: box, name: admin pouch, size: [0.024, 0.070, 0.150], round: 0.006, location: [0.172, 1.330, 0]}
+        # webbing
+        - {type: box, name: web 1, size: [0.008, 0.010, 0.235], round: 0.002, location: [0.171, 1.272, 0]}
+        - {type: box, name: web 2, size: [0.008, 0.010, 0.235], round: 0.002, location: [0.171, 1.250, 0]}
+    - {type: cone, name: body, radius: 0.150, radius2: 0.120, height: 0.60, location: [-0.014, 1.25, 0], scale: [0.86, 1, 1.18]}

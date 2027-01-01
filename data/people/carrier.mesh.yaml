@@ -1,0 +1,7 @@
+# carrier.mesh.yaml - built from its shape
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+shape: carrier.shape.yaml
+cell-size: 0.0045
+simplify: 0.0007

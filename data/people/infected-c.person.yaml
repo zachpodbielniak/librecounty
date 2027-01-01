@@ -1,0 +1,18 @@
+# infected-c.person.yaml - one of the infected: long hair, a coat
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+version: 1
+name: Infected
+rig: ../../deps/libregnum/examples/data/photoreal-game/people/person.rig.yaml
+motion: infected.ranim
+parts:
+  - {name: head, mesh: ../../deps/libregnum/examples/data/photoreal-game/people/alex-head.mesh.yaml, material: ../../deps/libregnum/examples/data/photoreal-game/people/skin.rmat, texture: infected-skin.texture.yaml, texture_size: 1536, bones: neck head chest jaw lid* brow* corner* lip* cheek*}
+  - {name: eye left, mesh: ../../deps/libregnum/examples/data/photoreal-game/people/eye.mesh.yaml, material: ../../deps/libregnum/examples/data/photoreal-game/people/eye.rmat, texture: infected-eye.texture.yaml, texture_size: 512, at: [0.0745, 1.620, -0.0315], bones: eye.L, levels: [1, 0.3, 0]}
+  - {name: eye right, mesh: ../../deps/libregnum/examples/data/photoreal-game/people/eye.mesh.yaml, material: ../../deps/libregnum/examples/data/photoreal-game/people/eye.rmat, texture: infected-eye.texture.yaml, texture_size: 512, at: [0.0745, 1.620, 0.0315], bones: eye.R, levels: [1, 0.3, 0]}
+  - {name: teeth, mesh: ../../deps/libregnum/examples/data/photoreal-game/people/teeth.mesh.yaml, material: ../../deps/libregnum/examples/data/photoreal-game/people/teeth.rmat, bones: head jaw, levels: [1, 0, 0]}
+  - {name: trousers, mesh: ../../deps/libregnum/examples/data/photoreal-game/people/trousers.mesh.yaml, material: ../../deps/libregnum/examples/data/photoreal-game/people/cloth.rmat, texture: ../../deps/libregnum/examples/data/photoreal-game/people/denim.texture.yaml, texture_size: 1024, color: [0.36, 0.38, 0.46], bones: hips upper_leg.* lower_leg.*}
+  - {name: boots, mesh: ../../deps/libregnum/examples/data/photoreal-game/people/boot.mesh.yaml, material: ../../deps/libregnum/examples/data/photoreal-game/people/boots.rmat, texture: ../../deps/libregnum/examples/data/photoreal-game/people/leather.texture.yaml, texture_size: 1024, color: [0.55, 0.5, 0.42], at: [0, 0, -0.106], turn: [0, 4, 0], mirror: true, bones: lower_leg.* foot.* toes.*}
+  - {name: hands, mesh: ../../deps/libregnum/examples/data/photoreal-game/people/hand.mesh.yaml, material: ../../deps/libregnum/examples/data/photoreal-game/people/skin.rmat, texture: infected-arm.texture.yaml, texture_size: 1024, color: [1, 1, 1], at: [0.006, 0.985, -0.474], turn: [35, 0, 0], scale: [1.06, 1.0, 1.08], mirror: true, bones: hand.* lower_arm* thumb* index* middle* ring* pinky*}
+  - {name: jacket, mesh: ../../deps/libregnum/examples/data/photoreal-game/people/alex-coat.mesh.yaml, material: ../../deps/libregnum/examples/data/photoreal-game/people/canvas.rmat, texture: infected-shirt.texture.yaml, texture_size: 1536, bones: hips spine chest clavicle.* upper_arm.* lower_arm*, color: [1.5, 1.05, 0.95]}
+  - {name: hair, groom: "style:bob", on: head}

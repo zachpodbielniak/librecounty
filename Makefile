@@ -59,7 +59,9 @@ show-config:
 # --- tests, install --------------------------------------------------------
 
 tests: $(GAME) $(TEST_BIN)
-	@bad=0; for t in $(TEST_BIN); do echo "  TEST    $$t"; LRG_EXTERNAL_EDITOR=none $$t -q || bad=1; done; \
+	@# side by side, and each says what it has to say when it is done
+	@for t in $(TEST_BIN); do ( LRG_EXTERNAL_EDITOR=none $$t -q > $$t.log 2>&1; echo $$? > $$t.status ) & done; wait; \
+	bad=0; for t in $(TEST_BIN); do echo "  TEST    $$t"; cat $$t.log; [ "$$(cat $$t.status)" = 0 ] || { echo "FAILED  $$t"; bad=1; }; done; \
 	[ $$bad = 0 ] && echo "all tests passed"
 
 test: tests

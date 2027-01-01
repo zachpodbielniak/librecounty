@@ -1,0 +1,18 @@
+# nylon.texture.yaml - woven nylon, worn and dusty
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+version: 1
+name: nylon
+seed: 12
+height_scale: 0.0012
+nodes:
+  - {id: here, type: position}
+  - {id: tone, type: vertex_color}
+  - {id: folds, type: fbm, params: {octaves: 3, gain: 0.45, seed: 8}, inputs: {position: here.position, scale: 11}}
+  - {id: grain, type: noise_simplex, params: {seed: 5}, inputs: {position: here.position, scale: 700}}
+  - {id: dust, type: fbm, params: {octaves: 4, seed: 6}, inputs: {position: here.position, scale: 24}}
+  - {id: relief, type: lerp, inputs: {a: folds.out, b: grain.out, t: 0.20}}
+  - {id: worn, type: remap, inputs: {in: dust.out, in_min: 0.35, in_max: 0.72, out_min: 0.86, out_max: 1.18}}
+  - {id: colour, type: mul, inputs: {a: tone.rgb, b: worn.out}}
+  - {id: out, type: pbr_output, inputs: {albedo: colour.out, roughness: 0.82, height: relief.out}}

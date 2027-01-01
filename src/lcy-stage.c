@@ -19,6 +19,7 @@ struct _LcyStage
 	LrgWorld3D         *world;
 	LrgWorld3DRenderer *renderer;    /* NULL when nobody looks */
 	LrgEntity3D        *ears;
+	LcySession *session;
 };
 
 G_DEFINE_FINAL_TYPE (LcyStage, lcy_stage, G_TYPE_OBJECT)
@@ -35,6 +36,7 @@ lcy_stage_dispose(
 		lrg_world3d_renderer_release (self->renderer);
 	g_clear_object (&self->renderer);
 	g_clear_object (&self->ears);
+	g_clear_object (&self->session);
 	g_clear_object (&self->world);
 	G_OBJECT_CLASS (lcy_stage_parent_class)->dispose (object);
 }
@@ -145,7 +147,8 @@ lcy_stage_new(
 	g_autoptr(LrgLevel)           level = NULL;
 	g_autofree gchar             *path = NULL;
 	g_autofree gchar             *engine = NULL;
-	g_autofree gchar             *cars = NULL;
+	g_autofree gchar             *cars = NULL, *materials = NULL;
+	g_autofree gchar *guns = NULL;
 	LrgAssetManager              *assets;
 
 	self = (LcyStage *)g_object_new (LCY_TYPE_STAGE, NULL);
@@ -164,6 +167,11 @@ lcy_stage_new(
 	/* vehicles are looked for by their names alone, in this path: those of the game win */
 	cars = g_strdup_printf ("%s/vehicles%c%s/vehicles", self->data, G_SEARCHPATH_SEPARATOR, engine);
 	(void)g_setenv ("LRG_VEHICLE_PATH", cars, FALSE);
+	guns = g_strdup_printf ("%s/firearms%c%s/firearms", self->data, G_SEARCHPATH_SEPARATOR, engine);
+	(void)g_setenv ("LRG_FIREARM_PATH", guns, FALSE);
+	/* and hair, hats and what things are made of beside those materials */
+	materials = g_build_filename (engine, "materials", NULL);
+	(void)g_setenv ("LRG_MATERIAL_PATH", materials, FALSE);
 	if (!lrg_engine_startup (lrg_engine_get_default (), error))
 		return NULL;
 	assets = lrg_engine_get_asset_manager (lrg_engine_get_default ());
@@ -215,6 +223,36 @@ lcy_stage_get_renderer(
 ){
 	g_return_val_if_fail (LCY_IS_STAGE (self), NULL);
 	return self->renderer;
+}
+
+void
+lcy_stage_set_session(
+	LcyStage   *self,
+	LcySession *session
+){
+	g_return_if_fail (LCY_IS_STAGE (self));
+
+	(void)g_set_object (&self->session, session);
+}
+
+LcySession *
+lcy_stage_get_session(
+	LcyStage *self
+){
+	g_return_val_if_fail (LCY_IS_STAGE (self), NULL);
+
+	return self->session;
+}
+
+void
+lcy_stage_step(
+	LcyStage *self
+){
+	g_return_if_fail (LCY_IS_STAGE (self));
+
+	if (self->session != NULL)
+		lcy_session_step (self->session, LCY_STEP);
+	lrg_world3d_step (self->world, LCY_STEP);
 }
 
 void

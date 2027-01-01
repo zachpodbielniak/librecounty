@@ -1,0 +1,22 @@
+# pack.shape.yaml - a backpack with a roll on top and two straps
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+version: 1
+shape:
+  type: union
+  smooth: 0.006
+  color: [0.17, 0.16, 0.115]
+  children:
+    - {type: box, name: bag, size: [0.170, 0.440, 0.290], round: 0.050, location: [-0.282, 1.215, 0], rotation: [0, 0, -0.05]}
+    - {type: box, name: lid, size: [0.190, 0.085, 0.300], round: 0.036, location: [-0.275, 1.430, 0], rotation: [0, 0, 0.10]}
+    - {type: box, name: front pocket, size: [0.060, 0.215, 0.215], round: 0.026, location: [-0.377, 1.150, 0]}
+    - {type: capsule, name: roll, color: [0.27, 0.235, 0.16], from: [-0.285, 1.520, -0.165], to: [-0.285, 1.520, 0.165], radius: 0.056}
+    - {type: box, name: buckle strap, color: [0.06, 0.06, 0.055], size: [0.020, 0.250, 0.022], round: 0.003, location: [-0.370, 1.290, 0.050]}
+    - {type: box, name: buckle strap 2, color: [0.06, 0.06, 0.055], size: [0.020, 0.250, 0.022], round: 0.003, location: [-0.370, 1.290, -0.050]}
+    - type: mirror
+      axis: z
+      children:
+        - {type: box, name: side pocket, size: [0.090, 0.160, 0.050], round: 0.018, location: [-0.280, 1.105, 0.160]}
+        - {type: capsule, name: strap above, from: [-0.205, 1.430, 0.095], to: [-0.030, 1.505, 0.118], radius: 0.015}
+        - {type: capsule, name: strap in front, from: [-0.030, 1.505, 0.118], to: [0.120, 1.400, 0.130], radius: 0.015}

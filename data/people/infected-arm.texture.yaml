@@ -1,0 +1,34 @@
+# infected-arm.texture.yaml - arms to the face of infected-skin.texture.yaml, bloody at the hands
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+version: 1
+name: infected skin
+seed: 2
+height_scale: 0.0012
+nodes:
+  - {id: here, type: position}
+  - {id: tone, type: vertex_color}
+  - {id: blotch, type: fbm, params: {octaves: 5, seed: 3}, inputs: {position: here.position, scale: 26}}
+  - {id: fine, type: fbm, params: {octaves: 4, seed: 7}, inputs: {position: here.position, scale: 420}}
+  - {id: spread, type: fbm, params: {octaves: 6, gain: 0.58, seed: 19}, inputs: {position: here.position, scale: 38}}
+  # grey and sallow, with the blood gone out of it
+  - {id: pale, type: lerp, inputs: {a: tone.rgb, b: [0.40, 0.395, 0.33], t: 0.74}}
+  - {id: bruise, type: remap, inputs: {in: blotch.out, in_min: 0.42, in_max: 0.74, out_min: 0.0, out_max: 0.75}}
+  - {id: bruised, type: blend, params: {mode: multiply}, inputs: {a: pale.out, b: [0.60, 0.43, 0.46], t: bruise.out}}
+  # veins: thin lines where two noises cross
+  - {id: bent, type: warp, params: {octaves: 3, seed: 4}, inputs: {position: here.position, scale: 30, amount: 0.012}}
+  - {id: net, type: cellular, params: {seed: 15}, inputs: {position: bent.out, scale: 34, jitter: 1}}
+  - {id: vein, type: remap, inputs: {in: net.edge, in_min: 0.02, in_max: 0.10, out_min: 0.55, out_max: 0.0}}
+  - {id: veined, type: blend, params: {mode: multiply}, inputs: {a: bruised.out, b: [0.42, 0.40, 0.52], t: vein.out}}
+  # dried blood is thickest there and runs out into specks
+  - {id: near, type: gradient, params: {kind: spherical}, inputs: {position: here.position, from: [0.01, -0.08, 0.0], to: [0.01, 0.260, 0.0]}}
+  - {id: far, type: remap, inputs: {in: near.out, in_min: 0.0, in_max: 1.0, out_min: 0.36, out_max: 0.74}}
+  - {id: over, type: sub, inputs: {a: spread.out, b: far.out}}
+  - {id: dried, type: remap, inputs: {in: over.out, in_min: -0.03, in_max: 0.10, out_min: 0.0, out_max: 0.90}}
+  - {id: bloody, type: lerp, inputs: {a: veined.out, b: [0.13, 0.022, 0.016], t: dried.out}}
+  - {id: speckle, type: remap, inputs: {in: fine.out, in_min: 0.25, in_max: 0.75, out_min: 0.80, out_max: 1.14}}
+  - {id: colour, type: mul, inputs: {a: bloody.out, b: speckle.out}}
+  - {id: bump, type: lerp, inputs: {a: fine.out, b: spread.out, t: 0.45}}
+  - {id: wet, type: remap, inputs: {in: dried.out, in_min: 0.0, in_max: 0.9, out_min: 0.60, out_max: 0.36}}
+  - {id: out, type: pbr_output, inputs: {albedo: colour.out, roughness: wet.out, height: bump.out}}

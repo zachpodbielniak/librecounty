@@ -118,6 +118,25 @@ write_subtitle(
 
 /* What a run of a chapter is for somebody who cannot see it. */
 static void
+report_people(
+	LcySession *session,
+	gdouble     time
+){
+	guint i;
+
+	for (i = 0; i < lcy_session_get_n_actors (session); i++)
+	{
+		LcyActor *actor = lcy_session_get_nth (session, i);
+		gfloat    at[3];
+
+		lcy_actor_get_position (actor, at);
+		g_print ("%6.1f s  %-10s %7.1f %6.2f %6.1f  %4.1f m/s  %3.0f%s\n", time, lcy_actor_get_name (actor), (gdouble)at[0], (gdouble)at[1], (gdouble)at[2],
+		         (gdouble)lcy_actor_get_speed (actor), (gdouble)lcy_actor_get_health (actor), lcy_actor_is_down (actor) ? " down" : "");
+	}
+}
+
+/* And the same of its cars. */
+static void
 report_cars(
 	LrgWorld3D  *world,
 	gdouble      time
@@ -221,7 +240,7 @@ bench_chapter(
 		if (i > 0 && !lcy_chapter_play (chapter, stage, i == 1 ? 0.0 : time, time + 1.0 / 60.0, error))
 			return FALSE;
 		began = GetTime ();
-		lrg_world3d_step (lcy_stage_get_world (stage), LCY_STEP);
+		lcy_stage_step (stage);
 		steps += GetTime () - began;
 		lcy_chapter_look (chapter, stage, time, 1.0 / 60.0, &view);
 		/* two seconds of each ten, as 30 pictures a second */
@@ -368,7 +387,7 @@ show_chapter(
 		}
 		if (by_hand && !lcy_drive (truck, &intent, LCY_STEP))
 			by_hand = FALSE;
-		lrg_world3d_step (world, LCY_STEP);
+		lcy_stage_step (stage);
 		lcy_chapter_look (chapter, stage, time, 1.0 / 60.0, &view);
 		lcy_stage_listen (stage, view.eye, view.target);
 		if (mixer != NULL)
@@ -385,7 +404,11 @@ show_chapter(
 				return FALSE;
 		}
 		if (showing->report && i % 120 == 0)
+		{
 			report_cars (world, time);
+			if (lcy_stage_get_session (stage) != NULL)
+				report_people (lcy_stage_get_session (stage), time);
+		}
 		if (window == NULL || time < showing->from)
 			continue;
 		/* stills want some pictures before them, for light and antialiasing to settle */
@@ -581,7 +604,7 @@ main(
 		if (report && film == NULL && stills == NULL)
 		{
 			stage = lcy_stage_new (lcy_chapter_get_level (chapter), FALSE, &error);
-			if (stage == NULL || !show_chapter (NULL, stage, chapter, &showing, &error))
+			if (stage == NULL || !lcy_chapter_populate (chapter, stage, lcy_config_get_rules (config), &error) || !show_chapter (NULL, stage, chapter, &showing, &error))
 			{
 				g_printerr ("librecounty: %s\n", error->message);
 				return 1;
@@ -603,6 +626,11 @@ main(
 	}
 	if (chapter != NULL)
 	{
+		if (!lcy_chapter_populate (chapter, stage, lcy_config_get_rules (config), &error))
+		{
+			g_printerr ("librecounty: %s\n", error->message);
+			return 1;
+		}
 		if (!hidden || bench)
 			use_quality (stage, lcy_config_get_video (config));
 		if (bench ? bench_chapter (window, stage, chapter, width, height, &error) : show_chapter (window, stage, chapter, &showing, &error))

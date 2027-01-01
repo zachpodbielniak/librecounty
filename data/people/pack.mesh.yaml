@@ -1,0 +1,7 @@
+# pack.mesh.yaml - built from its shape
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+shape: pack.shape.yaml
+cell-size: 0.006
+simplify: 0.0012
