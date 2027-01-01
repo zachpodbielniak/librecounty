@@ -194,6 +194,20 @@ lcy_actor_get_car(
 );
 
 /**
+ * lcy_actor_touch:
+ * @self: an actor
+ * @at: (nullable) (array fixed-size=3): where the tip of their right index finger is to
+ *   be, %NULL to let the arm down
+ *
+ * Stretches out an arm.  The fingertip follows when this is said again with another place.
+ */
+void
+lcy_actor_touch(
+	LcyActor     *self,
+	const gfloat *at
+);
+
+/**
  * lcy_actor_hurt:
  * @self: an actor
  * @amount: of 100

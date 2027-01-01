@@ -1,0 +1,63 @@
+# farm.chapter.yaml - through the corn to a house whose alarm still works
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+level: levels/farm.rlevel
+length: 122
+ears: Survivor
+people:
+  - {name: Survivor, faction: wayfarers, mind: led, tough: 4}
+  - {name: Mara, faction: wayfarers, mind: led, tough: 4}
+  - {name: Joss, faction: wayfarers, mind: led, tough: 4}
+  - {name: Inf1, faction: infected, mind: infected, deaf: true}
+  - {name: Inf2, faction: infected, mind: infected, deaf: true}
+  - {name: Inf3, faction: infected, mind: infected, deaf: true}
+  - {name: Inf4, faction: infected, mind: infected, deaf: true}
+  - {name: Inf5, faction: infected, mind: infected, deaf: true}
+  - {name: Inf6, faction: infected, mind: infected, deaf: true}
+keypads:
+  - {name: AlarmPad, stops: siren}
+containers:
+  - {title: Workbench, at: [0, 0.1, -28.6], holds: "batteries 4, fuel 1, ammo-556 60"}
+  - {title: Chest at the window, at: [15.3, 3.3, 5.1], holds: "bandage 6, water 2, note 1, keys 1"}
+cues:
+  - {at: 0, order: Survivor, go: [[-40, 6.4], [-22, 6.2], [-15, 1.5], [-5, -14.5], [-4.9, -20], [-1.2, -27.4]], pace: 1.75, look: [-0.5, 0.9, -29.4], light: true, searches: true}
+  - {at: 0.4, order: Mara, go: [[-40, 7.5], [-22, 7.3], [-14, 2.6], [-7.6, -13.6]], pace: 1.75, look: [14, 1.6, 0], light: true, ready: true}
+  - {at: 0.8, order: Joss, go: [[-40, 5.3], [-22, 5.1], [-13, 0], [-3.0, -14]], pace: 1.75, look: [-30, 1.2, 4], light: true, ready: true}
+  # to the house
+  - {at: 50.5, order: Survivor, go: [[-4.9, -20], [-5, -15], [8, -3], [10.2, 0], [12.8, 0.25]], pace: 2.0, look: [15, 1.6, 0], light: true}
+  - {at: 51.1, order: Mara, go: [[-4, -12], [7.5, -3.4], [10.8, 1.3], [12.6, 1.9]], pace: 2.0, look: [-10, 1.4, 4], light: true, ready: true}
+  - {at: 51.5, order: Joss, go: [[-2, -12], [7, -4.6], [10.8, -1.1], [12.7, -1.6]], pace: 2.0, look: [-12, 1.4, -6], light: true, ready: true}
+  - {at: 70.5, open: FrontDoor}
+  - {at: 71.6, order: Survivor, go: [[14.7, 0.1], [14.84, 1.0]], pace: 1.3, look: [14.28, 1.72, 0.94], light: true, points: true}
+  - {at: 73, play: siren, from: [14.35, 2.75, 0.72]}
+  - {at: 74.8, type: Survivor, on: AlarmPad, keys: "1379"}
+  - {at: 78.6, type: Survivor, on: AlarmPad}
+  # it was heard
+  - {at: 77, wake: Inf1}
+  - {at: 77.5, wake: Inf3}
+  - {at: 79, wake: Inf2}
+  - {at: 81, wake: Inf5}
+  - {at: 82, wake: Inf4}
+  - {at: 83, wake: Inf6}
+  - {at: 77.5, order: Mara, look: [-10, 1.4, 4], ready: true, fights: true, light: true}
+  - {at: 77.5, order: Joss, look: [-12, 1.4, -6], ready: true, fights: true, light: true}
+  - {at: 82, order: Survivor, go: [[14.7, 0.1]], look: [5, 1.3, 1], ready: true, fights: true, light: true}
+  # upstairs
+  - {at: 98, order: Survivor, go: [[15.6, 0.3], [15.9, -0.7], [21.3, -0.7], [21.8, 0.6], [21.8, 2.1], [17.0, 2.2], [15.9, 4.0], [15.95, 4.9]], pace: 1.7, look: [15.2, 3.5, 5.2], light: true, searches: true}
+  - {at: 99, order: Mara, go: [[14.7, 0.2], [16.4, 2.2]], look: [14, 1.5, 3.6], ready: true, light: true}
+cameras:
+  - {from: 0, kind: chase, of: Survivor, eye: [-4.2, 3.7, 0.5], to: [5, 1.0, 0.1], fov: 52}
+  - {from: 9, kind: fixed, eye: [-31, 3.0, 2.0], of: Survivor, to: [0, 1.5, 0], looks: true, fov: 34}
+  - {from: 15, kind: chase, of: Survivor, eye: [-4.2, 3.7, 0.5], to: [5, 1.0, 0.1], fov: 52}
+  - {from: 24.5, kind: chase, of: Survivor, eye: [-2.3, 1.9, 0.6], to: [5, 1.2, 0.1], fov: 56}
+  - {from: 38, kind: fixed, eye: [1.6, 2.3, -26.2], of: Survivor, to: [0, 0.9, 0], looks: true, fov: 56}
+  - {from: 50.5, kind: chase, of: Survivor, eye: [-2.3, 1.9, 0.6], to: [5, 1.3, 0.1], fov: 56}
+  - {from: 72.6, kind: fixed, eye: [16.1, 2.15, 0.1], to: [14.4, 1.6, 0.8], fov: 50}
+  # over the finger
+  - {from: 74.6, kind: fixed, eye: [14.72, 1.93, 0.52], to: [14.30, 1.71, 0.86], fov: 42}
+  - {from: 82, kind: chase, of: Survivor, eye: [-1.5, 1.8, 0.55], to: [6, 1.1, 0.1], fov: 58}
+  - {from: 87, kind: fixed, eye: [9.8, 1.5, 4.6], to: [13, 1.3, -0.3], fov: 52}
+  - {from: 91, kind: fixed, eye: [13.6, 1.9, -3.4], to: [5, 0.8, 1.5], fov: 56}
+  - {from: 98, kind: fixed, eye: [22.9, 5.0, -0.3], of: Survivor, to: [0, 1.3, 0], looks: true, fov: 60}
+  - {from: 104.2, kind: chase, of: Survivor, eye: [-1.5, 1.85, 0.35], to: [4, 1.2, 0.1], fov: 60}

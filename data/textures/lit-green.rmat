@@ -1,0 +1,11 @@
+# lit-green.rmat - a small lamp that is on
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+version: 1
+name: lit-green
+base_color: [0.10, 1.0, 0.22, 1]
+metallic: 0
+roughness: 0.4
+emission_color: [0.10, 1.0, 0.22]
+emission_strength: 6

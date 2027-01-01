@@ -24,7 +24,10 @@ typedef enum
 	CUE_RIDE,       /* somebody gets into a car, or out */
 	CUE_AIR,        /* a compressor fills tires */
 	CUE_PLAY,       /* a sound begins */
-	CUE_STOP        /* and ends */
+	CUE_STOP,       /* and ends */
+	CUE_TYPE,       /* somebody types on a keypad */
+	CUE_OPEN,       /* a door opens */
+	CUE_CLOSE
 } CueKind;
 
 typedef struct
@@ -48,6 +51,9 @@ typedef struct
 	gboolean  awake;
 	gboolean  deaf;
 	gdouble   tough;
+	gboolean  placed;
+	gfloat    at[3];
+	gdouble   yaw;          /* degrees to the left of +x */
 } Role;
 
 /* Something to search. */
@@ -57,6 +63,15 @@ typedef struct
 	gfloat  at[3];
 	gchar  *holds;          /* "muffs 1, batteries 4" */
 } Box;
+
+/* A keypad, and what its code does. */
+typedef struct
+{
+	gchar *name;
+	gchar *code;            /* NULL: another one in every game */
+	gchar *opens;           /* a door */
+	gchar *stops;           /* a sound */
+} Lock;
 
 /* A compressor at work. */
 typedef struct
@@ -105,6 +120,7 @@ struct _LcyChapter
 	GArray    *lines;
 	GArray    *roles;
 	GArray    *boxes;
+	GArray    *locks;
 	GArray    *airing;      /* tires that are being filled */
 
 	/* of the camera that follows */
@@ -136,6 +152,16 @@ box_clear(
 ){
 	g_free (((Box *)data)->title);
 	g_free (((Box *)data)->holds);
+}
+
+static void
+lock_clear(
+	gpointer data
+){
+	g_free (((Lock *)data)->name);
+	g_free (((Lock *)data)->code);
+	g_free (((Lock *)data)->opens);
+	g_free (((Lock *)data)->stops);
 }
 
 static void
@@ -184,6 +210,7 @@ lcy_chapter_finalize(
 	g_array_unref (self->lines);
 	g_array_unref (self->roles);
 	g_array_unref (self->boxes);
+	g_array_unref (self->locks);
 	g_array_unref (self->airing);
 	G_OBJECT_CLASS (lcy_chapter_parent_class)->finalize (object);
 }
@@ -209,6 +236,8 @@ lcy_chapter_init(
 	g_array_set_clear_func (self->roles, role_clear);
 	self->boxes = g_array_new (FALSE, TRUE, sizeof (Box));
 	g_array_set_clear_func (self->boxes, box_clear);
+	self->locks = g_array_new (FALSE, TRUE, sizeof (Lock));
+	g_array_set_clear_func (self->locks, lock_clear);
 	self->airing = g_array_new (FALSE, TRUE, sizeof (Airing));
 	g_array_set_clear_func (self->airing, airing_clear);
 	self->shot = G_MAXUINT;
@@ -405,6 +434,31 @@ read_box(
 	return TRUE;
 }
 
+/* "{name: AlarmPad, stops: siren}": an entity of the level that looks along its +x */
+static gboolean
+read_lock(
+	LcyChapter   *self,
+	YamlMapping  *mapping,
+	const gchar  *place,
+	GError      **error
+){
+	g_autoptr(LcyKeypad) proof = NULL;
+	Lock                 lock;
+
+	if (!has_only (mapping, "name code opens stops", place, error))
+		return FALSE;
+	if (get_text (mapping, "name") == NULL)
+		return complain (error, place, "a keypad has the name of an entity");
+	if (get_text (mapping, "code") != NULL && (proof = lcy_keypad_new (get_text (mapping, "code"))) == NULL)
+		return complain (error, place, "code is four digits");
+	lock.name = g_strdup (get_text (mapping, "name"));
+	lock.code = g_strdup (get_text (mapping, "code"));
+	lock.opens = g_strdup (get_text (mapping, "opens"));
+	lock.stops = g_strdup (get_text (mapping, "stops"));
+	g_array_append_val (self->locks, lock);
+	return TRUE;
+}
+
 /* "{name: Mara, faction: wayfarers, mind: led}" */
 static gboolean
 read_role(
@@ -417,7 +471,7 @@ read_role(
 	const gchar *mind;
 
 	memset (&role, 0, sizeof role);
-	if (!has_only (mapping, "name faction mind awake tough deaf", place, error))
+	if (!has_only (mapping, "name faction mind awake tough deaf at yaw", place, error))
 		return FALSE;
 	if (get_text (mapping, "name") == NULL || get_text (mapping, "faction") == NULL)
 		return complain (error, place, "somebody has a name and a faction");
@@ -431,6 +485,9 @@ read_role(
 	role.tough = 1.0;
 	if (!get_number (mapping, "tough", &role.tough) || role.tough < 0.0)
 		return complain (error, place, "tough is a number, 1 for a person, 0 for who cannot be hurt");
+	role.placed = yaml_mapping_has_member (mapping, "at");
+	if (!get_point (mapping, "at", role.at) || !get_number (mapping, "yaw", &role.yaw))
+		return complain (error, place, "at is where somebody begins, three numbers, and yaw how many degrees they are turned to the left");
 	role.awake = get_flag (mapping, "awake");
 	role.deaf = get_flag (mapping, "deaf");
 	role.name = g_strdup (get_text (mapping, "name"));
@@ -452,7 +509,7 @@ read_cue(
 	g_auto(GStrv) parts = NULL;
 
 	memset (&cue, 0, sizeof cue);
-	if (!has_only (mapping, "at set tires lamps to kpa order go pace follow look low ready fights searches points wake noise reach ride car seat light air rate play name stop from", place, error))
+	if (!has_only (mapping, "at set tires lamps to kpa order go pace follow look low ready fights searches points wake noise reach ride car seat light air rate play name stop from type on keys open close", place, error))
 		return FALSE;
 	if (!get_number (mapping, "at", &cue.at) || cue.at < 0.0)
 		return complain (error, place, "at is a number of seconds");
@@ -491,6 +548,24 @@ read_cue(
 		cue.kind = CUE_PLAY;
 		cue.number = (gdouble)i;
 		cue.entity = g_strdup (get_text (mapping, "name") != NULL ? get_text (mapping, "name") : what);
+		g_array_append_val (self->cues, cue);
+		return TRUE;
+	}
+	if ((what = get_text (mapping, "open")) != NULL || (what = get_text (mapping, "close")) != NULL)
+	{
+		cue.kind = get_text (mapping, "open") != NULL ? CUE_OPEN : CUE_CLOSE;
+		cue.entity = g_strdup (what);
+		g_array_append_val (self->cues, cue);
+		return TRUE;
+	}
+	if ((what = get_text (mapping, "type")) != NULL)
+	{
+		if (get_text (mapping, "on") == NULL)
+			return complain (error, place, "type is who types, on names the keypad, and keys what; without it is the right code");
+		cue.kind = CUE_TYPE;
+		cue.entity = g_strdup (what);
+		cue.property = g_strdup (get_text (mapping, "on"));
+		cue.value = g_strdup (get_text (mapping, "keys"));
 		g_array_append_val (self->cues, cue);
 		return TRUE;
 	}
@@ -661,7 +736,7 @@ read_list(
 		if (!read (self, yaml_node_get_mapping (item), place, error))
 			return FALSE;
 	}
-	return list != NULL || complain (error, name, "cues, cameras, lines, people and containers are lists");
+	return list != NULL || complain (error, name, "cues, cameras, lines, people, containers and keypads are lists");
 }
 
 static gint
@@ -701,7 +776,7 @@ lcy_chapter_new_from_data(
 		return NULL;
 	}
 	mapping = yaml_node_get_mapping (root);
-	if (!has_only (mapping, "level length cues cameras lines people containers ears", name, error))
+	if (!has_only (mapping, "level length cues cameras lines people containers keypads ears", name, error))
 		return NULL;
 	self->level = g_strdup (get_text (mapping, "level"));
 	self->ears = g_strdup (get_text (mapping, "ears"));
@@ -718,7 +793,7 @@ lcy_chapter_new_from_data(
 	}
 	if (!read_list (self, mapping, "cues", read_cue, name, error) || !read_list (self, mapping, "cameras", read_camera, name, error)
 	    || !read_list (self, mapping, "lines", read_line, name, error) || !read_list (self, mapping, "people", read_role, name, error)
-	    || !read_list (self, mapping, "containers", read_box, name, error))
+	    || !read_list (self, mapping, "containers", read_box, name, error) || !read_list (self, mapping, "keypads", read_lock, name, error))
 		return NULL;
 	if (self->cameras->len == 0)
 	{
@@ -816,6 +891,16 @@ set_from_text(
 	return TRUE;
 }
 
+static LrgDoorComponent *
+find_door(
+	LcyStage    *stage,
+	const gchar *name
+){
+	LrgEntity3D *entity = name != NULL ? lrg_world3d_find_by_name (lcy_stage_get_world (stage), name) : NULL;
+
+	return entity != NULL ? (LrgDoorComponent *)lrg_entity3d_get_component (entity, LRG_TYPE_DOOR_COMPONENT) : NULL;
+}
+
 static gboolean
 do_cue(
 	const Cue  *cue,
@@ -833,6 +918,28 @@ do_cue(
 		lcy_stage_stop (stage, cue->entity);
 	if (cue->kind == CUE_PLAY || cue->kind == CUE_STOP)
 		return TRUE;
+	if (cue->kind == CUE_OPEN || cue->kind == CUE_CLOSE)
+	{
+		LrgDoorComponent *door = find_door (stage, cue->entity);
+
+		if (door == NULL)
+		{
+			g_set_error (error, LCY_CONFIG_ERROR, LCY_CONFIG_ERROR_KEY, "there is no door called %s", cue->entity);
+			return FALSE;
+		}
+		if (cue->kind == CUE_OPEN)
+			(void)lrg_door_component_open (door);
+		else
+			lrg_door_component_close (door);
+		return TRUE;
+	}
+	if (cue->kind == CUE_TYPE)
+	{
+		if (lcy_stage_get_session (stage) == NULL || lcy_session_type (lcy_stage_get_session (stage), cue->entity, cue->property, cue->value))
+			return TRUE;
+		g_set_error (error, LCY_CONFIG_ERROR, LCY_CONFIG_ERROR_KEY, "%s cannot type on %s: one of them is not here", cue->entity, cue->property);
+		return FALSE;
+	}
 	if (cue->kind == CUE_RIDE)
 	{
 		LcyActor *actor = lcy_stage_get_session (stage) != NULL ? lcy_session_get_actor (lcy_stage_get_session (stage), cue->entity) : NULL;
@@ -909,6 +1016,102 @@ lcy_chapter_get_ears(
 	return self->ears;
 }
 
+/* Somebody of that name, at any depth below. */
+static LrgEntity3D *
+find_below(
+	LrgEntity3D *entity,
+	const gchar *name
+){
+	guint i;
+
+	for (i = 0; i < lrg_entity3d_get_n_children (entity); i++)
+	{
+		LrgEntity3D *child = lrg_entity3d_get_child (entity, i);
+		LrgEntity3D *found = g_strcmp0 (lrg_entity3d_get_name (child), name) == 0 ? child : find_below (child, name);
+
+		if (found != NULL)
+			return found;
+	}
+	return NULL;
+}
+
+/* The dots and lamps of a keypad. */
+static void
+light_keypad(
+	LcyStage    *stage,
+	const gchar *name
+){
+	LcyKeypad   *lock = lcy_session_get_keypad (lcy_stage_get_session (stage), name);
+	LrgEntity3D *pad = lrg_world3d_find_by_name (lcy_stage_get_world (stage), name);
+	guint        i;
+
+	if (pad == NULL || lock == NULL)
+		return;
+	for (i = 0; i < LCY_CODE_DIGITS + 2u; i++)
+	{
+		static const gchar *const names[] = { "dot1", "dot2", "dot3", "dot4", "red", "green" };
+		LrgEntity3D              *dot = find_below (pad, names[i]);
+
+		if (dot != NULL)
+			lrg_entity3d_set_visible (dot, i < LCY_CODE_DIGITS ? i < lcy_keypad_get_n_typed (lock) : (i == LCY_CODE_DIGITS) != lcy_keypad_is_open (lock));
+	}
+}
+
+/* What a chapter and its stage are to a session that has just felt a key. */
+typedef struct
+{
+	LcyChapter *chapter;
+	LcyStage   *stage;      /* not ours: it owns the session, which owns this */
+} Listening;
+
+static void
+listening_free(
+	gpointer  data,
+	GClosure *closure
+){
+	(void)closure;
+	g_object_unref (((Listening *)data)->chapter);
+	g_free (data);
+}
+
+static void
+on_key_pressed(
+	LcySession  *session,
+	const gchar *name,
+	gint         answer,
+	gpointer     user_data
+){
+	Listening   *listening = (Listening *)user_data;
+	LcyStage    *stage = listening->stage;
+	LrgEntity3D *pad = lrg_world3d_find_by_name (lcy_stage_get_world (stage), name);
+	gfloat       at[3] = { 0.0f, 0.0f, 0.0f };
+	guint        i;
+
+	(void)session;
+	if (pad != NULL)
+		lrg_entity3d_get_world_position (pad, at);
+	light_keypad (stage, name);
+	lcy_stage_play (stage, name, answer == LCY_KEYPAD_OPEN ? LCY_NOISE_ACCEPTED : answer == LCY_KEYPAD_REFUSED ? LCY_NOISE_REFUSED : LCY_NOISE_BEEP, at);
+	if (answer != LCY_KEYPAD_OPEN)
+		return;
+	for (i = 0; i < listening->chapter->locks->len; i++)
+	{
+		const Lock       *lock = &g_array_index (listening->chapter->locks, Lock, i);
+		LrgDoorComponent *door;
+
+		if (g_strcmp0 (lock->name, name) != 0)
+			continue;
+		if (lock->stops != NULL)
+			lcy_stage_stop (stage, lock->stops);
+		door = find_door (stage, lock->opens);
+		if (door != NULL)
+		{
+			g_object_set (door, "locked", FALSE, NULL);
+			(void)lrg_door_component_open (door);
+		}
+	}
+}
+
 /* A little more air in tires that hang on a compressor; drops those that are full. */
 static void
 fill_tires(
@@ -947,6 +1150,7 @@ lcy_chapter_populate(
 	LcyChapter  *self,
 	LcyStage    *stage,
 	LcyRules    *rules,
+	guint32      seed,
 	GError     **error
 ){
 	g_autoptr(LcySession) session = NULL;
@@ -956,7 +1160,7 @@ lcy_chapter_populate(
 
 	if (self->roles->len == 0)
 		return TRUE;
-	session = lcy_session_new (lcy_stage_get_world (stage), rules, 7);
+	session = lcy_session_new (lcy_stage_get_world (stage), rules, seed);
 	for (i = 0; i < self->roles->len; i++)
 	{
 		const Role *role = &g_array_index (self->roles, Role, i);
@@ -966,6 +1170,8 @@ lcy_chapter_populate(
 		if (actor == NULL)
 			return FALSE;
 		lcy_actor_set_toughness (actor, (gfloat)role->tough);
+		if (role->placed)
+			lcy_actor_place (actor, role->at, (gfloat)(role->yaw * G_PI / 180.0));
 		lcy_session_set_deaf (session, role->name, role->deaf);
 	}
 	for (i = 0; i < self->boxes->len; i++)
@@ -984,6 +1190,31 @@ lcy_chapter_populate(
 			*count = '\0';
 			lcy_loot_put (lcy_session_get_loot (session), number, lots[k], (guint)g_ascii_strtoull (count + 1, NULL, 10));
 		}
+	}
+	for (i = 0; i < self->locks->len; i++)
+	{
+		const Lock  *lock = &g_array_index (self->locks, Lock, i);
+		LrgEntity3D *pad = lrg_world3d_find_by_name (lcy_stage_get_world (stage), lock->name);
+		gfloat       at[3];
+		gfloat       q[4];
+
+		if (pad == NULL)
+		{
+			g_set_error (error, LCY_CONFIG_ERROR, LCY_CONFIG_ERROR_KEY, "there is no keypad called %s in the level", lock->name);
+			return FALSE;
+		}
+		lrg_entity3d_get_world_position (pad, at);
+		lrg_entity3d_get_world_rotation (pad, q);
+		(void)lcy_session_add_keypad (session, lock->name, at, 2.0f * atan2f (q[1], q[3]), lock->code);
+	}
+	if (self->locks->len > 0)
+	{
+		Listening *listening;
+
+		listening = g_new0 (Listening, 1);
+		listening->chapter = (LcyChapter *)g_object_ref (self);
+		listening->stage = stage;
+		(void)g_signal_connect_data (session, "key-pressed", G_CALLBACK (on_key_pressed), listening, listening_free, (GConnectFlags)0);
 	}
 	lcy_stage_set_session (stage, session);
 	return TRUE;

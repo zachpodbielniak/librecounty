@@ -1,0 +1,10 @@
+# keypad.rmat - what is printed on the keys
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+version: 1
+name: keypad
+base_color: [1, 1, 1, 1]
+metallic: 0
+roughness: 0.6
+textures: {albedo: keypad.png}

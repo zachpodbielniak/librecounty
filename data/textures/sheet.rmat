@@ -1,0 +1,9 @@
+# sheet.rmat - a bed sheet over something
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+version: 1
+name: sheet
+base_color: [0.52, 0.50, 0.45, 1]
+metallic: 0
+roughness: 0.95

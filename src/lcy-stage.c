@@ -367,6 +367,28 @@ let_people_be_heard(
 	}
 }
 
+/* People have no bodies of their own in the physics of a level: corn and bushes are told
+ * of them. */
+static void
+part_the_corn(
+	LcyStage *self
+){
+	LrgEntity3D  *land = lrg_world3d_find_by_name (self->world, "Land");
+	LrgComponent *landscape = land != NULL ? lrg_entity3d_get_component (land, LRG_TYPE_LANDSCAPE_COMPONENT) : NULL;
+	guint         i;
+
+	for (i = 0; landscape != NULL && i < lcy_session_get_n_actors (self->session); i++)
+	{
+		LcyActor *actor = lcy_session_get_nth (self->session, i);
+		gfloat    at[3];
+
+		if (lcy_actor_is_down (actor) || lcy_actor_get_car (actor) != NULL || lcy_actor_get_speed (actor) < 0.05f)
+			continue;
+		lcy_actor_get_position (actor, at);
+		lrg_landscape_component_brush (LRG_LANDSCAPE_COMPONENT (landscape), at, 0.27f, 1.7f);
+	}
+}
+
 void
 lcy_stage_step(
 	LcyStage *self
@@ -374,7 +396,10 @@ lcy_stage_step(
 	g_return_if_fail (LCY_IS_STAGE (self));
 
 	if (self->session != NULL)
+	{
 		lcy_session_step (self->session, LCY_STEP);
+		part_the_corn (self);
+	}
 	lrg_world3d_step (self->world, LCY_STEP);
 	if (self->steps++ % 3u == 0)
 		let_people_be_heard (self);

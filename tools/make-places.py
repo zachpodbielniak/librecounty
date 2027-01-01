@@ -417,7 +417,210 @@ def station() -> None:
 	wreck('coupe', 'wreck-sand', 'a coupe that was left behind', 'faded-sand')
 
 
-PLACES: dict = {'station': station}
+def gable(p: Place, wall: str, roof: str, x0: float, x1: float, z0: float, z1: float, low: float, high: float, over: float = 0.45) -> None:
+	"""A roof whose ridge goes along z, with a wall in each end."""
+	middle: float = (x0 + x1) / 2
+	half: float = (x1 - x0) / 2
+	slope: float = math.atan2(high - low, half)
+	long: float = math.hypot(high - low, half) + over
+	plane: float = plane_size(wall)
+	for side in (-1, 1):
+		cx: float = middle + side * (long / 2) * math.cos(slope)
+		cy: float = high - (long / 2) * math.sin(slope) + 0.08
+		p.box('roof', roof, cx - long / 2, cx + long / 2, cy - 0.07, cy + 0.07, z0 - over, z1 + over, True, 'pine', (0, 0, -side * slope))
+	for z, way in ((z0, -1), (z1, 1)):
+		corners: list = [(x0, low, z), (x1, low, z), (middle, high, z)]
+		for facing in (way, -way):
+			tri: list = corners if facing > 0 else [corners[1], corners[0], corners[2]]
+			at: float = z + 0.02 * facing
+			p.face(wall, [(x, y, at) for x, y, _ in tri], (0, 0, facing), [(facing * x / plane, y / plane) for x, y, _ in tri])
+
+
+def window(p: Place, axis: str, at: float, a0: float, a1: float, y0: float, y1: float, glass: bool = True) -> None:
+	"""A frame, a cross and panes in a hole of a wall."""
+	frame: str = 'textures/trim.rmat'
+
+	def put(material: str, b0: float, b1: float, low: float, high: float, thick: float) -> None:
+		if axis == 'x':
+			p.box('window', material, b0, b1, low, high, at - thick, at + thick, False)
+		else:
+			p.box('window', material, at - thick, at + thick, low, high, b0, b1, False)
+	middle: float = (a0 + a1) / 2
+	for b0, b1, low, high in ((a0 - 0.08, a0 + 0.04, y0 - 0.08, y1 + 0.08), (a1 - 0.04, a1 + 0.08, y0 - 0.08, y1 + 0.08), (a0, a1, y0 - 0.08, y0 + 0.04), (a0, a1, y1 - 0.04, y1 + 0.08),
+	                          (middle - 0.02, middle + 0.02, y0, y1), (a0, a1, (y0 + y1) / 2 - 0.02, (y0 + y1) / 2 + 0.02)):
+		put(frame, b0, b1, low, high, 0.13)
+	if glass:
+		put('textures/glass-dirty.rmat', a0 + 0.04, a1 - 0.04, y0 + 0.04, y1 - 0.04, 0.006)
+
+
+def farm() -> None:
+	p: Place = Place('farm', 'the farmhouse, its barn, the fence and the hut over the bunker')
+	siding: str = 'textures/siding.texture.yaml'
+	plaster: str = 'textures/plaster.texture.yaml'
+	paper: str = 'textures/wallpaper.texture.yaml'
+	boards: str = 'textures/floorboards.texture.yaml'
+	planks: str = 'textures/planks.texture.yaml'
+	# ------------------------------------------------------------------ house: x 14 .. 24, z -6 .. 6, its front to -x
+	x0, x1, z0, z1 = 14.0, 24.0, -6.0, 6.0
+	floor: float = 0.45
+	up: float = 3.25          # upper floor
+	top: float = 5.95
+	tall: float = up - floor
+	p.box('foundation', 'textures/block.texture.yaml', x0 + 0.05, x1 - 0.05, -0.5, floor - 0.06, z0 + 0.05, z1 - 0.05, True, 'concrete')
+	p.box('floor', boards, x0 + 0.1, x1 - 0.1, floor - 0.06, floor, z0 + 0.1, z1 - 0.1, True, 'pine')
+	for inner, material, off in ((False, siding, 0.0), (True, paper, 0.16)):
+		thick: float = 0.16 if not inner else 0.03
+		solid_made: str = 'pine 20 mm' if not inner else 'plaster 12 mm'
+		a: float = off
+		# front and back, with the doors; windows above and below
+		p.wall_z('front', material, z0 + a, z1 - a, x0 + a + thick / 2, thick, tall, [(-4.6, -3.2, 0.85, 2.15), (-0.5, 0.5, 0.0, 2.1), (3.0, 4.6, 0.85, 2.15)], solid_made, floor)
+		p.wall_z('front', material, z0 + a, z1 - a, x0 + a + thick / 2, thick, top - up, [(-4.4, -3.2, 0.8, 2.0), (-0.45, 0.45, 0.9, 1.9), (3.0, 4.4, 0.8, 2.0)], solid_made, up)
+		p.wall_z('back', material, z0 + a, z1 - a, x1 - a - thick / 2, thick, tall, [(-4.2, -2.8, 0.95, 2.05), (0.15, 1.1, 0.0, 2.1), (3.2, 4.6, 0.85, 2.15)], solid_made, floor)
+		p.wall_z('back', material, z0 + a, z1 - a, x1 - a - thick / 2, thick, top - up, [(3.0, 4.2, 0.8, 2.0)], solid_made, up)
+		for z, way in ((z0, 1), (z1, -1)):
+			p.wall_x('side', material, x0 + a, x1 - a, z + way * (a + thick / 2), thick, tall, [(17.4, 19.0, 0.85, 2.15)], solid_made, floor)
+			p.wall_x('side', material, x0 + a, x1 - a, z + way * (a + thick / 2), thick, top - up, [(18.0, 19.2, 0.8, 2.0)], solid_made, up)
+	gable(p, siding, 'textures/shingles.texture.yaml', x0, x1, z0, z1, top, 9.0)
+	p.box('ceiling-up', plaster, x0 + 0.1, x1 - 0.1, top - 0.03, top + 0.03, z0 + 0.1, z1 - 0.1, True, 'plaster 12 mm')
+	for a0, a1, y0, y1 in ((-4.6, -3.2, 0.85, 2.15), (3.0, 4.6, 0.85, 2.15)):
+		window(p, 'z', x0 + 0.11, a0, a1, floor + y0, floor + y1)
+	for a0, a1, y0, y1 in ((-4.4, -3.2, 0.8, 2.0), (-0.45, 0.45, 0.9, 1.9), (3.0, 4.4, 0.8, 2.0)):
+		window(p, 'z', x0 + 0.11, a0, a1, up + y0, up + y1)
+	window(p, 'z', x1 - 0.11, -4.2, -2.8, floor + 0.95, floor + 2.05)
+	window(p, 'z', x1 - 0.11, 3.2, 4.6, floor + 0.85, floor + 2.15)
+	window(p, 'z', x1 - 0.11, 3.0, 4.2, up + 0.8, up + 2.0)
+	for z in (z0 + 0.11, z1 - 0.11):
+		window(p, 'x', z, 17.4, 19.0, floor + 0.85, floor + 2.15)
+		window(p, 'x', z, 18.0, 19.2, up + 0.8, up + 2.0)
+	# the upper floor leaves room for the stairs: x 16.4 .. 20.9, z -1.25 .. -0.15
+	for ax0, ax1, az0, az1 in ((x0 + 0.1, 16.4, z0 + 0.1, z1 - 0.1), (20.9, x1 - 0.1, z0 + 0.1, z1 - 0.1), (16.4, 20.9, z0 + 0.1, -1.25), (16.4, 20.9, -0.15, z1 - 0.1)):
+		p.box('upper-floor', boards, ax0, ax1, up - 0.05, up, az0, az1, True, 'pine')
+		p.box('lower-ceiling', plaster, ax0, ax1, up - 0.20, up - 0.05, az0, az1, True, 'plaster 12 mm')
+	steps: int = 15
+	for i in range(steps):
+		y: float = floor + (up - floor) * (i + 1) / steps
+		sx: float = 16.4 + 4.5 * i / steps
+		p.box('stair', planks, sx, sx + 4.5 / steps + 0.03, y - 0.045, y, -1.22, -0.18, True, 'pine')
+		p.box('riser', 'textures/trim.rmat', sx + 0.005, sx + 0.025, y - (up - floor) / steps, y - 0.04, -1.22, -0.18, False)
+	# walls of the hall; the living room is open to it, the kitchen behind
+	p.wall_x('hall-kitchen', paper, x0 + 0.19, x1 - 0.19, -1.31, 0.10, tall - 0.2, [(21.2, 22.3, 0.0, 2.08)], 'plaster 25 mm', floor)
+	p.wall_x('hall-living', paper, x0 + 0.19, x1 - 0.19, 1.35, 0.10, tall - 0.2, [(15.4, 17.4, 0.0, 2.15)], 'plaster 25 mm', floor)
+	p.wall_x('upper-hall', paper, x0 + 0.2, x1 - 0.2, 1.35, 0.10, top - up, [(21.4, 22.3, 0.0, 2.05)], 'plaster 25 mm', up)
+	p.wall_x('upper-hall', paper, x0 + 0.2, x1 - 0.2, -1.31, 0.10, top - up, [(21.4, 22.3, 0.0, 2.05)], 'plaster 25 mm', up)
+	p.box('rail', 'textures/trim.rmat', 16.4, 20.9, up + 0.92, up + 0.98, -0.13, -0.07, True)
+	for i in range(16):
+		p.box('baluster', 'textures/trim.rmat', 16.45 + i * 0.29, 16.49 + i * 0.29, up, up + 0.92, -0.12, -0.08, False)
+	# trim at the outside, and a porch along the front
+	for z in (z0, z1):
+		for x in (x0, x1):
+			p.box('corner', 'textures/trim.rmat', x - 0.07, x + 0.07, floor - 0.1, top, z - 0.07, z + 0.07, False)
+	p.box('porch', planks, 11.6, 14.0, floor - 0.10, floor - 0.03, -4.0, 4.0, True, 'pine')
+	p.box('porch-skirt', planks, 11.62, 11.66, -0.2, floor - 0.10, -4.0, 4.0, True, 'pine')
+	p.box('porch-step', planks, 11.05, 11.6, -0.2, 0.20, -1.2, 1.2, True, 'pine')
+	for z in (-3.9, -1.3, 1.3, 3.9):
+		p.box('porch-post', 'textures/trim.rmat', 11.68, 11.80, floor - 0.05, 2.95, z - 0.06, z + 0.06, True, 'pine')
+	p.box('porch-roof', 'textures/shingles.texture.yaml', 11.3, 14.15, 3.05, 3.15, -4.3, 4.3, True, 'pine', (0, 0, 0.12))
+	p.box('back-step', planks, 24.0, 24.7, -0.2, 0.24, -0.1, 1.35, True, 'pine')
+	# ------------------------------------------------------------------ what is in it
+	house: str = 'house-fire'
+	cloth: str = 'textures/sheet.rmat'
+	p.mesh('sofa', f'{house}/sofa.mesh.yaml', 'textures/sofa.rmat', (17.9, floor, 5.1), 3.1416, 1.0, (1.9, 0.8, 0.8))
+	p.mesh('low-table', f'{house}/table.mesh.yaml', planks, (18.0, floor, 3.5), 0.0, 1.0, (1.2, 0.5, 0.7))
+	p.mesh('book-shelf', f'{house}/shelf.mesh.yaml', planks, (22.9, floor, 5.45), 3.1416, 1.0, (1.0, 1.8, 0.35))
+	for x, z, yaw in ((20.9, 4.9, 0.4), (22.1, 2.6, 1.9)):
+		p.mesh('dress-form', 'props/dress-form.mesh.yaml', cloth, (x, floor, z), yaw, 1.0, (0.45, 1.6, 0.45))
+	p.mesh('dress-form', 'props/dress-form.mesh.yaml', cloth, (22.6, up, -3.9), 0.7, 1.0, (0.45, 1.6, 0.45))
+	# kitchen along the back wall and the side
+	p.box('kitchen', 'textures/enamel.rmat', 23.2, 23.78, floor, floor + 0.86, -5.7, -2.0, True, 'particle-board 19 mm')
+	p.box('kitchen-top', 'textures/counter.rmat', 23.14, 23.78, floor + 0.86, floor + 0.90, -5.72, -1.98, False)
+	p.box('kitchen', 'textures/enamel.rmat', 19.4, 23.2, floor, floor + 0.86, -5.78, -5.2, True, 'particle-board 19 mm')
+	p.box('kitchen-top', 'textures/counter.rmat', 19.4, 23.2, floor + 0.86, floor + 0.90, -5.78, -5.14, False)
+	p.box('wall-cupboard', 'textures/enamel.rmat', 19.5, 22.4, floor + 1.45, floor + 2.15, -5.78, -5.42, False)
+	p.box('fridge', 'textures/enamel.rmat', 18.5, 19.2, floor, floor + 1.75, -5.78, -5.1, True, 'mild-steel 1 mm')
+	p.mesh('kitchen-table', f'{house}/table.mesh.yaml', planks, (18.0, floor, -3.4), 1.57, 1.0, (0.7, 0.75, 1.2))
+	# upstairs: a bed, a chest at the window
+	p.mesh('bed', f'{house}/bed.mesh.yaml', 'textures/sofa.rmat', (18.4, up, 4.3), 1.57, 1.0, (1.4, 0.5, 2.0))
+	p.box('chest', planks, 15.0, 15.5, up, up + 0.55, 4.7, 5.6, True, 'pine')
+	p.box('wardrobe', planks, 20.3, 21.9, up, up + 1.95, 5.2, 5.8, True, 'pine')
+	litter(p, 14.6, 21.0, 1.7, 5.0, 9, 21, floor)
+	litter(p, 18.0, 22.5, -4.8, -1.7, 8, 22, floor)
+	# ------------------------------------------------------------------ the keypad of the alarm, inside beside the door, and its siren
+	p.box('siren', 'textures/enamel.rmat', 14.24, 14.30, floor + 2.25, floor + 2.37, 0.62, 0.82, False)
+	# ------------------------------------------------------------------ barn: x -12 .. 2, z -30 .. -18
+	bx0, bx1, bz0, bz1 = -12.0, 2.0, -30.0, -18.0
+	red: str = 'textures/barn.texture.yaml'
+	p.box('barn-floor', 'textures/earth.texture.yaml', bx0, bx1, -0.4, 0.06, bz0, bz1, True, 'soil')
+	p.wall_x('barn-wall', red, bx0, bx1, bz1, 0.10, 4.6, [(-6.8, -3.2, 0.0, 3.5)], 'pine 25 mm')
+	p.wall_x('barn-wall', red, bx0, bx1, bz0, 0.10, 4.6, [], 'pine 25 mm')
+	p.wall_z('barn-wall', red, bz0, bz1, bx0, 0.10, 4.6, [(-25.0, -24.0, 1.4, 2.4)], 'pine 25 mm')
+	p.wall_z('barn-wall', red, bz0, bz1, bx1, 0.10, 4.6, [(-21.0, -19.9, 0.0, 2.1)], 'pine 25 mm')
+	gable(p, red, 'textures/corrugated.texture.yaml', bx0, bx1, bz0, bz1, 4.6, 8.0, 0.5)
+	for side, x in ((-1, -6.9), (1, -3.1)):
+		p.box('barn-door', red, x - (1.75 if side < 0 else 0.0), x + (1.75 if side > 0 else 0.0), 0.08, 3.5, bz1 + 0.10, bz1 + 0.17, True, 'pine 25 mm')
+		for y0, y1 in ((0.15, 0.32), (3.25, 3.42)):
+			p.box('barn-door-rail', 'textures/trim.rmat', x - (1.75 if side < 0 else 0.0), x + (1.75 if side > 0 else 0.0), y0, y1, bz1 + 0.17, bz1 + 0.20, False)
+	for x in (-9.2, -0.8):
+		for z in (-27, -21):
+			p.box('barn-post', planks, x - 0.1, x + 0.1, 0, 4.7, z - 0.1, z + 0.1, True, 'pine')
+	for x, y, z, yaw in ((-10.6, 0.62, -28.6, 0.1), (-9.2, 0.62, -28.5, -0.1), (-10.0, 1.66, -28.55, 0.05), (-10.7, 0.62, -26.8, 1.5)):
+		p.pole('bale', 'textures/straw.texture.yaml', x, z, y - 0.62, y + 0.62, 0.62, True, (1.5708, yaw, 0))
+	p.box('bench', planks, -2.4, 1.5, 0.86, 0.94, -29.8, -29.0, True, 'pine')
+	for x in (-2.3, 1.35):
+		p.box('bench-leg', planks, x, x + 0.1, 0.06, 0.86, -29.7, -29.1, True, 'pine')
+	p.box('tool-chest', 'textures/enamel-red.rmat', -0.4, 0.3, 0.94, 1.22, -29.7, -29.3, False)
+	for x, z in ((1.3, -26.9), (1.35, -26.2)):
+		p.pole('drum', 'textures/rust.texture.yaml', x, z, 0.06, 0.94, 0.29)
+	# ------------------------------------------------------------------ the fence from the house to the hut: what one bends low behind
+	n: int = 15
+	for i in range(n + 1):
+		x: float = 26.5 + 36.0 * i / n
+		p.box('fence-post', planks, x - 0.06, x + 0.06, -0.3, 1.25, 4.94, 5.06, True, 'pine')
+	for y0, y1 in ((0.12, 0.34), (0.42, 0.64), (0.72, 0.94), (1.0, 1.18)):
+		p.box('fence-rail', planks, 26.5, 62.5, y0, y1, 5.06, 5.09, True, 'pine')
+	# ------------------------------------------------------------------ the hut: an arch of iron, half under earth
+	hx0, hx1, hz = 64.0, 71.0, 0.0
+	iron: str = 'textures/corrugated.texture.yaml'
+	radius: float = 2.15
+	arcs: int = 14
+	for i in range(arcs):
+		a0: float = math.pi * i / arcs
+		a1: float = math.pi * (i + 1) / arcs
+		m: float = (a0 + a1) / 2
+		wide: float = 2 * radius * math.sin((a1 - a0) / 2) + 0.03
+		p.box('arch', iron, hx0, hx1, radius * math.sin(m) - wide / 2 + 0.25, radius * math.sin(m) + wide / 2 + 0.25,
+		      hz + radius * math.cos(m) - 0.03, hz + radius * math.cos(m) + 0.03, True, 'mild-steel 2 mm', (-(m), 0, 0))
+	# its front of concrete, with the frame of the door
+	for z_a, z_b, high in ((-2.35, -0.62, 2.2), (0.62, 2.35, 2.2), (-2.35, 2.35, 2.85)):
+		low: float = -0.3 if high < 2.5 else 2.2
+		p.box('hut-front', 'textures/concrete.texture.yaml', hx0 - 0.28, hx0 + 0.05, low, high, hz + z_a, hz + z_b, True, 'concrete')
+	p.box('hut-floor', 'textures/concrete.texture.yaml', hx0 - 0.9, hx1, -0.4, 0.06, hz - 2.1, hz + 2.1, True, 'concrete')
+	p.box('hut-back', iron, hx1 - 0.05, hx1, 0.0, 2.3, hz - 1.9, hz + 1.9, True, 'mild-steel 2 mm')
+	p.box('door-frame', 'textures/rust.texture.yaml', hx0 - 0.30, hx0 - 0.02, 0.06, 2.2, hz - 0.66, hz - 0.56, True)
+	p.box('door-frame', 'textures/rust.texture.yaml', hx0 - 0.30, hx0 - 0.02, 0.06, 2.2, hz + 0.56, hz + 0.66, True)
+	p.box('door-frame', 'textures/rust.texture.yaml', hx0 - 0.30, hx0 - 0.02, 2.12, 2.24, hz - 0.66, hz + 0.66, True)
+	p.box('door-sign', 'signs/keep-out.rmat', hx0 - 0.30, hx0 - 0.285, 2.32, 2.72, hz - 0.5, hz + 0.5, False)
+	p.write()
+	for name, about in (('pad-alarm', 'the keypad of the alarm in the house'), ('pad-bunker', 'the keypad at the hut, in a box of steel')):
+		keypad(name, about)
+
+
+def keypad(name: str, about: str) -> None:
+	"""Twelve keys, a row of dots for what was typed, and two lamps.  It looks along +x; its
+	middle is at 0.  Keys are 24 mm apart: src/lcy-keypad.h counts on that."""
+	p: Place = Place(name, about)
+	p.box('case', 'textures/enamel.rmat' if name == 'pad-alarm' else 'textures/steel-worn.rmat', -0.018, 0.0, -0.085, 0.085, -0.055, 0.055, False)
+	p.box('face', 'signs/keypad.rmat', 0.0, 0.004, -0.068, 0.028, -0.036, 0.036, False)
+	for i in range(4):
+		z = 0.021 - 0.014 * i
+		p.head(f'dot{i + 1}', (0.0035, 0.0575, z))
+		p.lines.append('        visible: false\n        visual: {kind: primitive, primitive: cube, material: textures/lit-amber.rmat, params: {size_x: 0.002, size_y: 0.008, size_z: 0.008}}')
+	for lamp, color, z in (('red', 'lit-red', -0.033), ('green', 'lit-green', -0.041)):
+		p.head(lamp, (0.0035, 0.0575, z))
+		p.lines.append(f'        visible: {"true" if lamp == "red" else "false"}\n        visual: {{kind: primitive, primitive: cube, material: textures/{color}.rmat, params: {{size_x: 0.003, size_y: 0.006, size_z: 0.006}}}}')
+	p.write()
+
+
+PLACES: dict = {'station': station, 'farm': farm}
 
 if __name__ == '__main__':
 	if '-h' in sys.argv or '--help' in sys.argv:

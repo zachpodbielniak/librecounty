@@ -1,0 +1,7 @@
+# dress-form.mesh.yaml - built from its shape
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+shape: dress-form.shape.yaml
+cell-size: 0.014
+simplify: 0.002

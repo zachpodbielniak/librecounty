@@ -78,7 +78,13 @@ Keys become an =LcyDriveIntent= (=src/lcy-intent.h=), and =lcy_drive()= works th
 | =order=, =wake=, =noise= | see [[file:people.org][people]]; an order has =light: true= for a flashlight |
 | =ride= | with =car= somebody gets in, to drive, or on =seat=; without it they get out at the door of that side |
 | =air= | with =kpa= and =rate= (kPa a second): a compressor fills the tires of that car |
+| =type= | =on= a keypad: a finger goes to its keys. =keys= says which; without it, the right code |
+| =open=, =close= | a =door3d= of the level |
 | =play= | =wind=, =snarl=, =siren=, =beep=, =refused=, =accepted= or =compressor=, =from= a place, until =stop= with its =name= |
+
+=keypads= of a chapter name entities that look along their +x, made by =tools/make-places.py=. The right code =opens= a door, =stops= a sound. Without =code= it is another one in every game: =lcy_keypad_draw_code()= draws it from the seed of the game and the name of the lock.
+
+Somebody in =people= may begin =at= a place, turned by =yaw= degrees to the left of +x.
 
 A camera with =glasses: true= looks through binoculars.
 

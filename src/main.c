@@ -627,7 +627,7 @@ main(
 		if (report && film == NULL && stills == NULL)
 		{
 			stage = lcy_stage_new (lcy_chapter_get_level (chapter), FALSE, &error);
-			if (stage == NULL || !lcy_chapter_populate (chapter, stage, lcy_config_get_rules (config), &error) || !show_chapter (NULL, stage, chapter, &showing, &error))
+			if (stage == NULL || !lcy_chapter_populate (chapter, stage, lcy_config_get_rules (config), 7, &error) || !show_chapter (NULL, stage, chapter, &showing, &error))
 			{
 				g_printerr ("librecounty: %s\n", error->message);
 				return 1;
@@ -649,7 +649,7 @@ main(
 	}
 	if (chapter != NULL)
 	{
-		if (!lcy_chapter_populate (chapter, stage, lcy_config_get_rules (config), &error))
+		if (!lcy_chapter_populate (chapter, stage, lcy_config_get_rules (config), 7, &error))
 		{
 			g_printerr ("librecounty: %s\n", error->message);
 			return 1;

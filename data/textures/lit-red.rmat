@@ -1,0 +1,11 @@
+# lit-red.rmat - a small lamp that is on
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+version: 1
+name: lit-red
+base_color: [1.0, 0.06, 0.03, 1]
+metallic: 0
+roughness: 0.4
+emission_color: [1.0, 0.06, 0.03]
+emission_strength: 6

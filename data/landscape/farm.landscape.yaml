@@ -1,0 +1,86 @@
+# farm.landscape.yaml - a field of corn nobody cut, a farm behind it, woods all round
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# The track comes along +X through the corn; buildings are in places/farm.rprefab.
+type: landscape
+name: farm
+seed: 231
+cells: 1024
+cell-size: 1.5
+hills: 26
+hill-size: 460
+rim: 50
+calm: 110
+calm-border: 220
+clearing: 92
+field-size: 0
+woods: 0.9
+wood-size: 260
+grass: 0.85
+wetness: 0.25
+grounds:
+  - {kind: grass, texture: ../textures/turf.texture.yaml, size: 2.6}
+  - {kind: earth, texture: ../textures/earth.texture.yaml, size: 2.8}
+  - {kind: gravel, texture: ../textures/gravel.texture.yaml, size: 3.2}
+  - {kind: rock, texture: ../textures/rock.texture.yaml, size: 5.0}
+  - {kind: asphalt, texture: ../textures/asphalt.texture.yaml, size: 2.2}
+lines:
+  - {kind: path, width: 3.0, clear: 3.5, points: "-420 40, -240 12, -150 2, -100 0, -60 0, -20 0, 2 0, 9 0"}
+  - {kind: yard, blend: 5, points: "-13 -33, 3 -33, 4 -17, -13 -17"}
+  - {kind: yard, blend: 2, points: "14.5 -5.5, 23.5 -5.5, 23.5 5.5, 14.5 5.5"}
+  - {kind: yard, blend: 2, points: "62.5 -2.5, 71 -2.5, 71 2.5, 62.5 2.5"}
+  # the rows, 0.8 m apart, on both sides of the track
+  - {kind: row, plant: corn, spacing: 1.5, points: "-64 3.2, -17 3.2"}
+  - {kind: row, plant: corn, spacing: 1.5, points: "-66 4.0, -18 4.0"}
+  - {kind: row, plant: corn, spacing: 1.5, points: "-68 4.8, -19 4.8"}
+  - {kind: row, plant: corn, spacing: 1.5, points: "-65 5.6, -20 5.6"}
+  - {kind: row, plant: corn, spacing: 1.5, points: "-67 6.4, -17 6.4"}
+  - {kind: row, plant: corn, spacing: 1.5, points: "-64 7.2, -18 7.2"}
+  - {kind: row, plant: corn, spacing: 1.5, points: "-66 8.0, -19 8.0"}
+  - {kind: row, plant: corn, spacing: 1.5, points: "-68 8.8, -20 8.8"}
+  - {kind: row, plant: corn, spacing: 1.5, points: "-65 9.6, -17 9.6"}
+  - {kind: row, plant: corn, spacing: 1.5, points: "-67 10.4, -18 10.4"}
+  - {kind: row, plant: corn, spacing: 1.5, points: "-64 11.2, -19 11.2"}
+  - {kind: row, plant: corn, spacing: 1.5, points: "-66 12.0, -20 12.0"}
+  - {kind: row, plant: corn, spacing: 1.5, points: "-68 12.8, -17 12.8"}
+  - {kind: row, plant: corn, spacing: 1.5, points: "-65 13.6, -18 13.6"}
+  - {kind: row, plant: corn, spacing: 1.5, points: "-67 14.4, -19 14.4"}
+  - {kind: row, plant: corn, spacing: 1.5, points: "-64 15.2, -20 15.2"}
+  - {kind: row, plant: corn, spacing: 1.5, points: "-66 16.0, -17 16.0"}
+  - {kind: row, plant: corn, spacing: 1.5, points: "-68 16.8, -18 16.8"}
+  - {kind: row, plant: corn, spacing: 1.5, points: "-65 17.6, -19 17.6"}
+  - {kind: row, plant: corn, spacing: 1.5, points: "-67 18.4, -20 18.4"}
+  - {kind: row, plant: corn, spacing: 1.5, points: "-64 19.2, -17 19.2"}
+  - {kind: row, plant: corn, spacing: 1.5, points: "-66 20.0, -18 20.0"}
+  - {kind: row, plant: corn, spacing: 1.5, points: "-68 20.8, -19 20.8"}
+  - {kind: row, plant: corn, spacing: 1.5, points: "-65 21.6, -20 21.6"}
+  - {kind: row, plant: corn, spacing: 1.5, points: "-67 22.4, -17 22.4"}
+  - {kind: row, plant: corn, spacing: 1.5, points: "-64 23.2, -18 23.2"}
+  - {kind: row, plant: corn, spacing: 1.5, points: "-66 24.0, -19 24.0"}
+  - {kind: row, plant: corn, spacing: 1.5, points: "-68 24.8, -20 24.8"}
+  - {kind: row, plant: corn, spacing: 1.5, points: "-65 25.6, -17 25.6"}
+  - {kind: row, plant: corn, spacing: 1.5, points: "-67 26.4, -18 26.4"}
+  - {kind: row, plant: corn, spacing: 1.5, points: "-64 27.2, -19 27.2"}
+  - {kind: row, plant: corn, spacing: 1.5, points: "-66 28.0, -20 28.0"}
+  - {kind: row, plant: corn, spacing: 1.5, points: "-66 -3.2, -18 -3.2"}
+  - {kind: row, plant: corn, spacing: 1.5, points: "-69 -4.0, -19 -4.0"}
+  - {kind: row, plant: corn, spacing: 1.5, points: "-67 -4.8, -20 -4.8"}
+  - {kind: row, plant: corn, spacing: 1.5, points: "-70 -5.6, -21 -5.6"}
+  - {kind: row, plant: corn, spacing: 1.5, points: "-68 -6.4, -18 -6.4"}
+  - {kind: row, plant: corn, spacing: 1.5, points: "-66 -7.2, -19 -7.2"}
+  - {kind: row, plant: corn, spacing: 1.5, points: "-69 -8.0, -20 -8.0"}
+  - {kind: row, plant: corn, spacing: 1.5, points: "-67 -8.8, -21 -8.8"}
+  - {kind: row, plant: corn, spacing: 1.5, points: "-70 -9.6, -18 -9.6"}
+  - {kind: row, plant: corn, spacing: 1.5, points: "-68 -10.4, -19 -10.4"}
+  - {kind: row, plant: corn, spacing: 1.5, points: "-66 -11.2, -20 -11.2"}
+  - {kind: row, plant: corn, spacing: 1.5, points: "-69 -12.0, -21 -12.0"}
+  - {kind: row, plant: corn, spacing: 1.5, points: "-67 -12.8, -18 -12.8"}
+  - {kind: row, plant: corn, spacing: 1.5, points: "-70 -13.6, -19 -13.6"}
+  - {kind: row, plant: corn, spacing: 1.5, points: "-68 -14.4, -20 -14.4"}
+plants:
+  - {name: corn, tree: ../trees/maize.tree.yaml, place: points, scale-min: 0.86, scale-max: 1.08}
+  - {name: spruce, tree: ../trees/spruce.tree.yaml, place: woods, share: 6, spacing: 5.5, scale-min: 0.7, scale-max: 1.4, points: "-58.4 55.1, 10.0 35.9, 27.5 59.5, -49.6 37.5, 83.7 53.4, -1.4 46.5, -96.8 45.4, -37.2 42.3, 15.2 60.1, 39.3 36.4, 54.0 55.4, 87.7 60.2, 18.5 52.1, -84.4 52.8, 65.7 -41.8, -73.6 -52.6, 51.3 -43.0, -88.5 -47.6, -57.5 -60.3, 84.1 -47.9, -70.9 -61.6, 86.6 -59.9, -37.2 -55.7, 58.7 -62.5, -36.4 -47.8, -79.5 -51.5, -12.8 -59.1, 76.5 -62.6, 87.7 12.8, 99.6 -2.9, 88.4 -26.0, 91.9 -31.7, 88.2 -4.2, 94.2 -16.1, 81.1 -17.2, 81.0 6.5, 85.2 -31.6, 82.6 31.9, 81.1 -26.3, 99.6 -20.9, 99.7 13.4, 90.3 22.5"}
+  - {name: birch, tree: ../trees/birch.tree.yaml, place: woods, share: 2, spacing: 7, scale-min: 0.7, scale-max: 1.1, points: "44.9 51.3, 55.7 53.3, 59.1 38.8, -48.3 37.6, -5.2 38.7, 49.4 43.0, -3.0 48.1, 68.0 45.1, -56.0 -55.5, -30.7 -46.5, 9.6 -51.3, -58.5 -45.3, 37.7 -51.9, -25.8 -38.1, 45.0 -49.9, 22.6 -47.4, 84.6 -5.1, 86.1 18.8, 86.9 10.7, 80.8 1.1, 81.7 -20.9, 77.2 -9.1, 91.2 -19.4, 79.0 9.8"}
+  - {name: stone, mesh: ../props/rock.mesh.yaml, material: ../textures/rock.texture.yaml, material-size: 3.0, place: points, scale-min: 0.2, scale-max: 0.5, points: "46.4 19.1, 55.6 12.7, 43.9 11.4, 31.1 8.4, 32.1 16.3, 38.6 -24.0, 40.0 -12.7, 32.7 -13.3, 53.4 -22.4, 59.6 -20.4"}

@@ -11,6 +11,7 @@
 #pragma once
 
 #include "lcy-actor.h"
+#include "lcy-keypad.h"
 #include "lcy-loot.h"
 
 G_BEGIN_DECLS
@@ -281,6 +282,58 @@ lcy_session_make_noise(
 LcyLoot *
 lcy_session_get_loot(
 	LcySession *self
+);
+
+/**
+ * lcy_session_add_keypad:
+ * @self: a session
+ * @name: what it is called
+ * @at: (array fixed-size=3): its middle
+ * @yaw: radians its front is turned to the left of +x
+ * @code: (nullable): its four digits; %NULL draws some, others in every game
+ *
+ * Returns: (transfer none) (nullable): it, or %NULL when @code is none
+ */
+LcyKeypad *
+lcy_session_add_keypad(
+	LcySession   *self,
+	const gchar  *name,
+	const gfloat *at,
+	gfloat        yaw,
+	const gchar  *code
+);
+
+/**
+ * lcy_session_get_keypad:
+ * @self: a session
+ * @name: of a keypad
+ *
+ * Returns: (transfer none) (nullable): it
+ */
+LcyKeypad *
+lcy_session_get_keypad(
+	LcySession  *self,
+	const gchar *name
+);
+
+/**
+ * lcy_session_type:
+ * @self: a session
+ * @who: somebody who stands before it
+ * @keypad: name of a keypad
+ * @keys: (nullable): what they press, key by key; %NULL for the right code
+ *
+ * A finger goes from key to key.  Each that it presses is told by the signal
+ * #LcySession::key-pressed.
+ *
+ * Returns: %FALSE when one of them is not here
+ */
+gboolean
+lcy_session_type(
+	LcySession  *self,
+	const gchar *who,
+	const gchar *keypad,
+	const gchar *keys
 );
 
 /**

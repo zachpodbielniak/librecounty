@@ -1,0 +1,50 @@
+# pad-bunker.rprefab - the keypad at the hut, in a box of steel
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Written by tools/make-places.py.
+type: prefab
+name: pad-bunker
+nodes:
+  - name: pad-bunker
+    guid: b300d2ab-5d96-5cca-a8c1-ab40ad5d66a3
+    children:
+      - name: dot1
+        guid: ed89252d-a282-59cd-8745-ff80c66f9c2a
+        transform: {location: [0.0035, 0.0575, 0.021]}
+        visible: false
+        visual: {kind: primitive, primitive: cube, material: textures/lit-amber.rmat, params: {size_x: 0.002, size_y: 0.008, size_z: 0.008}}
+      - name: dot2
+        guid: b81f1a27-ab31-5978-8cd6-21c5ff48586c
+        transform: {location: [0.0035, 0.0575, 0.007]}
+        visible: false
+        visual: {kind: primitive, primitive: cube, material: textures/lit-amber.rmat, params: {size_x: 0.002, size_y: 0.008, size_z: 0.008}}
+      - name: dot3
+        guid: cb6341e3-9884-572a-8acf-f7a1f6b7be1f
+        transform: {location: [0.0035, 0.0575, -0.007]}
+        visible: false
+        visual: {kind: primitive, primitive: cube, material: textures/lit-amber.rmat, params: {size_x: 0.002, size_y: 0.008, size_z: 0.008}}
+      - name: dot4
+        guid: 91e5cbe3-6468-50a6-93bd-bc67279a26ee
+        transform: {location: [0.0035, 0.0575, -0.021]}
+        visible: false
+        visual: {kind: primitive, primitive: cube, material: textures/lit-amber.rmat, params: {size_x: 0.002, size_y: 0.008, size_z: 0.008}}
+      - name: red
+        guid: 41e78c4d-a827-56b5-97e2-c348cafcecc2
+        transform: {location: [0.0035, 0.0575, -0.033]}
+        visible: true
+        visual: {kind: primitive, primitive: cube, material: textures/lit-red.rmat, params: {size_x: 0.003, size_y: 0.006, size_z: 0.006}}
+      - name: green
+        guid: 349ab8a5-b2a3-5926-aca3-c11e18e55286
+        transform: {location: [0.0035, 0.0575, -0.041]}
+        visible: false
+        visual: {kind: primitive, primitive: cube, material: textures/lit-green.rmat, params: {size_x: 0.003, size_y: 0.006, size_z: 0.006}}
+      - name: pad-bunker-keypad
+        guid: d0470028-2c06-539d-b6ec-b5da666de3e2
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/pad-bunker/keypad.obj, material: signs/keypad.rmat}
+      - name: pad-bunker-steel-worn
+        guid: fc960337-d100-5244-9266-69d91ab3de10
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/pad-bunker/steel-worn.obj, material: textures/steel-worn.rmat}

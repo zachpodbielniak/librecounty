@@ -1,0 +1,50 @@
+# pad-alarm.rprefab - the keypad of the alarm in the house
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Written by tools/make-places.py.
+type: prefab
+name: pad-alarm
+nodes:
+  - name: pad-alarm
+    guid: 2b813b70-071b-565b-a51a-21e2a9dd7f1d
+    children:
+      - name: dot1
+        guid: ad53b072-79bb-56fe-a97a-79c85c468112
+        transform: {location: [0.0035, 0.0575, 0.021]}
+        visible: false
+        visual: {kind: primitive, primitive: cube, material: textures/lit-amber.rmat, params: {size_x: 0.002, size_y: 0.008, size_z: 0.008}}
+      - name: dot2
+        guid: 220069df-03e1-5e3d-906c-a0fdf998b865
+        transform: {location: [0.0035, 0.0575, 0.007]}
+        visible: false
+        visual: {kind: primitive, primitive: cube, material: textures/lit-amber.rmat, params: {size_x: 0.002, size_y: 0.008, size_z: 0.008}}
+      - name: dot3
+        guid: 5a552d40-bfe1-52d4-9539-89fe0b3caba0
+        transform: {location: [0.0035, 0.0575, -0.007]}
+        visible: false
+        visual: {kind: primitive, primitive: cube, material: textures/lit-amber.rmat, params: {size_x: 0.002, size_y: 0.008, size_z: 0.008}}
+      - name: dot4
+        guid: f765d5b0-43c8-596f-bb38-f9edb46c215d
+        transform: {location: [0.0035, 0.0575, -0.021]}
+        visible: false
+        visual: {kind: primitive, primitive: cube, material: textures/lit-amber.rmat, params: {size_x: 0.002, size_y: 0.008, size_z: 0.008}}
+      - name: red
+        guid: d46b942f-50f3-5ca8-a082-267cbee5c142
+        transform: {location: [0.0035, 0.0575, -0.033]}
+        visible: true
+        visual: {kind: primitive, primitive: cube, material: textures/lit-red.rmat, params: {size_x: 0.003, size_y: 0.006, size_z: 0.006}}
+      - name: green
+        guid: eb70587f-9a59-5bfc-9e68-bbbab8eb08fd
+        transform: {location: [0.0035, 0.0575, -0.041]}
+        visible: false
+        visual: {kind: primitive, primitive: cube, material: textures/lit-green.rmat, params: {size_x: 0.003, size_y: 0.006, size_z: 0.006}}
+      - name: pad-alarm-keypad
+        guid: bfbee636-7c10-5b31-afb7-537d1739d548
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/pad-alarm/keypad.obj, material: signs/keypad.rmat}
+      - name: pad-alarm-enamel
+        guid: 9f046da2-f1a3-5314-8542-1b8a44b59529
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/pad-alarm/enamel.obj, material: textures/enamel.rmat}

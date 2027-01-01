@@ -1,0 +1,444 @@
+# farm.rprefab - the farmhouse, its barn, the fence and the hut over the bunker
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Written by tools/make-places.py.
+type: prefab
+name: farm
+nodes:
+  - name: farm
+    guid: 1a1e34a5-2cc0-5447-82d5-1719b7f66053
+    children:
+      - name: sofa
+        guid: 8fb5ecd6-2cee-5558-9a8a-dde46d57813d
+        transform: {location: [17.9, 0.45, 5.1], rotation: [0, 3.1416, 0]}
+        visual: {kind: mesh_asset, asset: house-fire/sofa.mesh.yaml, material: textures/sofa.rmat}
+        physics: {body: static, shapes: [{kind: box, half_extents: [0.95, 0.4, 0.4], offset: [0, 0.4, 0]}]}
+      - name: low-table
+        guid: 161361fd-997f-59ba-b652-ab0e8903d4c3
+        transform: {location: [18, 0.45, 3.5]}
+        visual: {kind: mesh_asset, asset: house-fire/table.mesh.yaml, material: textures/planks.texture.yaml}
+        physics: {body: static, shapes: [{kind: box, half_extents: [0.6, 0.25, 0.35], offset: [0, 0.25, 0]}]}
+      - name: book-shelf
+        guid: 11768109-6efb-5f7c-9be3-4ce653d2ac1e
+        transform: {location: [22.9, 0.45, 5.45], rotation: [0, 3.1416, 0]}
+        visual: {kind: mesh_asset, asset: house-fire/shelf.mesh.yaml, material: textures/planks.texture.yaml}
+        physics: {body: static, shapes: [{kind: box, half_extents: [0.5, 0.9, 0.175], offset: [0, 0.9, 0]}]}
+      - name: dress-form
+        guid: fb54cc30-9851-59f5-aa32-5bb05c284cc9
+        transform: {location: [20.9, 0.45, 4.9], rotation: [0, 0.4, 0]}
+        visual: {kind: mesh_asset, asset: props/dress-form.mesh.yaml, material: textures/sheet.rmat}
+        physics: {body: static, shapes: [{kind: box, half_extents: [0.225, 0.8, 0.225], offset: [0, 0.8, 0]}]}
+      - name: dress-form-2
+        guid: 5f1e27fd-5e75-5291-ac77-74a2c1c638c5
+        transform: {location: [22.1, 0.45, 2.6], rotation: [0, 1.9, 0]}
+        visual: {kind: mesh_asset, asset: props/dress-form.mesh.yaml, material: textures/sheet.rmat}
+        physics: {body: static, shapes: [{kind: box, half_extents: [0.225, 0.8, 0.225], offset: [0, 0.8, 0]}]}
+      - name: dress-form-3
+        guid: 8e0cdc89-a627-56eb-992c-391afe43be5a
+        transform: {location: [22.6, 3.25, -3.9], rotation: [0, 0.7, 0]}
+        visual: {kind: mesh_asset, asset: props/dress-form.mesh.yaml, material: textures/sheet.rmat}
+        physics: {body: static, shapes: [{kind: box, half_extents: [0.225, 0.8, 0.225], offset: [0, 0.8, 0]}]}
+      - name: kitchen-table
+        guid: 2d02ad7d-3adb-5b0d-87f3-9946c3cee0ba
+        transform: {location: [18, 0.45, -3.4], rotation: [0, 1.57, 0]}
+        visual: {kind: mesh_asset, asset: house-fire/table.mesh.yaml, material: textures/planks.texture.yaml}
+        physics: {body: static, shapes: [{kind: box, half_extents: [0.35, 0.375, 0.6], offset: [0, 0.375, 0]}]}
+      - name: bed
+        guid: 143ef917-2531-541c-bea1-bbb97556f801
+        transform: {location: [18.4, 3.25, 4.3], rotation: [0, 1.57, 0]}
+        visual: {kind: mesh_asset, asset: house-fire/bed.mesh.yaml, material: textures/sofa.rmat}
+        physics: {body: static, shapes: [{kind: box, half_extents: [0.7, 0.25, 1], offset: [0, 0.25, 0]}]}
+      - name: farm-keep-out
+        guid: 442710e8-3f5c-52ea-9968-4db7d031f473
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/farm/keep-out.obj, material: signs/keep-out.rmat}
+      - name: farm-barn
+        guid: eede6d09-4457-571d-b557-391bb40017e0
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/farm/barn.obj, material: textures/barn.texture.yaml}
+      - name: farm-block
+        guid: 08da9332-33c0-5f6b-aff8-affb75657437
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/farm/block.obj, material: textures/block.texture.yaml}
+      - name: farm-carton
+        guid: 00b91852-0cd5-5416-a6e2-c3c4a276f39e
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/farm/carton.obj, material: textures/carton.rmat}
+      - name: farm-concrete
+        guid: 84ed1051-8c7c-5de4-875a-b524673ce7a9
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/farm/concrete.obj, material: textures/concrete.texture.yaml}
+      - name: farm-corrugated
+        guid: 1ea42f18-1b37-596f-b2cb-01d82029210d
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/farm/corrugated.obj, material: textures/corrugated.texture.yaml}
+      - name: farm-counter
+        guid: a8e1a6a7-05d7-52d1-9d58-294c3175ecf5
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/farm/counter.obj, material: textures/counter.rmat}
+      - name: farm-earth
+        guid: 699fe934-0bf4-5e1f-90ca-6a9ba87f627d
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/farm/earth.obj, material: textures/earth.texture.yaml}
+      - name: farm-enamel-red
+        guid: 04783ca0-01af-54d7-baa5-865bd1f6f99a
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/farm/enamel-red.obj, material: textures/enamel-red.rmat}
+      - name: farm-enamel
+        guid: 9bfb457c-f59c-5b29-8f37-8f0d432078ea
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/farm/enamel.obj, material: textures/enamel.rmat}
+      - name: farm-floorboards
+        guid: 328edc67-7f56-5970-bed3-d1d463a74184
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/farm/floorboards.obj, material: textures/floorboards.texture.yaml}
+      - name: farm-glass-dirty
+        guid: 7577ab31-5e0c-5382-8f0e-6050df28f780
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/farm/glass-dirty.obj, material: textures/glass-dirty.rmat}
+      - name: farm-paper
+        guid: 6c01e921-b114-5df5-ba3c-2dd3b1bf8fc9
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/farm/paper.obj, material: textures/paper.rmat}
+      - name: farm-planks
+        guid: 91362b3f-7339-5d88-8836-9b1e38ffd544
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/farm/planks.obj, material: textures/planks.texture.yaml}
+      - name: farm-plaster
+        guid: 86d2e601-1ec1-5d7e-b3e2-df3b2d0797b8
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/farm/plaster.obj, material: textures/plaster.texture.yaml}
+      - name: farm-rust
+        guid: 54ef4f96-07f0-5a12-9a9b-397beee79ca8
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/farm/rust.obj, material: textures/rust.texture.yaml}
+      - name: farm-shingles
+        guid: 34c23f0d-71d8-58b6-950b-53b05d634c59
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/farm/shingles.obj, material: textures/shingles.texture.yaml}
+      - name: farm-siding
+        guid: 8ae7b7b2-7fbd-5cd5-95c0-380ef40464da
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/farm/siding.obj, material: textures/siding.texture.yaml}
+      - name: farm-straw
+        guid: 30b64df1-0ccf-503b-94c2-9c012092c0b4
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/farm/straw.obj, material: textures/straw.texture.yaml}
+      - name: farm-trim
+        guid: 353b37fb-8e2b-5f83-b515-f994c8b0c0d2
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/farm/trim.obj, material: textures/trim.rmat}
+      - name: farm-wallpaper
+        guid: f55c2982-3bf3-57d6-9af2-6b3763f11a1a
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/farm/wallpaper.obj, material: textures/wallpaper.texture.yaml}
+      - name: farm-body-0
+        guid: 5aa4ffd0-81a4-5cdc-bede-2e4c7518619b
+        transform: {location: [0, 0, 0]}
+        physics:
+          body: static
+          shapes:
+            - {kind: box, half_extents: [2.25, 0.03, 0.03], offset: [18.65, 4.2, -0.1]}
+            - {kind: cylinder, radius: 0.62, height: 1.24, offset: [-10.6, 0.62, -28.6], rotation: [90.0002, 5.7296, 0]}
+            - {kind: cylinder, radius: 0.62, height: 1.24, offset: [-9.2, 0.62, -28.5], rotation: [90.0002, -5.7296, 0]}
+            - {kind: cylinder, radius: 0.62, height: 1.24, offset: [-10, 1.66, -28.55], rotation: [90.0002, 2.8648, 0]}
+            - {kind: cylinder, radius: 0.62, height: 1.24, offset: [-10.7, 0.62, -26.8], rotation: [90.0002, 85.9437, 0]}
+            - {kind: cylinder, radius: 0.29, height: 0.88, offset: [1.3, 0.5, -26.9]}
+            - {kind: cylinder, radius: 0.29, height: 0.88, offset: [1.35, 0.5, -26.2]}
+            - {kind: box, half_extents: [0.14, 1.07, 0.05], offset: [63.84, 1.13, -0.61]}
+            - {kind: box, half_extents: [0.14, 1.07, 0.05], offset: [63.84, 1.13, 0.61]}
+            - {kind: box, half_extents: [0.14, 0.06, 0.66], offset: [63.84, 2.18, 0]}
+      - name: farm-body-1
+        guid: 0b5e04d4-6ba8-5ef8-ab3a-dbf87dcd9fc3
+        transform: {location: [0, 0, 0]}
+        physics:
+          body: static
+          shapes:
+            - {kind: box, half_extents: [4.95, 0.445, 5.95], offset: [19, -0.055, 0]}
+            - {kind: box, half_extents: [0.165, 1.25, 0.865], offset: [63.885, 0.95, -1.485]}
+            - {kind: box, half_extents: [0.165, 1.25, 0.865], offset: [63.885, 0.95, 1.485]}
+            - {kind: box, half_extents: [0.165, 0.325, 2.35], offset: [63.885, 2.525, 0]}
+            - {kind: box, half_extents: [3.95, 0.23, 2.1], offset: [67.05, -0.17, 0]}
+        components:
+          - {type: weight3d, props: {made-of: "concrete"}}
+      - name: farm-body-2
+        guid: e71fe177-f64e-562f-b250-82940e75783d
+        transform: {location: [0, 0, 0]}
+        physics:
+          body: static
+          shapes:
+            - {kind: box, half_extents: [0.35, 0.875, 0.34], offset: [18.85, 1.325, -5.44]}
+        components:
+          - {type: weight3d, props: {made-of: "mild-steel 1 mm"}}
+      - name: farm-body-3
+        guid: 94e113b1-3959-545a-ba3d-57ad78ec7bc2
+        transform: {location: [0, 0, 0]}
+        physics:
+          body: static
+          shapes:
+            - {kind: box, half_extents: [3.5, 0.2557, 0.03], offset: [67.5, 0.4907, 2.1365], rotation: [-6.4286, 0, 0]}
+            - {kind: box, half_extents: [3.5, 0.2557, 0.03], offset: [67.5, 0.9601, 2.0293], rotation: [-19.2857, 0, 0]}
+            - {kind: box, half_extents: [3.5, 0.2557, 0.03], offset: [67.5, 1.3939, 1.8205], rotation: [-32.1429, 0, 0]}
+            - {kind: box, half_extents: [3.5, 0.2557, 0.03], offset: [67.5, 1.7703, 1.5203], rotation: [-45, 0, 0]}
+            - {kind: box, half_extents: [3.5, 0.2557, 0.03], offset: [67.5, 2.0705, 1.1439], rotation: [-57.8571, 0, 0]}
+            - {kind: box, half_extents: [3.5, 0.2557, 0.03], offset: [67.5, 2.2793, 0.7101], rotation: [-70.7143, 0, 0]}
+            - {kind: box, half_extents: [3.5, 0.2557, 0.03], offset: [67.5, 2.3865, 0.2407], rotation: [-83.5714, 0, 0]}
+            - {kind: box, half_extents: [3.5, 0.2557, 0.03], offset: [67.5, 2.3865, -0.2407], rotation: [-96.4286, 0, 0]}
+            - {kind: box, half_extents: [3.5, 0.2557, 0.03], offset: [67.5, 2.2793, -0.7101], rotation: [-109.2857, 0, 0]}
+            - {kind: box, half_extents: [3.5, 0.2557, 0.03], offset: [67.5, 2.0705, -1.1439], rotation: [-122.1429, 0, 0]}
+            - {kind: box, half_extents: [3.5, 0.2557, 0.03], offset: [67.5, 1.7703, -1.5203], rotation: [-135, 0, 0]}
+            - {kind: box, half_extents: [3.5, 0.2557, 0.03], offset: [67.5, 1.3939, -1.8205], rotation: [-147.8571, 0, 0]}
+            - {kind: box, half_extents: [3.5, 0.2557, 0.03], offset: [67.5, 0.9601, -2.0293], rotation: [-160.7143, 0, 0]}
+            - {kind: box, half_extents: [3.5, 0.2557, 0.03], offset: [67.5, 0.4907, -2.1365], rotation: [-173.5714, 0, 0]}
+            - {kind: box, half_extents: [0.025, 1.15, 1.9], offset: [70.975, 1.15, 0]}
+        components:
+          - {type: weight3d, props: {made-of: "mild-steel 2 mm"}}
+      - name: farm-body-4
+        guid: 0d72bd66-dd24-5ae3-8196-a1db20806d62
+        transform: {location: [0, 0, 0]}
+        physics:
+          body: static
+          shapes:
+            - {kind: box, half_extents: [0.29, 0.43, 1.85], offset: [23.49, 0.88, -3.85]}
+            - {kind: box, half_extents: [1.9, 0.43, 0.29], offset: [21.3, 0.88, -5.49]}
+        components:
+          - {type: weight3d, props: {made-of: "particle-board 19 mm"}}
+      - name: farm-body-5
+        guid: ab202f55-b3ef-5fac-a396-035d6ed8656e
+        transform: {location: [0, 0, 0]}
+        physics:
+          body: static
+          shapes:
+            - {kind: box, half_extents: [4.9, 0.03, 5.9], offset: [19, 0.42, 0]}
+            - {kind: box, half_extents: [3.1534, 0.07, 6.45], offset: [16.3079, 7.4378, 0], rotation: [0, 0, 31.3832]}
+            - {kind: box, half_extents: [3.1534, 0.07, 6.45], offset: [21.6921, 7.4378, 0], rotation: [0, 0, -31.3832]}
+            - {kind: box, half_extents: [1.15, 0.025, 5.9], offset: [15.25, 3.225, 0]}
+            - {kind: box, half_extents: [1.5, 0.025, 5.9], offset: [22.4, 3.225, 0]}
+            - {kind: box, half_extents: [2.25, 0.025, 2.325], offset: [18.65, 3.225, -3.575]}
+            - {kind: box, half_extents: [2.25, 0.025, 3.025], offset: [18.65, 3.225, 2.875]}
+            - {kind: box, half_extents: [0.165, 0.0225, 0.52], offset: [16.565, 0.6142, -0.7]}
+            - {kind: box, half_extents: [0.165, 0.0225, 0.52], offset: [16.865, 0.8008, -0.7]}
+            - {kind: box, half_extents: [0.165, 0.0225, 0.52], offset: [17.165, 0.9875, -0.7]}
+            - {kind: box, half_extents: [0.165, 0.0225, 0.52], offset: [17.465, 1.1742, -0.7]}
+            - {kind: box, half_extents: [0.165, 0.0225, 0.52], offset: [17.765, 1.3608, -0.7]}
+            - {kind: box, half_extents: [0.165, 0.0225, 0.52], offset: [18.065, 1.5475, -0.7]}
+            - {kind: box, half_extents: [0.165, 0.0225, 0.52], offset: [18.365, 1.7342, -0.7]}
+            - {kind: box, half_extents: [0.165, 0.0225, 0.52], offset: [18.665, 1.9208, -0.7]}
+            - {kind: box, half_extents: [0.165, 0.0225, 0.52], offset: [18.965, 2.1075, -0.7]}
+            - {kind: box, half_extents: [0.165, 0.0225, 0.52], offset: [19.265, 2.2942, -0.7]}
+            - {kind: box, half_extents: [0.165, 0.0225, 0.52], offset: [19.565, 2.4808, -0.7]}
+            - {kind: box, half_extents: [0.165, 0.0225, 0.52], offset: [19.865, 2.6675, -0.7]}
+            - {kind: box, half_extents: [0.165, 0.0225, 0.52], offset: [20.165, 2.8542, -0.7]}
+            - {kind: box, half_extents: [0.165, 0.0225, 0.52], offset: [20.465, 3.0408, -0.7]}
+            - {kind: box, half_extents: [0.165, 0.0225, 0.52], offset: [20.765, 3.2275, -0.7]}
+            - {kind: box, half_extents: [1.2, 0.035, 4], offset: [12.8, 0.385, 0]}
+            - {kind: box, half_extents: [0.02, 0.275, 4], offset: [11.64, 0.075, 0]}
+            - {kind: box, half_extents: [0.275, 0.2, 1.2], offset: [11.325, 0, 0]}
+            - {kind: box, half_extents: [0.06, 1.275, 0.06], offset: [11.74, 1.675, -3.9]}
+            - {kind: box, half_extents: [0.06, 1.275, 0.06], offset: [11.74, 1.675, -1.3]}
+            - {kind: box, half_extents: [0.06, 1.275, 0.06], offset: [11.74, 1.675, 1.3]}
+            - {kind: box, half_extents: [0.06, 1.275, 0.06], offset: [11.74, 1.675, 3.9]}
+            - {kind: box, half_extents: [1.425, 0.05, 4.3], offset: [12.725, 3.1, 0], rotation: [0, 0, 6.8755]}
+            - {kind: box, half_extents: [0.35, 0.22, 0.725], offset: [24.35, 0.02, 0.625]}
+            - {kind: box, half_extents: [0.25, 0.275, 0.45], offset: [15.25, 3.525, 5.15]}
+            - {kind: box, half_extents: [0.8, 0.975, 0.3], offset: [21.1, 4.225, 5.5]}
+            - {kind: box, half_extents: [4.141, 0.07, 6.5], offset: [-8.7249, 6.2708, -24], rotation: [0, 0, 25.9065]}
+            - {kind: box, half_extents: [4.141, 0.07, 6.5], offset: [-1.2751, 6.2708, -24], rotation: [0, 0, -25.9065]}
+            - {kind: box, half_extents: [0.1, 2.35, 0.1], offset: [-9.2, 2.35, -27]}
+            - {kind: box, half_extents: [0.1, 2.35, 0.1], offset: [-9.2, 2.35, -21]}
+            - {kind: box, half_extents: [0.1, 2.35, 0.1], offset: [-0.8, 2.35, -27]}
+            - {kind: box, half_extents: [0.1, 2.35, 0.1], offset: [-0.8, 2.35, -21]}
+            - {kind: box, half_extents: [1.95, 0.04, 0.4], offset: [-0.45, 0.9, -29.4]}
+            - {kind: box, half_extents: [0.05, 0.4, 0.3], offset: [-2.25, 0.46, -29.4]}
+            - {kind: box, half_extents: [0.05, 0.4, 0.3], offset: [1.4, 0.46, -29.4]}
+            - {kind: box, half_extents: [0.06, 0.775, 0.06], offset: [26.5, 0.475, 5]}
+            - {kind: box, half_extents: [0.06, 0.775, 0.06], offset: [28.9, 0.475, 5]}
+            - {kind: box, half_extents: [0.06, 0.775, 0.06], offset: [31.3, 0.475, 5]}
+            - {kind: box, half_extents: [0.06, 0.775, 0.06], offset: [33.7, 0.475, 5]}
+            - {kind: box, half_extents: [0.06, 0.775, 0.06], offset: [36.1, 0.475, 5]}
+            - {kind: box, half_extents: [0.06, 0.775, 0.06], offset: [38.5, 0.475, 5]}
+            - {kind: box, half_extents: [0.06, 0.775, 0.06], offset: [40.9, 0.475, 5]}
+            - {kind: box, half_extents: [0.06, 0.775, 0.06], offset: [43.3, 0.475, 5]}
+            - {kind: box, half_extents: [0.06, 0.775, 0.06], offset: [45.7, 0.475, 5]}
+            - {kind: box, half_extents: [0.06, 0.775, 0.06], offset: [48.1, 0.475, 5]}
+            - {kind: box, half_extents: [0.06, 0.775, 0.06], offset: [50.5, 0.475, 5]}
+            - {kind: box, half_extents: [0.06, 0.775, 0.06], offset: [52.9, 0.475, 5]}
+            - {kind: box, half_extents: [0.06, 0.775, 0.06], offset: [55.3, 0.475, 5]}
+            - {kind: box, half_extents: [0.06, 0.775, 0.06], offset: [57.7, 0.475, 5]}
+            - {kind: box, half_extents: [0.06, 0.775, 0.06], offset: [60.1, 0.475, 5]}
+            - {kind: box, half_extents: [0.06, 0.775, 0.06], offset: [62.5, 0.475, 5]}
+            - {kind: box, half_extents: [18, 0.11, 0.015], offset: [44.5, 0.23, 5.075]}
+            - {kind: box, half_extents: [18, 0.11, 0.015], offset: [44.5, 0.53, 5.075]}
+            - {kind: box, half_extents: [18, 0.11, 0.015], offset: [44.5, 0.83, 5.075]}
+            - {kind: box, half_extents: [18, 0.09, 0.015], offset: [44.5, 1.09, 5.075]}
+        components:
+          - {type: weight3d, props: {made-of: "pine"}}
+      - name: farm-body-6
+        guid: d51be50b-2936-5180-a4d7-19e5f9081ec9
+        transform: {location: [0, 0, 0]}
+        physics:
+          body: static
+          shapes:
+            - {kind: box, half_extents: [0.08, 1.4, 0.7], offset: [14.08, 1.85, -5.3]}
+            - {kind: box, half_extents: [0.08, 0.425, 0.7], offset: [14.08, 0.875, -3.9]}
+            - {kind: box, half_extents: [0.08, 0.325, 0.7], offset: [14.08, 2.925, -3.9]}
+            - {kind: box, half_extents: [0.08, 1.4, 1.35], offset: [14.08, 1.85, -1.85]}
+            - {kind: box, half_extents: [0.08, 0.35, 0.5], offset: [14.08, 2.9, 0]}
+            - {kind: box, half_extents: [0.08, 1.4, 1.25], offset: [14.08, 1.85, 1.75]}
+            - {kind: box, half_extents: [0.08, 0.425, 0.8], offset: [14.08, 0.875, 3.8]}
+            - {kind: box, half_extents: [0.08, 0.325, 0.8], offset: [14.08, 2.925, 3.8]}
+            - {kind: box, half_extents: [0.08, 1.4, 0.7], offset: [14.08, 1.85, 5.3]}
+            - {kind: box, half_extents: [0.08, 1.35, 0.8], offset: [14.08, 4.6, -5.2]}
+            - {kind: box, half_extents: [0.08, 0.4, 0.6], offset: [14.08, 3.65, -3.8]}
+            - {kind: box, half_extents: [0.08, 0.35, 0.6], offset: [14.08, 5.6, -3.8]}
+            - {kind: box, half_extents: [0.08, 1.35, 1.375], offset: [14.08, 4.6, -1.825]}
+            - {kind: box, half_extents: [0.08, 0.45, 0.45], offset: [14.08, 3.7, 0]}
+            - {kind: box, half_extents: [0.08, 0.4, 0.45], offset: [14.08, 5.55, 0]}
+            - {kind: box, half_extents: [0.08, 1.35, 1.275], offset: [14.08, 4.6, 1.725]}
+            - {kind: box, half_extents: [0.08, 0.4, 0.7], offset: [14.08, 3.65, 3.7]}
+            - {kind: box, half_extents: [0.08, 0.35, 0.7], offset: [14.08, 5.6, 3.7]}
+            - {kind: box, half_extents: [0.08, 1.35, 0.8], offset: [14.08, 4.6, 5.2]}
+            - {kind: box, half_extents: [0.08, 1.4, 0.9], offset: [23.92, 1.85, -5.1]}
+            - {kind: box, half_extents: [0.08, 0.475, 0.7], offset: [23.92, 0.925, -3.5]}
+            - {kind: box, half_extents: [0.08, 0.375, 0.7], offset: [23.92, 2.875, -3.5]}
+            - {kind: box, half_extents: [0.08, 1.4, 1.475], offset: [23.92, 1.85, -1.325]}
+            - {kind: box, half_extents: [0.08, 0.35, 0.475], offset: [23.92, 2.9, 0.625]}
+            - {kind: box, half_extents: [0.08, 1.4, 1.05], offset: [23.92, 1.85, 2.15]}
+            - {kind: box, half_extents: [0.08, 0.425, 0.7], offset: [23.92, 0.875, 3.9]}
+            - {kind: box, half_extents: [0.08, 0.325, 0.7], offset: [23.92, 2.925, 3.9]}
+            - {kind: box, half_extents: [0.08, 1.4, 0.7], offset: [23.92, 1.85, 5.3]}
+            - {kind: box, half_extents: [0.08, 1.35, 4.5], offset: [23.92, 4.6, -1.5]}
+            - {kind: box, half_extents: [0.08, 0.4, 0.6], offset: [23.92, 3.65, 3.6]}
+            - {kind: box, half_extents: [0.08, 0.35, 0.6], offset: [23.92, 5.6, 3.6]}
+            - {kind: box, half_extents: [0.08, 1.35, 0.9], offset: [23.92, 4.6, 5.1]}
+            - {kind: box, half_extents: [1.7, 1.4, 0.08], offset: [15.7, 1.85, -5.92]}
+            - {kind: box, half_extents: [0.8, 0.425, 0.08], offset: [18.2, 0.875, -5.92]}
+            - {kind: box, half_extents: [0.8, 0.325, 0.08], offset: [18.2, 2.925, -5.92]}
+            - {kind: box, half_extents: [2.5, 1.4, 0.08], offset: [21.5, 1.85, -5.92]}
+            - {kind: box, half_extents: [2, 1.35, 0.08], offset: [16, 4.6, -5.92]}
+            - {kind: box, half_extents: [0.6, 0.4, 0.08], offset: [18.6, 3.65, -5.92]}
+            - {kind: box, half_extents: [0.6, 0.35, 0.08], offset: [18.6, 5.6, -5.92]}
+            - {kind: box, half_extents: [2.4, 1.35, 0.08], offset: [21.6, 4.6, -5.92]}
+            - {kind: box, half_extents: [1.7, 1.4, 0.08], offset: [15.7, 1.85, 5.92]}
+            - {kind: box, half_extents: [0.8, 0.425, 0.08], offset: [18.2, 0.875, 5.92]}
+            - {kind: box, half_extents: [0.8, 0.325, 0.08], offset: [18.2, 2.925, 5.92]}
+            - {kind: box, half_extents: [2.5, 1.4, 0.08], offset: [21.5, 1.85, 5.92]}
+            - {kind: box, half_extents: [2, 1.35, 0.08], offset: [16, 4.6, 5.92]}
+            - {kind: box, half_extents: [0.6, 0.4, 0.08], offset: [18.6, 3.65, 5.92]}
+            - {kind: box, half_extents: [0.6, 0.35, 0.08], offset: [18.6, 5.6, 5.92]}
+            - {kind: box, half_extents: [2.4, 1.35, 0.08], offset: [21.6, 4.6, 5.92]}
+        components:
+          - {type: weight3d, props: {made-of: "pine 20 mm"}}
+      - name: farm-body-7
+        guid: f9436e3f-79d2-5bdb-a73b-a28d7605541f
+        transform: {location: [0, 0, 0]}
+        physics:
+          body: static
+          shapes:
+            - {kind: box, half_extents: [2.6, 2.3, 0.05], offset: [-9.4, 2.3, -18]}
+            - {kind: box, half_extents: [1.8, 0.55, 0.05], offset: [-5, 4.05, -18]}
+            - {kind: box, half_extents: [2.6, 2.3, 0.05], offset: [-0.6, 2.3, -18]}
+            - {kind: box, half_extents: [7, 2.3, 0.05], offset: [-5, 2.3, -30]}
+            - {kind: box, half_extents: [0.05, 2.3, 2.5], offset: [-12, 2.3, -27.5]}
+            - {kind: box, half_extents: [0.05, 0.7, 0.5], offset: [-12, 0.7, -24.5]}
+            - {kind: box, half_extents: [0.05, 1.1, 0.5], offset: [-12, 3.5, -24.5]}
+            - {kind: box, half_extents: [0.05, 2.3, 3], offset: [-12, 2.3, -21]}
+            - {kind: box, half_extents: [0.05, 2.3, 4.5], offset: [2, 2.3, -25.5]}
+            - {kind: box, half_extents: [0.05, 1.25, 0.55], offset: [2, 3.35, -20.45]}
+            - {kind: box, half_extents: [0.05, 2.3, 0.95], offset: [2, 2.3, -18.95]}
+            - {kind: box, half_extents: [0.875, 1.71, 0.035], offset: [-7.775, 1.79, -17.865]}
+            - {kind: box, half_extents: [0.875, 1.71, 0.035], offset: [-2.225, 1.79, -17.865]}
+        components:
+          - {type: weight3d, props: {made-of: "pine 25 mm"}}
+      - name: farm-body-8
+        guid: a9fee14b-1906-54cb-a57f-893f6c9e2ea0
+        transform: {location: [0, 0, 0]}
+        physics:
+          body: static
+          shapes:
+            - {kind: box, half_extents: [0.015, 1.4, 0.62], offset: [14.175, 1.85, -5.22]}
+            - {kind: box, half_extents: [0.015, 0.425, 0.7], offset: [14.175, 0.875, -3.9]}
+            - {kind: box, half_extents: [0.015, 0.325, 0.7], offset: [14.175, 2.925, -3.9]}
+            - {kind: box, half_extents: [0.015, 1.4, 1.35], offset: [14.175, 1.85, -1.85]}
+            - {kind: box, half_extents: [0.015, 0.35, 0.5], offset: [14.175, 2.9, 0]}
+            - {kind: box, half_extents: [0.015, 1.4, 1.25], offset: [14.175, 1.85, 1.75]}
+            - {kind: box, half_extents: [0.015, 0.425, 0.8], offset: [14.175, 0.875, 3.8]}
+            - {kind: box, half_extents: [0.015, 0.325, 0.8], offset: [14.175, 2.925, 3.8]}
+            - {kind: box, half_extents: [0.015, 1.4, 0.62], offset: [14.175, 1.85, 5.22]}
+            - {kind: box, half_extents: [0.015, 1.35, 0.72], offset: [14.175, 4.6, -5.12]}
+            - {kind: box, half_extents: [0.015, 0.4, 0.6], offset: [14.175, 3.65, -3.8]}
+            - {kind: box, half_extents: [0.015, 0.35, 0.6], offset: [14.175, 5.6, -3.8]}
+            - {kind: box, half_extents: [0.015, 1.35, 1.375], offset: [14.175, 4.6, -1.825]}
+            - {kind: box, half_extents: [0.015, 0.45, 0.45], offset: [14.175, 3.7, 0]}
+            - {kind: box, half_extents: [0.015, 0.4, 0.45], offset: [14.175, 5.55, 0]}
+            - {kind: box, half_extents: [0.015, 1.35, 1.275], offset: [14.175, 4.6, 1.725]}
+            - {kind: box, half_extents: [0.015, 0.4, 0.7], offset: [14.175, 3.65, 3.7]}
+            - {kind: box, half_extents: [0.015, 0.35, 0.7], offset: [14.175, 5.6, 3.7]}
+            - {kind: box, half_extents: [0.015, 1.35, 0.72], offset: [14.175, 4.6, 5.12]}
+            - {kind: box, half_extents: [0.015, 1.4, 0.82], offset: [23.825, 1.85, -5.02]}
+            - {kind: box, half_extents: [0.015, 0.475, 0.7], offset: [23.825, 0.925, -3.5]}
+            - {kind: box, half_extents: [0.015, 0.375, 0.7], offset: [23.825, 2.875, -3.5]}
+            - {kind: box, half_extents: [0.015, 1.4, 1.475], offset: [23.825, 1.85, -1.325]}
+            - {kind: box, half_extents: [0.015, 0.35, 0.475], offset: [23.825, 2.9, 0.625]}
+            - {kind: box, half_extents: [0.015, 1.4, 1.05], offset: [23.825, 1.85, 2.15]}
+            - {kind: box, half_extents: [0.015, 0.425, 0.7], offset: [23.825, 0.875, 3.9]}
+            - {kind: box, half_extents: [0.015, 0.325, 0.7], offset: [23.825, 2.925, 3.9]}
+            - {kind: box, half_extents: [0.015, 1.4, 0.62], offset: [23.825, 1.85, 5.22]}
+            - {kind: box, half_extents: [0.015, 1.35, 4.42], offset: [23.825, 4.6, -1.42]}
+            - {kind: box, half_extents: [0.015, 0.4, 0.6], offset: [23.825, 3.65, 3.6]}
+            - {kind: box, half_extents: [0.015, 0.35, 0.6], offset: [23.825, 5.6, 3.6]}
+            - {kind: box, half_extents: [0.015, 1.35, 0.82], offset: [23.825, 4.6, 5.02]}
+            - {kind: box, half_extents: [1.62, 1.4, 0.015], offset: [15.78, 1.85, -5.825]}
+            - {kind: box, half_extents: [0.8, 0.425, 0.015], offset: [18.2, 0.875, -5.825]}
+            - {kind: box, half_extents: [0.8, 0.325, 0.015], offset: [18.2, 2.925, -5.825]}
+            - {kind: box, half_extents: [2.42, 1.4, 0.015], offset: [21.42, 1.85, -5.825]}
+            - {kind: box, half_extents: [1.92, 1.35, 0.015], offset: [16.08, 4.6, -5.825]}
+            - {kind: box, half_extents: [0.6, 0.4, 0.015], offset: [18.6, 3.65, -5.825]}
+            - {kind: box, half_extents: [0.6, 0.35, 0.015], offset: [18.6, 5.6, -5.825]}
+            - {kind: box, half_extents: [2.32, 1.35, 0.015], offset: [21.52, 4.6, -5.825]}
+            - {kind: box, half_extents: [1.62, 1.4, 0.015], offset: [15.78, 1.85, 5.825]}
+            - {kind: box, half_extents: [0.8, 0.425, 0.015], offset: [18.2, 0.875, 5.825]}
+            - {kind: box, half_extents: [0.8, 0.325, 0.015], offset: [18.2, 2.925, 5.825]}
+            - {kind: box, half_extents: [2.42, 1.4, 0.015], offset: [21.42, 1.85, 5.825]}
+            - {kind: box, half_extents: [1.92, 1.35, 0.015], offset: [16.08, 4.6, 5.825]}
+            - {kind: box, half_extents: [0.6, 0.4, 0.015], offset: [18.6, 3.65, 5.825]}
+            - {kind: box, half_extents: [0.6, 0.35, 0.015], offset: [18.6, 5.6, 5.825]}
+            - {kind: box, half_extents: [2.32, 1.35, 0.015], offset: [21.52, 4.6, 5.825]}
+            - {kind: box, half_extents: [4.9, 0.03, 5.9], offset: [19, 5.95, 0]}
+            - {kind: box, half_extents: [1.15, 0.075, 5.9], offset: [15.25, 3.125, 0]}
+            - {kind: box, half_extents: [1.5, 0.075, 5.9], offset: [22.4, 3.125, 0]}
+            - {kind: box, half_extents: [2.25, 0.075, 2.325], offset: [18.65, 3.125, -3.575]}
+            - {kind: box, half_extents: [2.25, 0.075, 3.025], offset: [18.65, 3.125, 2.875]}
+        components:
+          - {type: weight3d, props: {made-of: "plaster 12 mm"}}
+      - name: farm-body-9
+        guid: 337c933e-f447-5c7d-b6d3-0c7c0c7baa92
+        transform: {location: [0, 0, 0]}
+        physics:
+          body: static
+          shapes:
+            - {kind: box, half_extents: [3.505, 1.3, 0.05], offset: [17.695, 1.75, -1.31]}
+            - {kind: box, half_extents: [0.55, 0.26, 0.05], offset: [21.75, 2.79, -1.31]}
+            - {kind: box, half_extents: [0.755, 1.3, 0.05], offset: [23.055, 1.75, -1.31]}
+            - {kind: box, half_extents: [0.605, 1.3, 0.05], offset: [14.795, 1.75, 1.35]}
+            - {kind: box, half_extents: [1, 0.225, 0.05], offset: [16.4, 2.825, 1.35]}
+            - {kind: box, half_extents: [3.205, 1.3, 0.05], offset: [20.605, 1.75, 1.35]}
+            - {kind: box, half_extents: [3.6, 1.35, 0.05], offset: [17.8, 4.6, 1.35]}
+            - {kind: box, half_extents: [0.45, 0.325, 0.05], offset: [21.85, 5.625, 1.35]}
+            - {kind: box, half_extents: [0.75, 1.35, 0.05], offset: [23.05, 4.6, 1.35]}
+            - {kind: box, half_extents: [3.6, 1.35, 0.05], offset: [17.8, 4.6, -1.31]}
+            - {kind: box, half_extents: [0.45, 0.325, 0.05], offset: [21.85, 5.625, -1.31]}
+            - {kind: box, half_extents: [0.75, 1.35, 0.05], offset: [23.05, 4.6, -1.31]}
+        components:
+          - {type: weight3d, props: {made-of: "plaster 25 mm"}}
+      - name: farm-body-10
+        guid: 9af5bbf7-1f39-5b52-9309-aee11344fb54
+        transform: {location: [0, 0, 0]}
+        physics:
+          body: static
+          shapes:
+            - {kind: box, half_extents: [7, 0.23, 6], offset: [-5, -0.17, -24]}
+        components:
+          - {type: weight3d, props: {made-of: "soil"}}

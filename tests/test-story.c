@@ -38,7 +38,7 @@ play(
 	g_assert_no_error (error);
 	stage = lcy_stage_new (lcy_chapter_get_level (chapter), FALSE, &error);
 	g_assert_no_error (error);
-	g_assert_true (lcy_chapter_populate (chapter, stage, lcy_config_get_rules (config), &error));
+	g_assert_true (lcy_chapter_populate (chapter, stage, lcy_config_get_rules (config), 7, &error));
 	air = lrg_world3d_find_by_name (lcy_stage_get_world (stage), "Air");
 	if (air != NULL)
 		lrg_world3d_remove_entity (lcy_stage_get_world (stage), air);
@@ -96,6 +96,93 @@ test_loot(
 	g_assert_cmpuint (lcy_loot_count (loot, "Mara", "muffs"), ==, 0);
 	g_assert_cmpfloat (get_air (stage, "Truck"), >, 235.0);
 	g_assert_cmpfloat (get_air (stage, "Truck"), <, 245.0);
+}
+
+/* The wrong code does not stop the siren and the right one does; what it has called falls. */
+static void
+test_farm(
+	void
+){
+	g_autoptr(LcyStage) stage = NULL;
+	LcySession         *session;
+	gfloat              at[3];
+
+	stage = play ("farm", 120.0);
+	session = lcy_stage_get_session (stage);
+	g_assert_true (lcy_keypad_is_open (lcy_session_get_keypad (session, "AlarmPad")));
+	g_test_message ("%u infected and %u wayfarers stand", lcy_session_count (session, "infected"), lcy_session_count (session, "wayfarers"));
+	g_assert_cmpuint (lcy_session_count (session, "infected"), ==, 0);
+	g_assert_cmpuint (lcy_session_count (session, "wayfarers"), ==, 3);
+	g_assert_cmpuint (lcy_loot_count (lcy_session_get_loot (session), "Survivor", "keys"), ==, 1);
+	/* upstairs */
+	lcy_actor_get_position (lcy_session_get_actor (session, "Survivor"), at);
+	g_assert_cmpfloat (at[1], >, 3.0f);
+}
+
+/* Out of the house and into the hut, and its door shuts behind all three. */
+static void
+test_raid(
+	void
+){
+	static const gchar *const names[] = { "Survivor", "Mara", "Joss" };
+	g_autoptr(LcyStage)       stage = NULL;
+	LcySession               *session;
+	LrgEntity3D              *door;
+	guint                     i;
+
+	stage = play ("raid", 56.0);
+	session = lcy_stage_get_session (stage);
+	g_assert_true (lcy_keypad_is_open (lcy_session_get_keypad (session, "BunkerPad")));
+	for (i = 0; i < G_N_ELEMENTS (names); i++)
+	{
+		gfloat at[3];
+
+		lcy_actor_get_position (lcy_session_get_actor (session, names[i]), at);
+		g_assert_cmpfloat (at[0], >, 64.3f);
+		g_assert_false (lcy_actor_is_down (lcy_session_get_actor (session, names[i])));
+	}
+	door = lrg_world3d_find_by_name (lcy_stage_get_world (stage), "HutDoor");
+	g_assert_cmpfloat (lrg_door_component_get_openness (LRG_DOOR_COMPONENT (lrg_entity3d_get_component (door, LRG_TYPE_DOOR_COMPONENT))), <, 0.05);
+}
+
+/* Four digits; the wrong ones are refused, and a star begins anew. */
+static void
+test_keypad(
+	void
+){
+	g_autoptr(LcyKeypad) pad = NULL;
+	g_autofree gchar    *one = NULL;
+	g_autofree gchar    *same = NULL;
+	g_autofree gchar    *other = NULL;
+	const gchar         *key;
+	gfloat               right;
+	gfloat               up;
+
+	g_assert_null (lcy_keypad_new ("12a4"));
+	g_assert_null (lcy_keypad_new ("123"));
+	pad = lcy_keypad_new ("4711");
+	g_assert_cmpint (lcy_keypad_press (pad, '#'), ==, LCY_KEYPAD_NOTHING);
+	for (key = "471"; *key != '\0'; key++)
+		g_assert_cmpint (lcy_keypad_press (pad, *key), ==, LCY_KEYPAD_TAKEN);
+	g_assert_cmpuint (lcy_keypad_get_n_typed (pad), ==, 3);
+	g_assert_cmpint (lcy_keypad_press (pad, '2'), ==, LCY_KEYPAD_REFUSED);
+	g_assert_cmpuint (lcy_keypad_get_n_typed (pad), ==, 0);
+	(void)lcy_keypad_press (pad, '4');
+	(void)lcy_keypad_press (pad, '*');
+	for (key = "471"; *key != '\0'; key++)
+		(void)lcy_keypad_press (pad, *key);
+	g_assert_cmpint (lcy_keypad_press (pad, '1'), ==, LCY_KEYPAD_OPEN);
+	g_assert_true (lcy_keypad_is_open (pad));
+	/* of one game the same, of another another */
+	one = lcy_keypad_draw_code (7, "AlarmPad");
+	same = lcy_keypad_draw_code (7, "AlarmPad");
+	other = lcy_keypad_draw_code (8, "AlarmPad");
+	g_assert_cmpstr (one, ==, same);
+	g_assert_cmpstr (one, !=, other);
+	/* 5 is in the middle column */
+	g_assert_true (lcy_keypad_find_key ('5', &right, &up));
+	g_assert_cmpfloat_with_epsilon (right, 0.0f, 1e-5f);
+	g_assert_false (lcy_keypad_find_key ('x', &right, &up));
 }
 
 /* Things change hands once, take their time, and only within reach. */
@@ -165,6 +252,9 @@ main(
 	g_test_init (&argc, &argv, NULL);
 	g_test_add_func ("/story/station", test_station);
 	g_test_add_func ("/story/loot", test_loot);
+	g_test_add_func ("/story/farm", test_farm);
+	g_test_add_func ("/story/raid", test_raid);
+	g_test_add_func ("/keypad/codes", test_keypad);
 	g_test_add_func ("/loot/containers", test_containers);
 	g_test_add_func ("/noise/kinds", test_noises);
 	return g_test_run ();

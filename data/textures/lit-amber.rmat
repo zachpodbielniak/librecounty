@@ -1,0 +1,11 @@
+# lit-amber.rmat - a small lamp that is on
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+version: 1
+name: lit-amber
+base_color: [1.0, 0.45, 0.08, 1]
+metallic: 0
+roughness: 0.4
+emission_color: [1.0, 0.45, 0.08]
+emission_strength: 6

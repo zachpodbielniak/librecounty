@@ -17,6 +17,26 @@
 #define ARMS         (1.15f)
 #define SHOT_REACH   (70.0f)
 
+/* seconds from one key to the next, and when of them the finger is down */
+#define KEY_TAKES  (0.46f)
+#define KEY_DOWN   (0.30f)
+#define KEY_UP     (0.38f)
+/* metres a finger is held before the keys */
+#define KEY_HOVERS (0.030f)
+
+/* A keypad, and who types on it. */
+typedef struct
+{
+	gchar     *name;
+	LcyKeypad *lock;
+	gfloat     at[3];
+	gfloat     yaw;
+	gint       typist;
+	gchar     *keys;
+	guint      next;
+	gfloat     time;
+} Pad;
+
 typedef struct
 {
 	LcyActor      *actor;
@@ -49,6 +69,7 @@ typedef struct
 	gfloat         sidles;
 	gfloat         side;
 	gfloat         same_wall;
+	gfloat         stuck;
 
 	/* where they came along, for whoever goes after them */
 	gfloat         trail[TRAIL_PLACES][3];
@@ -73,7 +94,17 @@ struct _LcySession
 	GRand      *chance;
 	GPtrArray  *members;
 	LcyLoot    *loot;
+	GArray     *pads;
+	guint32     seed;
 };
+
+enum
+{
+	SIGNAL_KEY_PRESSED,
+	N_SIGNALS
+};
+
+static guint signals[N_SIGNALS];
 
 G_DEFINE_TYPE (LcySession, lcy_session, G_TYPE_OBJECT)
 
@@ -111,6 +142,17 @@ member_free(
 }
 
 static void
+pad_clear(
+	gpointer data
+){
+	Pad *pad = (Pad *)data;
+
+	g_free (pad->name);
+	g_free (pad->keys);
+	g_clear_object (&pad->lock);
+}
+
+static void
 lcy_session_finalize(
 	GObject *object
 ){
@@ -119,6 +161,7 @@ lcy_session_finalize(
 	g_clear_pointer (&self->members, g_ptr_array_unref);
 	g_clear_pointer (&self->chance, g_rand_free);
 	g_clear_object (&self->loot);
+	g_clear_pointer (&self->pads, g_array_unref);
 	g_clear_object (&self->rules);
 	g_clear_object (&self->world);
 	G_OBJECT_CLASS (lcy_session_parent_class)->finalize (object);
@@ -129,6 +172,15 @@ lcy_session_class_init(
 	LcySessionClass *klass
 ){
 	G_OBJECT_CLASS (klass)->finalize = lcy_session_finalize;
+	/**
+	 * LcySession::key-pressed:
+	 * @self: a session
+	 * @keypad: name of the keypad
+	 * @answer: an #LcyKeypadAnswer
+	 *
+	 * A key went down.
+	 */
+	signals[SIGNAL_KEY_PRESSED] = g_signal_new ("key-pressed", G_TYPE_FROM_CLASS (klass), G_SIGNAL_RUN_LAST, 0, NULL, NULL, NULL, G_TYPE_NONE, 2, G_TYPE_STRING, G_TYPE_INT);
 }
 
 static void
@@ -137,6 +189,8 @@ lcy_session_init(
 ){
 	self->members = g_ptr_array_new_with_free_func (member_free);
 	self->loot = lcy_loot_new ();
+	self->pads = g_array_new (FALSE, TRUE, sizeof (Pad));
+	g_array_set_clear_func (self->pads, pad_clear);
 }
 
 LcySession *
@@ -154,6 +208,7 @@ lcy_session_new(
 	self->world = (LrgWorld3D *)g_object_ref (world);
 	self->rules = (LcyRules *)g_object_ref (rules);
 	self->chance = g_rand_new_with_seed (seed);
+	self->seed = seed;
 	return self;
 }
 
@@ -632,8 +687,10 @@ head_for(
 	if (far < 1e-3f)
 		return 0.0f;
 	/* something in the way: along it for a moment, to one side */
-	if (member->sidles <= 0.0f && lcy_actor_is_blocked (member->actor) && far > 0.8f && lcy_actor_get_speed (member->actor) < 0.4f * pace)
+	member->stuck = lcy_actor_is_blocked (member->actor) && lcy_actor_get_speed (member->actor) < 0.4f * pace ? member->stuck + delta : 0.0f;
+	if (member->sidles <= 0.0f && member->stuck > 0.3f && far > 0.5f)
 	{
+		member->stuck = 0.0f;
 		/* still the same wall: on along it, and not back */
 		if (member->same_wall <= 0.0f)
 			member->side = g_rand_boolean (self->chance) ? 1.0f : -1.0f;
@@ -766,6 +823,37 @@ shoot(
 		member->pause = (gfloat)g_rand_double_range (self->chance, 0.25, 0.65);
 }
 
+/* Who runs up to a sharp corner slows down before it, or ends up beyond it. */
+static gfloat
+slow_for_corner(
+	Member         *member,
+	const LcyOrder *order
+){
+	const gfloat *corner = order->places[member->leg];
+	const gfloat *next = member->leg + 1u < order->n_places ? order->places[member->leg + 1u] : NULL;
+	gfloat        at[3];
+	gfloat        in[2];
+	gfloat        out[2];
+	gfloat        size;
+	gfloat        through;
+	gfloat        far;
+
+	lcy_actor_get_position (member->actor, at);
+	in[0] = corner[0] - at[0];
+	in[1] = corner[1] - at[2];
+	far = hypotf (in[0], in[1]);
+	/* the last place is one to stop at */
+	through = 0.5f;
+	if (next != NULL)
+	{
+		out[0] = next[0] - corner[0];
+		out[1] = next[1] - corner[1];
+		size = MAX (far * hypotf (out[0], out[1]), 1e-4f);
+		through = MAX (order->pace * 0.5f * (1.0f + (in[0] * out[0] + in[1] * out[1]) / size), 1.0f);
+	}
+	return MIN (order->pace, sqrtf (through * through + 2.0f * 7.0f * far));
+}
+
 static void
 think_led(
 	LcySession    *self,
@@ -781,7 +869,7 @@ think_led(
 	{
 		const gfloat to[3] = { order->places[member->leg][0], 0.0f, order->places[member->leg][1] };
 
-		if (head_for (self, member, intent, to, order->pace, delta) < (member->leg + 1u < order->n_places ? 0.45f : 0.18f))
+		if (head_for (self, member, intent, to, slow_for_corner (member, order), delta) < (member->leg + 1u < order->n_places ? 0.22f : 0.18f))
 			member->leg++;
 	}
 	there = member->leg >= order->n_places;
@@ -877,6 +965,132 @@ leave_trail(
 	member->n_trail++;
 }
 
+static Pad *
+find_pad(
+	LcySession  *self,
+	const gchar *name
+){
+	guint i;
+
+	for (i = 0; i < self->pads->len; i++)
+		if (g_strcmp0 (g_array_index (self->pads, Pad, i).name, name) == 0)
+			return &g_array_index (self->pads, Pad, i);
+	return NULL;
+}
+
+LcyKeypad *
+lcy_session_add_keypad(
+	LcySession   *self,
+	const gchar  *name,
+	const gfloat *at,
+	gfloat        yaw,
+	const gchar  *code
+){
+	g_autofree gchar *drawn = NULL;
+	Pad               pad;
+
+	g_return_val_if_fail (LCY_IS_SESSION (self) && name != NULL, NULL);
+
+	if (code == NULL)
+		code = drawn = lcy_keypad_draw_code (self->seed, name);
+	memset (&pad, 0, sizeof pad);
+	pad.lock = lcy_keypad_new (code);
+	if (pad.lock == NULL)
+		return NULL;
+	pad.name = g_strdup (name);
+	memcpy (pad.at, at, sizeof pad.at);
+	pad.yaw = yaw;
+	pad.typist = -1;
+	g_array_append_val (self->pads, pad);
+	return pad.lock;
+}
+
+LcyKeypad *
+lcy_session_get_keypad(
+	LcySession  *self,
+	const gchar *name
+){
+	const Pad *pad;
+
+	g_return_val_if_fail (LCY_IS_SESSION (self), NULL);
+
+	pad = find_pad (self, name);
+	return pad != NULL ? pad->lock : NULL;
+}
+
+gboolean
+lcy_session_type(
+	LcySession  *self,
+	const gchar *who,
+	const gchar *keypad,
+	const gchar *keys
+){
+	Pad *pad;
+
+	g_return_val_if_fail (LCY_IS_SESSION (self), FALSE);
+
+	pad = find_pad (self, keypad);
+	if (pad == NULL || find (self, who) < 0)
+		return FALSE;
+	pad->typist = find (self, who);
+	g_free (pad->keys);
+	pad->keys = g_strdup (keys != NULL ? keys : lcy_keypad_get_code (pad->lock));
+	pad->next = 0;
+	/* an arm takes a moment to get there */
+	pad->time = -0.55f;
+	return TRUE;
+}
+
+/* A finger hovers over the next key, goes down on it and comes back. */
+static void
+go_on_typing(
+	LcySession *self,
+	guint       which,
+	gfloat      delta
+){
+	Pad      *pad = &g_array_index (self->pads, Pad, which);
+	LcyActor *actor;
+	gfloat    before;
+	gfloat    right;
+	gfloat    up;
+	gfloat    off;
+	gfloat    tip[3];
+	gchar     key;
+
+	if (pad->typist < 0)
+		return;
+	actor = nth (self, (guint)pad->typist)->actor;
+	key = pad->keys != NULL ? pad->keys[pad->next] : '\0';
+	if (key == '\0' || lcy_actor_is_down (actor) || !lcy_keypad_find_key (key, &right, &up))
+	{
+		lcy_actor_touch (actor, NULL);
+		pad->typist = -1;
+		return;
+	}
+	before = pad->time;
+	pad->time += delta;
+	off = pad->time > KEY_DOWN - 0.07f && pad->time < KEY_UP ? 0.002f : KEY_HOVERS;
+	/* its front looks along its yaw; to the right of who stands before it is to its left */
+	tip[0] = pad->at[0] + off * cosf (pad->yaw) + right * sinf (pad->yaw);
+	tip[1] = pad->at[1] + up;
+	tip[2] = pad->at[2] - off * sinf (pad->yaw) + right * cosf (pad->yaw);
+	lcy_actor_touch (actor, tip);
+	if (before < KEY_DOWN && pad->time >= KEY_DOWN)
+	{
+		const LcyKeypadAnswer answer = lcy_keypad_press (pad->lock, key);
+		g_autofree gchar     *name = g_strdup (pad->name);
+
+		g_signal_emit (self, signals[SIGNAL_KEY_PRESSED], 0, name, (gint)answer);
+		/* whoever heard of it may have changed the list */
+		pad = &g_array_index (self->pads, Pad, which);
+	}
+	if (pad->time >= KEY_TAKES)
+	{
+		pad->time = 0.0f;
+		pad->next++;
+	}
+}
+
 void
 lcy_session_step(
 	LcySession *self,
@@ -888,6 +1102,8 @@ lcy_session_step(
 	g_return_if_fail (LCY_IS_SESSION (self));
 	g_return_if_fail (delta > 0.0f);
 
+	for (i = 0; i < self->pads->len; i++)
+		go_on_typing (self, i, delta);
 	/* all decide on what they see now, and then all move: nobody is first */
 	wants = g_new0 (LcyWalkIntent, MAX (self->members->len, 1u));
 	for (i = 0; i < self->members->len; i++)

@@ -1,0 +1,9 @@
+# door-green.rmat - the paint of a door
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+version: 1
+name: door-green
+base_color: [0.07, 0.13, 0.095, 1]
+metallic: 0
+roughness: 0.6

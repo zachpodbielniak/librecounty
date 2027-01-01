@@ -1,0 +1,11 @@
+# paint.rmat - black that has gone dull
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+version: 1
+name: paint
+base_color: [0.022, 0.022, 0.024, 1]
+metallic: 0.2
+roughness: 0.5
+clearcoat: 0.3
+clearcoat_roughness: 0.3

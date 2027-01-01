@@ -1,0 +1,175 @@
+# farm.rlevel - the farm by night
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+type: level
+name: farm
+default_view: 3d
+materials: {wounds: on, bleeding: on, living: on, trajectory: on, handling: on, flames: on}
+environment:
+  sky: {source: gradient, zenith: [0.016, 0.024, 0.055], horizon: [0.040, 0.052, 0.085], ground: [0.010, 0.012, 0.016]}
+  ambient: {color: [0.062, 0.080, 0.125], intensity: 1.0}
+  fog: {enabled: true, type: exponential, color: [0.030, 0.038, 0.058, 0.96], density: 0.008, sky: 0.5}
+  render_quality: {level: photoreal, ray_tracing: false, max_exposure: 2.4, light_streaks: 0.03}
+nodes:
+  # the moon
+  - name: Sun
+    transform: {rotation: [-0.72, 0.75, 0]}
+    visual: {kind: light, params: {light_type: directional, cast_shadows: true, intensity: 0.34, color: [0.55, 0.70, 1.0]}}
+  - name: Land
+    components:
+      - {type: landscape3d, props: {landscape-path: landscape/farm.landscape.yaml, solid: true, solid-plants: true, plants-give: true, wind: "1.2 0 0.7"}}
+  - name: Farm
+    prefab: {source: places/farm.rprefab, storage: reference}
+  - name: AlarmPad
+    transform: {location: [14.28, 1.72, 0.86]}
+    prefab: {source: places/pad-alarm.rprefab, storage: reference}
+  - name: BunkerPad
+    transform: {location: [63.71, 1.42, 0.98], rotation: [0, 3.1416, 0]}
+    prefab: {source: places/pad-bunker.rprefab, storage: reference}
+  # closed they reach from their hinge to +z
+  - name: FrontDoor
+    transform: {location: [14.1, 0.46, -0.49], rotation: [0, -1.5708, 0]}
+    components:
+      - {type: door3d, props: {turn: -100, width: 0.98, seconds: 0.9, stays: 0, locked: false, opens-for: nobody}}
+      - {type: rigid-body3d, props: {body-kind: kinematic}}
+      - {type: collider3d, props: {kind: box, half-extent-x: 0.49, half-extent-y: 1.035, half-extent-z: 0.0225, offset-x: 0.49, offset-y: 1.035}}
+    children:
+      - name: FrontDoorLeaf
+        transform: {location: [0.49, 1.035, 0]}
+        visual: {kind: primitive, primitive: cube, material: textures/door-green.rmat, params: {size_x: 0.98, size_y: 2.07, size_z: 0.045}}
+      - name: FrontDoorKnob
+        transform: {location: [0.9, 0.98, 0.05]}
+        visual: {kind: primitive, primitive: uv-sphere, material: textures/steel-worn.rmat, params: {radius: 0.04}}
+      - name: FrontDoorKnobInside
+        transform: {location: [0.9, 0.98, -0.05]}
+        visual: {kind: primitive, primitive: uv-sphere, material: textures/steel-worn.rmat, params: {radius: 0.04}}
+  - name: BackDoor
+    transform: {location: [23.9, 0.46, 0.16], rotation: [0, -1.5708, 0]}
+    components:
+      - {type: door3d, props: {turn: 100, width: 0.93, seconds: 0.9, stays: 0, locked: false, opens-for: nobody}}
+      - {type: rigid-body3d, props: {body-kind: kinematic}}
+      - {type: collider3d, props: {kind: box, half-extent-x: 0.465, half-extent-y: 1.035, half-extent-z: 0.0225, offset-x: 0.465, offset-y: 1.035}}
+    children:
+      - name: BackDoorLeaf
+        transform: {location: [0.465, 1.035, 0]}
+        visual: {kind: primitive, primitive: cube, material: textures/door-green.rmat, params: {size_x: 0.93, size_y: 2.07, size_z: 0.045}}
+      - name: BackDoorKnob
+        transform: {location: [0.86, 0.98, 0.05]}
+        visual: {kind: primitive, primitive: uv-sphere, material: textures/steel-worn.rmat, params: {radius: 0.04}}
+      - name: BackDoorKnobOutside
+        transform: {location: [0.86, 0.98, -0.05]}
+        visual: {kind: primitive, primitive: uv-sphere, material: textures/steel-worn.rmat, params: {radius: 0.04}}
+  - name: HutDoor
+    transform: {location: [63.86, 0.07, -0.55], rotation: [0, -1.5708, 0]}
+    components:
+      - {type: door3d, props: {turn: 105, width: 1.1, seconds: 2.6, stays: 0, locked: true, opens-for: nobody}}
+      - {type: rigid-body3d, props: {body-kind: kinematic}}
+      - {type: collider3d, props: {kind: box, half-extent-x: 0.55, half-extent-y: 1.025, half-extent-z: 0.055, offset-x: 0.55, offset-y: 1.025}}
+    children:
+      - name: HutDoorLeaf
+        transform: {location: [0.55, 1.025, 0]}
+        visual: {kind: primitive, primitive: cube, material: textures/rust.texture.yaml, params: {size_x: 1.1, size_y: 2.05, size_z: 0.11}}
+      - name: HutDoorWheel
+        transform: {location: [0.58, 1.05, 0.10], rotation: [1.5708, 0, 0]}
+        visual: {kind: primitive, primitive: torus, material: textures/steel-worn.rmat, params: {major_radius: 0.17, minor_radius: 0.016}}
+  # the light of a battery lamp over the keypad at the hut
+  - name: HutLamp
+    transform: {location: [63.45, 2.25, 0.95]}
+    visual: {kind: light, params: {light_type: point, intensity: 0.5, range: 5, cast_shadows: false, color: [1.0, 0.72, 0.42]}}
+  - name: Blood
+    components:
+      - {type: wounds3d, props: {ground: grass, level: little, most-drops: 96, most-stains: 500, most-pools: 12, most-people: 6, smears: off}}
+  - name: Air
+    transform: {location: [18, 3.5, 0]}
+    components:
+      - {type: air-sound3d, props: {size-x: 56, size-y: 12, size-z: 44, cell: 1, live-cell: 0.5, microphone: ear, loudest: 122, ears: speakers, ringing: 34, ringing-delay: 1.6, ringing-beat: 2.5, recovery: 240}}
+  # --- who comes
+  - name: Survivor
+    transform: {location: [-58, 0.1, 6.0], rotation: [0, 0, 0]}
+    components:
+      - {type: person3d, props: {person-path: people/survivor.person.yaml}}
+      - {type: walker3d, props: {footwear: boot, mass: 82}}
+      - {type: living3d, props: {rises: false}}
+      - {type: wound3d, props: {falls: false}}
+      - {type: shooter3d, props: {gun: SurvivorGun, raised: false, skill: 0.75}}
+  - name: SurvivorGun
+    transform: {location: [-58, 1.2, 6.0]}
+    prefab: {source: firearms/carbine-556.rprefab, storage: reference}
+  - name: SurvivorLight
+    visual: {kind: light, params: {light_type: spot, intensity: 1.9, range: 30, inner-angle: 4, outer-angle: 30, cast_shadows: true, color: [0.86, 0.93, 1.0]}}
+  - name: SurvivorGlow
+    visual: {kind: light, params: {light_type: point, intensity: 0.34, range: 6, cast_shadows: false, color: [0.86, 0.92, 1.0]}}
+  - name: Mara
+    transform: {location: [-60, 0.1, 6.9], rotation: [0, 0, 0]}
+    components:
+      - {type: person3d, props: {person-path: people/driver.person.yaml}}
+      - {type: walker3d, props: {footwear: boot, mass: 82}}
+      - {type: living3d, props: {rises: false}}
+      - {type: wound3d, props: {falls: false}}
+      - {type: shooter3d, props: {gun: MaraGun, raised: false, skill: 0.75}}
+  - name: MaraGun
+    transform: {location: [-60, 1.2, 6.9]}
+    prefab: {source: firearms/carbine-556.rprefab, storage: reference}
+  - name: MaraLight
+    visual: {kind: light, params: {light_type: spot, intensity: 1.9, range: 30, inner-angle: 4, outer-angle: 30, cast_shadows: false, color: [0.86, 0.93, 1.0]}}
+  - name: MaraGlow
+    visual: {kind: light, params: {light_type: point, intensity: 0.2, range: 6, cast_shadows: false, color: [0.86, 0.92, 1.0]}}
+  - name: Joss
+    transform: {location: [-61, 0.1, 5.1], rotation: [0, 0, 0]}
+    components:
+      - {type: person3d, props: {person-path: people/scout.person.yaml}}
+      - {type: walker3d, props: {footwear: boot, mass: 82}}
+      - {type: living3d, props: {rises: false}}
+      - {type: wound3d, props: {falls: false}}
+      - {type: shooter3d, props: {gun: JossGun, raised: false, skill: 0.75}}
+  - name: JossGun
+    transform: {location: [-61, 1.2, 5.1]}
+    prefab: {source: firearms/carbine-556.rprefab, storage: reference}
+  - name: JossLight
+    visual: {kind: light, params: {light_type: spot, intensity: 1.9, range: 30, inner-angle: 4, outer-angle: 30, cast_shadows: false, color: [0.86, 0.93, 1.0]}}
+  - name: JossGlow
+    visual: {kind: light, params: {light_type: point, intensity: 0.2, range: 6, cast_shadows: false, color: [0.86, 0.92, 1.0]}}
+  # --- and who comes when it howls
+  - name: Inf1
+    transform: {location: [-10, 0.1, -8], rotation: [0, 0.3, 0]}
+    components:
+      - {type: person3d, props: {person-path: people/infected-a.person.yaml}}
+      - {type: walker3d, props: {footwear: boot, mass: 82}}
+      - {type: living3d, props: {rises: false}}
+      - {type: wound3d, props: {falls: false}}
+  - name: Inf2
+    transform: {location: [-14, 0.1, 4.5], rotation: [0, 0.1, 0]}
+    components:
+      - {type: person3d, props: {person-path: people/infected-b.person.yaml}}
+      - {type: walker3d, props: {footwear: boot, mass: 82}}
+      - {type: living3d, props: {rises: false}}
+      - {type: wound3d, props: {falls: false}}
+  - name: Inf3
+    transform: {location: [-15, 0.1, -3.5], rotation: [0, 0, 0]}
+    components:
+      - {type: person3d, props: {person-path: people/infected-c.person.yaml}}
+      - {type: walker3d, props: {footwear: boot, mass: 82}}
+      - {type: living3d, props: {rises: false}}
+      - {type: wound3d, props: {falls: false}}
+  - name: Inf4
+    transform: {location: [-9, 0.1, 12], rotation: [0, -0.4, 0]}
+    components:
+      - {type: person3d, props: {person-path: people/infected-d.person.yaml}}
+      - {type: walker3d, props: {footwear: boot, mass: 82}}
+      - {type: living3d, props: {rises: false}}
+      - {type: wound3d, props: {falls: false}}
+  - name: Inf5
+    transform: {location: [-16, 0.1, 8], rotation: [0, 0, 0]}
+    components:
+      - {type: person3d, props: {person-path: people/infected-a.person.yaml}}
+      - {type: walker3d, props: {footwear: boot, mass: 82}}
+      - {type: living3d, props: {rises: false}}
+      - {type: wound3d, props: {falls: false}}
+  - name: Inf6
+    transform: {location: [6, 0.1, 22], rotation: [0, -1.2, 0]}
+    components:
+      - {type: person3d, props: {person-path: people/infected-b.person.yaml}}
+      - {type: walker3d, props: {footwear: boot, mass: 82}}
+      - {type: living3d, props: {rises: false}}
+      - {type: wound3d, props: {falls: false}}

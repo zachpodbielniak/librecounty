@@ -1,0 +1,16 @@
+# dress-form.shape.yaml - a tailor's form on its stand, under a sheet
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+version: 1
+shape:
+  type: union
+  smooth: 0.07
+  children:
+    - {type: sphere, name: knob, radius: 0.055, location: [0, 1.52, 0]}
+    - {type: capsule, name: shoulders, from: [0, 1.36, -0.15], to: [0, 1.36, 0.15], radius: 0.085}
+    - {type: ellipsoid, name: chest, radii: [0.135, 0.20, 0.18], location: [0.01, 1.20, 0]}
+    - {type: cone, name: fall, radius: 0.235, radius2: 0.135, height: 1.0, location: [0, 0.66, 0]}
+    - {type: torus, name: fold 1, radius: 0.20, radius2: 0.022, location: [0.01, 0.30, 0], rotation: [0.10, 0, 0.08]}
+    - {type: torus, name: fold 2, radius: 0.185, radius2: 0.020, location: [0, 0.62, 0], rotation: [-0.09, 0, 0.10]}
+    - {type: torus, name: hem, radius: 0.225, radius2: 0.025, location: [0, 0.17, 0], rotation: [0.05, 0, -0.05]}

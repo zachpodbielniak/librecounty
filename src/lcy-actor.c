@@ -60,10 +60,16 @@ struct _LcyActor
 	LrgEntity3D *car;
 	gfloat   side_of_car;
 	gfloat   gets_out;
+	/* the fingertip, and the palm that brings it there */
+	gboolean touches;
+	gboolean reached;
+	gfloat   tip[3];
+	gfloat   palm[3];
 	gboolean low;
 	gboolean searches;
 	gboolean points;
 	gboolean raised;
+	gboolean stowed;        /* the gun, while hands do something else */
 };
 
 G_DEFINE_TYPE (LcyActor, lcy_actor, G_TYPE_OBJECT)
@@ -523,6 +529,59 @@ lcy_actor_ride(
 	self->gets_out = 1.7f;
 }
 
+void
+lcy_actor_touch(
+	LcyActor     *self,
+	const gfloat *at
+){
+	g_return_if_fail (LCY_IS_ACTOR (self));
+
+	if (at == NULL)
+	{
+		if (self->touches)
+			(void)lrg_person_component_reach (self->person, "hand.R", NULL, 0.4f);
+		self->touches = self->reached = FALSE;
+		return;
+	}
+	self->touches = TRUE;
+	memcpy (self->tip, at, sizeof self->tip);
+}
+
+/* The engine puts a palm somewhere; where the fingertip is then hangs on the hand.  So the
+ * palm is moved by what the tip is off, step by step. */
+static void
+guide_finger(
+	LcyActor *self
+){
+	gfloat last[3];
+	gfloat joint[3];
+	gfloat off;
+	gfloat size;
+	guint  i;
+
+	if (!self->touches)
+		return;
+	if (!self->reached)
+	{
+		/* a hand's length before it, to begin with */
+		self->palm[0] = self->tip[0] - 0.17f * cosf (self->yaw);
+		self->palm[1] = self->tip[1] - 0.02f;
+		self->palm[2] = self->tip[2] + 0.17f * sinf (self->yaw);
+		self->reached = lrg_person_component_reach (self->person, "hand.R", self->palm, 0.45f);
+		return;
+	}
+	if (!lrg_person_component_get_bone_position (self->person, "index3.R", last) || !lrg_person_component_get_bone_position (self->person, "index2.R", joint))
+		return;
+	size = MAX (sqrtf ((last[0] - joint[0]) * (last[0] - joint[0]) + (last[1] - joint[1]) * (last[1] - joint[1]) + (last[2] - joint[2]) * (last[2] - joint[2])), 1e-4f);
+	for (i = 0; i < 3; i++)
+	{
+		/* the bone ends at a joint; the tip is 24 mm beyond it */
+		off = self->tip[i] - (last[i] + 0.024f * (last[i] - joint[i]) / size);
+		self->palm[i] += 0.22f * CLAMP (off, -0.08f, 0.08f);
+	}
+	(void)lrg_person_component_reach (self->person, "hand.R", self->palm, 0.0f);
+}
+
 /* Where the feet get to in a step. */
 static void
 walk(
@@ -661,10 +720,20 @@ lcy_actor_step(
 	lrg_entity3d_set_world_rotation (self->entity, q);
 
 	carry_light (self, intent);
+	guide_finger (self);
 
 	/* the gun goes up before the finger pulls, and not in a run or with full hands */
 	gun = lcy_actor_get_gun (self);
 	if (gun == NULL || self->gets_out > 0.0f)
+		return;
+	/* who searches or types has no hand for it */
+	if ((intent->searches || intent->points || self->touches) != self->stowed)
+	{
+		self->stowed = !self->stowed;
+		lrg_firearm_component_set_trigger (gun, FALSE);
+		show_gun (self, !self->stowed);
+	}
+	if (self->stowed)
 		return;
 	aims = intent->aims && intent->looks && !intent->searches && !intent->points && self->reels <= 0.0f;
 	if (aims != self->raised)

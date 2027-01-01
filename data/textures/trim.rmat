@@ -1,0 +1,9 @@
+# trim.rmat - white paint on wood, chalky
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+version: 1
+name: trim
+base_color: [0.50, 0.485, 0.44, 1]
+metallic: 0
+roughness: 0.7

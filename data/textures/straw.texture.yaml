@@ -1,0 +1,18 @@
+# straw.texture.yaml - pressed straw
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+version: 1
+name: straw
+seed: 4
+plane_size: 1
+height_scale: 0.010
+tileable: true
+nodes:
+  - {id: here, type: position}
+  - {id: long, type: transform, inputs: {position: here.position, scale: [46, 7, 46]}}
+  - {id: stalks, type: fbm, params: {octaves: 4, seed: 3}, inputs: {position: long.out, scale: 1.6}}
+  - {id: cloud, type: fbm, params: {octaves: 4, seed: 8}, inputs: {position: here.position, scale: 5}}
+  - {id: mix, type: lerp, inputs: {a: stalks.out, b: cloud.out, t: 0.3}}
+  - {id: tone, type: ramp, params: {stops: [{at: 0.25, color: "#4a3a1e"}, {at: 0.5, color: "#8c7440"}, {at: 0.75, color: "#b59c60"}]}, inputs: {t: mix.out}}
+  - {id: out, type: pbr_output, inputs: {albedo: tone.rgb, roughness: 0.95, height: stalks.out}}

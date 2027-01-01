@@ -32,7 +32,7 @@ open_yard(
 	g_assert_no_error (error);
 	stage = lcy_stage_new (lcy_chapter_get_level (*chapter), FALSE, &error);
 	g_assert_no_error (error);
-	g_assert_true (lcy_chapter_populate (*chapter, stage, lcy_config_get_rules (config), &error));
+	g_assert_true (lcy_chapter_populate (*chapter, stage, lcy_config_get_rules (config), 7, &error));
 	return (LcyStage *)g_steal_pointer (&stage);
 }
 

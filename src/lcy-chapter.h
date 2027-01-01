@@ -86,6 +86,7 @@ lcy_chapter_get_ears(
  * @self: a chapter
  * @stage: its level
  * @rules: who may hurt whom
+ * @seed: of chance, and of the codes of this game
  * @error: return location
  *
  * Gives the stage a session with the people the chapter names.  A chapter without any
@@ -98,6 +99,7 @@ lcy_chapter_populate(
 	LcyChapter  *self,
 	LcyStage    *stage,
 	LcyRules    *rules,
+	guint32      seed,
 	GError     **error
 );
 
