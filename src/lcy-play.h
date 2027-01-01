@@ -23,6 +23,19 @@ lcy_play_list_chapters(
 );
 
 /**
+ * lcy_keys_let_go:
+ * @keys: what was pressed
+ *
+ * Forgets what happens once: keys that went down, and how far the mouse moved.  What is held
+ * stays held.  A window looks at its keys once a picture, and a slow machine makes several
+ * steps for one: without this a door would open and close again.
+ */
+void
+lcy_keys_let_go(
+	LcyKeys *keys
+);
+
+/**
  * lcy_play_step:
  * @chapter: what happens
  * @stage: where

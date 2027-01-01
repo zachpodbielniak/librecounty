@@ -24,7 +24,6 @@ Pictures and steps are in [[file:playing.org][playing the demo]]. A film takes 0
 
 ** Open
 
-- recovery with the winch, when somebody gets stuck
 - nobody finds a way round an obstacle that is larger than a car
 - who walks backwards slides, there is no clip for it
 - voices: what is said is only written

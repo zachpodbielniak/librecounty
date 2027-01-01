@@ -19,6 +19,9 @@
 #define DOOR   (1.9f)
 #define CAR    (3.3f)
 #define FULL   (240.0)
+/* metres from the middle of a car to ahead of its bumper, and as far as somebody walks with a hook */
+#define NOSE   (3.5f)
+#define ROPE   (26.0f)
 
 /* What the key to use something does now. */
 typedef enum
@@ -54,9 +57,12 @@ struct _LcyPlayer
 	gboolean    light;
 	gboolean    bar;
 	gboolean    searching;
+	gfloat      was[2];        /* where the car was */
+	gfloat      stands;        /* seconds a car has not moved that should */
 	Use         use;
 	LrgEntity3D *door;         /* of the world */
 	gchar      *hint;
+	LrgVehicleWinchComponent *winch;   /* of the car, which has a reference too */
 };
 
 G_DEFINE_FINAL_TYPE (LcyPlayer, lcy_player, G_TYPE_OBJECT)
@@ -67,6 +73,7 @@ lcy_player_finalize(
 ){
 	LcyPlayer *self = LCY_PLAYER (object);
 
+	g_clear_object (&self->winch);
 	g_clear_object (&self->stage);
 	g_clear_object (&self->chapter);
 	g_free (self->who);
@@ -206,6 +213,117 @@ get_air(
 	return vehicle != NULL ? lrg_tire_get_pressure (lrg_motor_vehicle_get_tire (vehicle, 0, 0)) : FULL;
 }
 
+/* The nearest thing ahead of a car that stands firm and is upright: a trunk, a rock.
+ * Somebody sees at a glance what rays have to feel for. */
+static gboolean
+find_hold(
+	LcyPlayer   *self,
+	LrgEntity3D *car,
+	gfloat      *hold
+){
+	LrgDynamicsWorld *physics = lrg_world3d_get_physics (lcy_stage_get_world (self->stage));
+	gfloat            at[3];
+	gfloat            q[4];
+	gfloat            ahead;
+	gfloat            best = G_MAXFLOAT;
+	gint              i;
+
+	if (physics == NULL)
+		return FALSE;
+	lrg_entity3d_get_world_position (car, at);
+	lrg_entity3d_get_world_rotation (car, q);
+	ahead = atan2f (-2.0f * (q[0] * q[2] - q[3] * q[1]), 1.0f - 2.0f * (q[1] * q[1] + q[2] * q[2]));
+	/* what touches the bumper is behind where the rays begin: no rope goes through it */
+	for (i = -1; i <= 1; i++)
+	{
+		const gfloat        back[3] = { -cosf (ahead), 0.0f, sinf (ahead) };
+		const gfloat        from[3] = { at[0] + (NOSE + 0.5f) * cosf (ahead) + 0.7f * (gfloat)i * sinf (ahead), at[1] + 0.9f,
+		                                at[2] - (NOSE + 0.5f) * sinf (ahead) + 0.7f * (gfloat)i * cosf (ahead) };
+		LrgRayHit           hit;
+		LrgDynamicsBodyKind kind;
+
+		if (lrg_dynamics_world_raycast (physics, from, back, 1.2f, LRG_PHYSICS_LAYERS_ALL, LRG_PHYSICS_NO_BODY, &hit)
+		    && lrg_dynamics_world_get_body_kind (physics, hit.body, &kind, NULL) && kind == LRG_DYNAMICS_BODY_STATIC)
+			return FALSE;
+	}
+	for (i = -45; i <= 45; i++)
+	{
+		const gfloat off = (gfloat)i * (gfloat)G_PI / 180.0f;
+		const gfloat way[3] = { cosf (ahead + off), 0.03f, -sinf (ahead + off) };
+		gfloat       from[3];
+		gfloat       far;
+		LrgRayHit           hit;
+		LrgDynamicsBodyKind kind;
+
+		from[0] = at[0] + NOSE * cosf (ahead);
+		from[1] = at[1] + 0.9f;
+		from[2] = at[2] - NOSE * sinf (ahead);
+		if (!lrg_dynamics_world_raycast (physics, from, way, ROPE, LRG_PHYSICS_LAYERS_ALL, LRG_PHYSICS_NO_BODY, &hit))
+			continue;
+		/* not the ground, nor another car */
+		if (hit.normal[1] > 0.5f || !lrg_dynamics_world_get_body_kind (physics, hit.body, &kind, NULL) || kind != LRG_DYNAMICS_BODY_STATIC)
+			continue;
+		far = hypotf (hit.point[0] - from[0], hit.point[2] - from[2]);
+		/* straight ahead is better than near, and a rope needs some length */
+		if (far < 3.0f || far * (1.0f + 2.0f * fabsf (off)) >= best)
+			continue;
+		best = far * (1.0f + 2.0f * fabsf (off));
+		memcpy (hold, hit.point, 3 * sizeof (gfloat));
+	}
+	return best < G_MAXFLOAT;
+}
+
+static gboolean
+is_hooked(
+	LcyPlayer *self
+){
+	gboolean hooked = FALSE;
+
+	if (self->winch != NULL)
+		g_object_get (self->winch, "hooked", &hooked, NULL);
+	return hooked;
+}
+
+/* Hooks the rope on ahead, or takes it off. */
+static void
+use_winch(
+	LcyPlayer   *self,
+	LrgEntity3D *car
+){
+	gfloat hold[3] = { 0.0f, 0.0f, 0.0f };
+
+	if (is_hooked (self))
+	{
+		g_object_set (self->winch, "drive", 0.0f, "hooked", FALSE, NULL);
+		return;
+	}
+	if (!find_hold (self, car, hold))
+		return;
+	if (self->winch == NULL)
+	{
+		g_autoptr(LrgEntity3D)  node = lrg_entity3d_new ();
+		g_autoptr(LrgComponent) rope = LRG_COMPONENT (lrg_mesh_renderer_component_new ());
+
+		lrg_entity3d_set_name (node, "Winch");
+		lrg_entity3d_set_position_xyz (node, 3.06f, 0.82f, 0.0f);
+		(void)lrg_entity3d_add_component (node, rope);
+		self->winch = lrg_vehicle_winch_component_new ();
+		g_object_set (self->winch, "rope-kind", LRG_TOW_LINE_KIND_SYNTHETIC, "radius", 0.006f, NULL);
+		(void)lrg_entity3d_add_component (node, LRG_COMPONENT (self->winch));
+		lrg_entity3d_add_child (car, node);
+	}
+	g_object_set (self->winch, "to-x", hold[0], "to-y", hold[1], "to-z", hold[2], "hooked", TRUE, NULL);
+}
+
+LrgVehicleWinchComponent *
+lcy_player_get_winch(
+	LcyPlayer *self
+){
+	g_return_val_if_fail (LCY_IS_PLAYER (self), NULL);
+
+	return self->winch;
+}
+
 /* What there is to use, the most likely thing first. */
 static void
 look_for_use(
@@ -230,7 +348,12 @@ look_for_use(
 	if (lcy_actor_get_car (actor) != NULL)
 	{
 		self->use = USE_GET_OUT;
-		self->hint = g_strdup ("E  get out");
+		if (is_hooked (self))
+			self->hint = g_strdup ("W  wind in     R  take the winch off");
+		else if (self->stands > 2.5f)
+			self->hint = g_strdup ("R  winch to what stands ahead     E  get out");
+		else
+			self->hint = g_strdup ("E  get out");
 		return;
 	}
 	lcy_actor_get_position (actor, at);
@@ -388,6 +511,31 @@ find_eye(
 		eye[i] = from[i] + behind[i] * self->back;
 }
 
+/* Who looks over a shoulder in a field of corn looks at leaves: what stands between the eye
+ * and them is pushed aside.  Mostly that is the way they came, which is trodden already. */
+static void
+clear_view(
+	LcyPlayer    *self,
+	LcyActor     *actor,
+	const gfloat *eye
+){
+	LrgEntity3D  *land = lrg_world3d_find_by_name (lcy_stage_get_world (self->stage), "Land");
+	LrgComponent *landscape = land != NULL ? lrg_entity3d_get_component (land, LRG_TYPE_LANDSCAPE_COMPONENT) : NULL;
+	gfloat        feet[3];
+	guint         i;
+
+	if (landscape == NULL || self->glasses)
+		return;
+	lcy_actor_get_position (actor, feet);
+	for (i = 1; i <= 3; i++)
+	{
+		const gfloat part = (gfloat)i / 3.0f;
+		const gfloat at[3] = { feet[0] + (eye[0] - feet[0]) * part, feet[1], feet[2] + (eye[2] - feet[2]) * part };
+
+		lrg_landscape_component_brush (LRG_LANDSCAPE_COMPONENT (landscape), at, 0.35f, 2.0f);
+	}
+}
+
 static void
 go_on_foot(
 	LcyPlayer     *self,
@@ -424,6 +572,7 @@ go_on_foot(
 	want.fires = keys->fire;
 	/* what is in the middle of the picture is what they look and shoot at */
 	find_eye (self, actor, delta, eye, way);
+	clear_view (self, actor, eye);
 	far = measure (self, eye, way, 90.0f);
 	for (i = 0; i < 3; i++)
 		want.look[i] = eye[i] + way[i] * MAX (far, self->back + 1.5f);
@@ -472,6 +621,18 @@ lcy_player_step(
 			self->bar = !self->bar;
 			(void)lcy_stage_light_all (self->stage, self->car, "light-bar", self->bar);
 			(void)lcy_stage_light_all (self->stage, self->car, "pod-", self->bar);
+		}
+		if (keys->winch)
+			use_winch (self, car);
+		if (is_hooked (self))
+			g_object_set (self->winch, "drive", keys->ahead > 0.1f ? 1.0f : keys->ahead < -0.1f ? -1.0f : 0.0f, NULL);
+		{
+			gfloat at[3];
+
+			lrg_entity3d_get_world_position (car, at);
+			self->stands = keys->ahead > 0.5f && hypotf (at[0] - self->was[0], at[2] - self->was[1]) < 0.25f * delta ? self->stands + delta : keys->ahead == 0.0f ? self->stands : 0.0f;
+			self->was[0] = at[0];
+			self->was[1] = at[2];
 		}
 		drive.ahead = keys->ahead;
 		drive.steer = keys->right;

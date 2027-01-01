@@ -26,6 +26,7 @@ G_DECLARE_FINAL_TYPE (LcyPlayer, lcy_player, LCY, PLAYER, GObject)
  * @low: whether they keep low; in a car, the hand brake
  * @use: whether the key to use something went down in this step
  * @lamp: whether the key for the lamps did
+ * @winch: whether the key for the winch did
  * @glasses: whether binoculars are held up
  * @digit: a digit that went down, '*', or 0
  *
@@ -43,6 +44,7 @@ typedef struct
 	gboolean low;
 	gboolean use;
 	gboolean lamp;
+	gboolean winch;
 	gboolean glasses;
 	gchar    digit;
 } LcyKeys;
@@ -64,6 +66,19 @@ lcy_player_new(
 	LcyChapter  *chapter,
 	const gchar *who,
 	const gchar *car
+);
+
+/**
+ * lcy_player_get_winch:
+ * @self: a player
+ *
+ * The winch of their car, which is there once it was hooked on for the first time.
+ *
+ * Returns: (transfer none) (nullable): it
+ */
+LrgVehicleWinchComponent *
+lcy_player_get_winch(
+	LcyPlayer *self
 );
 
 /**

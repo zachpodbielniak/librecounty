@@ -28,7 +28,13 @@ lcy_play_set_quality(
 	LcyStage  *stage,
 	LcyConfig *config
 ){
+	static const gchar *const looks[] = {
+		"auto-exposure", "exposure-compensation", "min-exposure", "max-exposure", "adaptation-to-light", "adaptation-to-dark", "tone-map"
+	};
 	const LcyVideo             *video = lcy_config_get_video (config);
+	LrgEnvironment             *around;
+	LrgRenderQuality           *place;
+	guint                       i;
 	g_autoptr(LrgRenderQuality) quality = NULL;
 	GEnumClass                 *levels;
 	GEnumValue                 *level;
@@ -38,6 +44,17 @@ lcy_play_set_quality(
 	quality = lrg_render_quality_new (level != NULL ? (LrgRenderQualityLevel)level->value : LRG_RENDER_QUALITY_LEVEL_MEDIUM);
 	g_object_set (quality, "dynamic-resolution", video->dynamic_resolution, "min-render-scale", 0.5f,
 	              "target-frame-time", (gfloat)video->frame_time, "ray-tracing", FALSE, NULL);
+	/* how bright a place is and how its colours are belongs to the place, and not to the
+	 * speed of a machine: a night is as dark for everybody */
+	around = lrg_world3d_get_environment (lcy_stage_get_world (stage));
+	place = around != NULL ? lrg_environment_get_render_quality (around) : NULL;
+	for (i = 0; place != NULL && i < G_N_ELEMENTS (looks); i++)
+	{
+		g_auto(GValue) value = G_VALUE_INIT;
+
+		g_object_get_property (G_OBJECT (place), looks[i], &value);
+		g_object_set_property (G_OBJECT (quality), looks[i], &value);
+	}
 	lrg_world3d_renderer_set_quality (lcy_stage_get_renderer (stage), quality);
 	/* waves round whoever listens cost a third of a step: films and fast machines have them */
 	if (level == NULL || level->value < LRG_RENDER_QUALITY_LEVEL_HIGH)
@@ -70,6 +87,7 @@ read_keys(
 	keys->low = IsKeyDown (KEY_LEFT_CONTROL) || IsKeyDown (KEY_C) || IsKeyDown (KEY_SPACE);
 	keys->use = IsKeyPressed (KEY_E);
 	keys->lamp = IsKeyPressed (KEY_L) || IsKeyPressed (KEY_F);
+	keys->winch = IsKeyPressed (KEY_R);
 	keys->glasses = IsKeyDown (KEY_B);
 	while ((key = GetCharPressed ()) != 0)
 		if ((key >= '0' && key <= '9') || key == '*')
@@ -91,6 +109,17 @@ say_wait(
 	ClearBackground (BLACK);
 	lcy_hud_draw_hint (hud, text, width, height);
 	grl_window_end_drawing (window);
+}
+
+void
+lcy_keys_let_go(
+	LcyKeys *keys
+){
+	g_return_if_fail (keys != NULL);
+
+	keys->turn = keys->tilt = 0.0f;
+	keys->use = keys->lamp = keys->winch = FALSE;
+	keys->digit = '\0';
 }
 
 gboolean
@@ -145,6 +174,7 @@ play_chapter(
 	gdouble               began;
 	gdouble               clock;
 	gdouble               down = 0.0;
+	gboolean              drawn = TRUE;
 	guint                 i;
 
 	*again = FALSE;
@@ -182,7 +212,12 @@ play_chapter(
 			*over = TRUE;
 			break;
 		}
-		read_keys (&keys, lcy_config_get_controls (config));
+		/* the window has looked at its keys since the last step only if a picture was drawn */
+		if (drawn)
+			read_keys (&keys, lcy_config_get_controls (config));
+		else
+			lcy_keys_let_go (&keys);
+		drawn = FALSE;
 		gate = lcy_chapter_get_gate (chapter, stage, clock);
 		if (!lcy_play_step (chapter, stage, player, &keys, &clock, error))
 			return FALSE;
@@ -207,6 +242,7 @@ play_chapter(
 			began += behind - 0.25;
 		if (behind > 1.0 / 60.0)
 			continue;
+		drawn = TRUE;
 		grl_window_begin_drawing (window);
 		lcy_stage_draw (stage, &view, NULL, width, height);
 		if (lcy_player_has_glasses_up (player))

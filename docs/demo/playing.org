@@ -3,7 +3,7 @@
 #+authors: Zach Podbielniak
 #+created: 2027-01-01T16:40:00-05:00
 #+updated: 2027-01-01T16:40:00-05:00
-#+version: 0.6
+#+version: 0.6.1
 
 * Playing the demo
 
@@ -26,10 +26,15 @@ The chapters are =lake=, =station=, =loot=, =night=, =farm=, =raid= and =bunker=
 | left button | fire | |
 | E | use: a door, a container, a car | get out |
 | L or F | flashlight | light bar and pods |
+| R | | winch: hooks on ahead, or comes off |
 | B | binoculars | |
 | 0 to 9, * | on a keypad | |
 
 What E does stands at the foot of the picture. The rifle reloads and clears jams by itself.
+
+** Stuck
+
+When the truck does not move any more, R hooks the winch on to the nearest trunk or rock within 26 m ahead, best straight ahead. W winds in while the wheels help, S lets rope out, R takes it off. Something that touches the bumper is in its way: back off first. Nothing else is needed for it, and no chapter asks for it.
 
 ** What there is to do
 
@@ -65,5 +70,7 @@ On an Iris Xe (Alder Lake GT2) at 1280 x 720, in the chapter =station=:
 |-----------------+-----------+--------+-|
 | low | 18 to 40 ms | 3 to 7 ms | 25 to 30 pictures a second, fewer in a large fight |
 | medium | 38 to 69 ms | | about 15 |
+
+How bright a place is, and its colours, do not change with the quality.
 
 =low= is what it comes with. A card of its own manages =high=; from there on sound near you is also worked out as waves, which costs 2 to 3 ms a step.

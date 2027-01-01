@@ -53,7 +53,9 @@ open_chapter(
 	if (air != NULL)
 		lrg_world3d_remove_entity (lcy_stage_get_world (hand->stage), air);
 	hand->player = lcy_player_new (hand->stage, hand->chapter, "Survivor", "Truck");
-	hand->self = lcy_session_get_actor (lcy_stage_get_session (hand->stage), "Survivor");
+	/* a chapter that is only a drive has no people */
+	if (lcy_stage_get_session (hand->stage) != NULL)
+		hand->self = lcy_session_get_actor (lcy_stage_get_session (hand->stage), "Survivor");
 }
 
 static void
@@ -80,6 +82,7 @@ hold(
 			g_error ("%s", error->message);
 		/* pressed once, not held */
 		hand->keys.use = FALSE;
+		hand->keys.winch = FALSE;
 		hand->keys.digit = '\0';
 	}
 }
@@ -332,6 +335,106 @@ test_station(
 	close_chapter (&hand);
 }
 
+/* A truck whose engine is off goes nowhere, but a winch that is hooked to a tree pulls it there. */
+static void
+test_winch(
+	void
+){
+	Hand                      hand;
+	LrgVehicleWinchComponent *winch;
+	LrgEntity3D              *truck;
+	gfloat                    before[3];
+	gfloat                    after[3];
+	gfloat                    out;
+	gfloat                    left;
+	gfloat                    alone;
+	gfloat                    tension = 0.0f;
+	gboolean                  hooked = FALSE;
+	guint                     i;
+
+	open_chapter (&hand, "lake");
+	truck = lrg_world3d_find_by_name (lcy_stage_get_world (hand.stage), "Truck");
+	hold (&hand, 1.0);
+	/* a turn towards the trees beside the track */
+	hand.keys.ahead = 1.0f;
+	hand.keys.right = 1.0f;
+	hold (&hand, 3.0);
+	hand.keys.ahead = hand.keys.right = 0.0f;
+	hand.keys.low = TRUE;
+	hold (&hand, 2.0);
+	/* its bumper is at a trunk now: there is no rope through that to the next one */
+	hand.keys.winch = TRUE;
+	hold (&hand, 0.1);
+	g_assert_null (lcy_player_get_winch (hand.player));
+	hand.keys.low = FALSE;
+	hand.keys.ahead = -1.0f;
+	hold (&hand, 2.5);
+	hand.keys.ahead = 0.0f;
+	hand.keys.low = TRUE;
+	hold (&hand, 2.0);
+	/* without its engine the wheels do not get it away from there */
+	g_object_set (lrg_entity3d_get_component (truck, LRG_TYPE_MOTOR_VEHICLE_COMPONENT), "ignition", FALSE, NULL);
+	hand.keys.low = FALSE;
+	hold (&hand, 3.0);
+	lrg_entity3d_get_world_position (truck, before);
+	hand.keys.ahead = 1.0f;
+	hold (&hand, 10.0);
+	hand.keys.ahead = 0.0f;
+	lrg_entity3d_get_world_position (truck, after);
+	alone = hypotf (after[0] - before[0], after[2] - before[2]);
+	hand.keys.winch = TRUE;
+	hold (&hand, 0.1);
+	winch = lcy_player_get_winch (hand.player);
+	g_assert_nonnull (winch);
+	g_object_get (winch, "hooked", &hooked, "out", &out, NULL);
+	g_assert_true (hooked);
+	lrg_entity3d_get_world_position (truck, before);
+	hand.keys.ahead = 1.0f;
+	for (i = 0; i < 20; i++)
+	{
+		gfloat now;
+
+		hold (&hand, 0.5);
+		g_object_get (winch, "tension", &now, NULL);
+		tension = MAX (tension, now);
+	}
+	lrg_entity3d_get_world_position (truck, after);
+	g_object_get (winch, "out", &left, NULL);
+	g_test_message ("%.1f m of rope, then %.1f; at most %.0f N; the truck went %.2f m, and %.2f without it", (gdouble)out, (gdouble)left, (gdouble)tension,
+	                (gdouble)hypotf (after[0] - before[0], after[2] - before[2]), (gdouble)alone);
+	g_assert_cmpfloat (alone, <, 0.2f);
+	g_assert_cmpfloat (left, <, out - 1.0f);
+	g_assert_cmpfloat (tension, >, 1000.0f);
+	g_assert_cmpfloat (hypotf (after[0] - before[0], after[2] - before[2]), >, alone + 1.0f);
+	hand.keys.ahead = 0.0f;
+	hand.keys.winch = TRUE;
+	hold (&hand, 0.1);
+	g_object_get (winch, "hooked", &hooked, NULL);
+	g_assert_false (hooked);
+	close_chapter (&hand);
+}
+
+/* On a slow machine one look at the keys lasts for several steps: pressed once is once. */
+static void
+test_once(
+	void
+){
+	LcyKeys keys = { 0 };
+
+	keys.ahead = 1.0f;
+	keys.aim = keys.fire = keys.run = TRUE;
+	keys.turn = keys.tilt = 3.0f;
+	keys.use = keys.lamp = keys.winch = TRUE;
+	keys.digit = '7';
+	lcy_keys_let_go (&keys);
+	g_assert_false (keys.use || keys.lamp || keys.winch);
+	g_assert_cmpint (keys.digit, ==, 0);
+	g_assert_cmpfloat (keys.turn, ==, 0.0f);
+	g_assert_cmpfloat (keys.tilt, ==, 0.0f);
+	g_assert_cmpfloat (keys.ahead, ==, 1.0f);
+	g_assert_true (keys.aim && keys.fire && keys.run);
+}
+
 /* All chapters of the demo are there, and can be given over to somebody. */
 static void
 test_chapters(
@@ -364,6 +467,8 @@ main(
 	g_test_add_func ("/player/loot", test_loot);
 	g_test_add_func ("/player/raid", test_raid);
 	g_test_add_func ("/player/station", test_station);
+	g_test_add_func ("/player/winch", test_winch);
+	g_test_add_func ("/player/once", test_once);
 	g_test_add_func ("/player/chapters", test_chapters);
 	return g_test_run ();
 }
