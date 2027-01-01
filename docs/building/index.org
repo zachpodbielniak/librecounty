@@ -1,0 +1,47 @@
+#+title: Building
+#+description: Packages, targets, and the branch of the engine
+#+authors: Zach Podbielniak
+#+created: 2027-01-01T12:00:00-05:00
+#+updated: 2027-01-01T12:00:00-05:00
+#+version: 0.0
+
+* Building
+
+** Packages
+
+On Fedora, for the game and the engine; =make print-deps= prints the same list, =make check-deps= looks for them.
+
+#+begin_example
+gcc make pkgconf-pkg-config glib2-devel gobject-introspection-devel json-glib-devel libyaml-devel
+libdex-devel libsoup3-devel mesa-libGL-devel mesa-libEGL-devel libglvnd-devel wayland-devel
+libxkbcommon-devel libX11-devel libXrandr-devel libXinerama-devel libXcursor-devel libXi-devel
+sqlite-devel libpq-devel openssl-devel zlib-ng-compat-devel readline-devel
+#+end_example
+
+=ffmpeg= has to be on the path to make a film. On an immutable system these belong into the image.
+
+** Targets
+
+| Target | What |
+|--------+------|
+| =make= | the game in =build/release/=; the engine too when it is not there |
+| =make deps= | fetches the submodules and builds the engine, which takes some minutes |
+| =make tests= | builds and runs the tests |
+| =make DEBUG=1=, =ASAN=1= | into folders of their own |
+| =make install= | =PREFIX=, =DESTDIR= |
+
+** How it is linked
+
+The engine's static library is part of the program, as in the engine's own examples. What that needs of the system only the engine knows, so =build-aux/engine-libs.mk= asks its =config.mk=.
+
+** The first start
+
+Models, textures and land are made from their files on the first start and kept in =~/.cache/libregnum=. The truck alone takes half a minute on 20 threads, and a second from then on.
+
+** The engine's branch
+
+=deps/libregnum= is at =feat/librecounty=: what the game needed and the engine did not have. It is not merged into the engine's master. So far:
+
+- =prefab= references of levels are looked for in the search paths of the asset manager too
+- =tires-bulge= of =motor-vehicle3d=
+- the pickup =ridgeback=, lamps with diodes, solid axles that any generated car can have

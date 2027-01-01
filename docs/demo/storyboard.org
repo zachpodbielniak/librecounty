@@ -1,0 +1,23 @@
+#+title: Storyboard
+#+description: What happens in the tech demo, place by place
+#+authors: Zach Podbielniak
+#+created: 2027-01-01T12:00:00-05:00
+#+updated: 2027-01-01T12:00:00-05:00
+#+version: 0.0
+
+* Storyboard
+
+Ten to twelve minutes, played or filmed. Each chapter can be begun by itself.
+
+1. *Lake.* Sunset. The truck follows the lead car along the shore: ruts, deep mud, a shallow ford, rocks.
+2. *Forest.* It gets dark under the trees. A broken airliner lies beside the track.
+3. *Gas station.* Asphalt again; the tires are soft and show it. Binoculars. Infected come out of a patrol car, then from behind the container. Full automatic fire without ear protection: ears ring, and the world goes dull. Night falls.
+4. *Looting.* By flashlight: a delivery trailer, then the shop. Ear muffs, a tool kit, food.
+5. *Air.* The compressor runs, the sidewalls come up.
+6. *Night drive.* All lamps on. A timber bridge with holes in it. From a rise one sees the farm.
+7. *Farm.* On foot through the corn, past the barn, round the yard to the house.
+8. *Alarm.* The door sets it off. A keypad, a wrong code, the right one. It has been heard: a fight in the doorway, this time with muffs on.
+9. *Upstairs.* A search, and from the window headlights in the corn: the reavers.
+10. *Bunker.* Out at the back, bent low along the fence, 40 m to an arched hut of steel. A code, a heavy door, down.
+
+Codes change from game to game; what they are is found by looking round.

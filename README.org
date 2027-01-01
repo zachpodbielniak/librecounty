@@ -1,0 +1,42 @@
+#+title: librecounty
+#+description: An open world survival game in C, on libregnum
+#+authors: Zach Podbielniak
+#+created: 2027-01-01T12:00:00-05:00
+#+updated: 2027-01-01T12:00:00-05:00
+#+version: 0.0
+
+* librecounty
+
+An open world after the end of ours. Scrounge, band together, get home before dark. People and infected are out there; with PvP on, so are other players.
+
+Written in C (gnu89) with GLib and GObject, on the [[https://gitlab.com/copyleft-games/libregnum][libregnum]] engine. Every model, texture, sound and level is a text file that the engine turns into what you see and hear.
+
+** State
+
+A tech demo is being built: a drive along a lake, a gas station, a farm, a bunker. What works is in [[file:docs/demo/status.org][docs/demo/status.org]].
+
+** Build
+
+#+begin_src sh
+git clone --recursive <url> && cd librecounty
+make            # libregnum too, the first time: some minutes
+make tests
+make run
+#+end_src
+
+=make print-deps= names the Fedora packages. More in [[file:docs/building/index.org][docs/building]].
+
+** Options
+
+#+begin_src sh
+build/release/librecounty --help
+build/release/librecounty --level levels/truck.rlevel --shot front.png=6.8,1.9,4.6/0.2,1,0/36
+#+end_src
+
+** Documentation
+
+Begin at [[file:docs/index.org][docs/index.org]].
+
+** License
+
+AGPL-3.0-or-later, see [[file:LICENSE][LICENSE]].

@@ -1,0 +1,299 @@
+/* lcy-stage.c - a level with what draws it and what is heard of it
+ *
+ * Copyright 2027 Zach Podbielniak
+ *
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+#include "lcy-stage.h"
+
+#include <math.h>
+#include <raylib.h>
+#include <rlgl.h>
+
+struct _LcyStage
+{
+	GObject             parent_instance;
+
+	gchar              *data;        /* folder of the game */
+	LrgWorld3D         *world;
+	LrgWorld3DRenderer *renderer;    /* NULL when nobody looks */
+	LrgEntity3D        *ears;
+};
+
+G_DEFINE_FINAL_TYPE (LcyStage, lcy_stage, G_TYPE_OBJECT)
+
+static void
+lcy_stage_dispose(
+	GObject *object
+){
+	LcyStage *self;
+
+	self = LCY_STAGE (object);
+	/* what it drew with belongs to the window, which goes after this */
+	if (self->renderer != NULL)
+		lrg_world3d_renderer_release (self->renderer);
+	g_clear_object (&self->renderer);
+	g_clear_object (&self->ears);
+	g_clear_object (&self->world);
+	G_OBJECT_CLASS (lcy_stage_parent_class)->dispose (object);
+}
+
+static void
+lcy_stage_finalize(
+	GObject *object
+){
+	g_free (LCY_STAGE (object)->data);
+	G_OBJECT_CLASS (lcy_stage_parent_class)->finalize (object);
+}
+
+static void
+lcy_stage_class_init(
+	LcyStageClass *klass
+){
+	G_OBJECT_CLASS (klass)->dispose = lcy_stage_dispose;
+	G_OBJECT_CLASS (klass)->finalize = lcy_stage_finalize;
+}
+
+static void
+lcy_stage_init(
+	LcyStage *self
+){
+	(void)self;
+}
+
+/* A folder that has @inside in it, or NULL. */
+static gchar *
+try_folder(
+	const gchar *folder,
+	const gchar *inside
+){
+	g_autofree gchar *path = NULL;
+
+	if (folder == NULL)
+		return NULL;
+	path = g_build_filename (folder, inside, NULL);
+	return g_file_test (path, G_FILE_TEST_IS_DIR) ? g_canonicalize_filename (folder, NULL) : NULL;
+}
+
+gchar *
+lcy_data_folder(
+	void
+){
+	g_autofree gchar *program = NULL;
+	g_autofree gchar *folder = NULL;
+	g_autofree gchar *beside = NULL;
+	gchar            *found;
+
+	/* what somebody says, then the checkout that the program was built in (build/release/), then the system */
+	found = try_folder (g_getenv ("LIBRECOUNTY_DATA"), "levels");
+	if (found != NULL)
+		return found;
+	program = g_file_read_link ("/proc/self/exe", NULL);
+	if (program != NULL)
+	{
+		folder = g_path_get_dirname (program);
+		beside = g_build_filename (folder, "..", "..", "data", NULL);
+		found = try_folder (beside, "levels");
+		if (found == NULL)
+		{
+			/* tests are one folder deeper */
+			g_free (beside);
+			beside = g_build_filename (folder, "..", "..", "..", "data", NULL);
+			found = try_folder (beside, "levels");
+		}
+	}
+	return found != NULL ? found : try_folder (LCY_DATADIR, "levels");
+}
+
+/* The data of the engine, with the vehicles and guns that levels name. */
+static gchar *
+engine_folder(
+	const gchar *data
+){
+	g_autofree gchar *checkout = NULL;
+	gchar            *found;
+
+	checkout = g_build_filename (data, "..", "deps", "libregnum", "data", NULL);
+	found = try_folder (checkout, "vehicles");
+	return found != NULL ? found : try_folder ("/usr/local/share/libregnum", "vehicles");
+}
+
+/* Takes everything out of a level that is only seen: making the meshes takes a minute. */
+static void
+strip_looks(
+	LrgNode *node
+){
+	GPtrArray *children;
+	guint      i;
+
+	children = lrg_node_get_children (node);
+	if (lrg_node_get_visual (node) != NULL && lrg_node_visual_get_kind (lrg_node_get_visual (node)) != LRG_NODE_VISUAL_PRIMITIVE)
+		lrg_node_set_visual (node, NULL);
+	for (i = 0; children != NULL && i < children->len; i++)
+		strip_looks ((LrgNode *)g_ptr_array_index (children, i));
+}
+
+LcyStage *
+lcy_stage_new(
+	const gchar  *level_name,
+	gboolean      draws,
+	GError      **error
+){
+	g_autoptr(LcyStage)           self = NULL;
+	g_autoptr(LrgLevelSerializer) serializer = NULL;
+	g_autoptr(LrgLevel)           level = NULL;
+	g_autofree gchar             *path = NULL;
+	g_autofree gchar             *engine = NULL;
+	g_autofree gchar             *cars = NULL;
+	LrgAssetManager              *assets;
+
+	self = (LcyStage *)g_object_new (LCY_TYPE_STAGE, NULL);
+	self->data = lcy_data_folder ();
+	if (self->data == NULL)
+	{
+		g_set_error_literal (error, G_FILE_ERROR, G_FILE_ERROR_NOENT, "no data folder here; name it with LIBRECOUNTY_DATA");
+		return NULL;
+	}
+	engine = engine_folder (self->data);
+	if (engine == NULL)
+	{
+		g_set_error_literal (error, G_FILE_ERROR, G_FILE_ERROR_NOENT, "the data of libregnum is not here");
+		return NULL;
+	}
+	/* vehicles are looked for by their names alone, in this path: those of the game win */
+	cars = g_strdup_printf ("%s/vehicles%c%s/vehicles", self->data, G_SEARCHPATH_SEPARATOR, engine);
+	(void)g_setenv ("LRG_VEHICLE_PATH", cars, FALSE);
+	if (!lrg_engine_startup (lrg_engine_get_default (), error))
+		return NULL;
+	assets = lrg_engine_get_asset_manager (lrg_engine_get_default ());
+	lrg_asset_manager_add_search_path (assets, self->data);
+	lrg_asset_manager_add_search_path (assets, engine);
+
+	serializer = lrg_level_serializer_new ();
+	lrg_level_serializer_set_asset_manager (serializer, assets);
+	path = g_build_filename (self->data, level_name, NULL);
+	level = lrg_level_serializer_load_from_file (serializer, path, error);
+	if (level == NULL)
+		return NULL;
+	if (!draws)
+	{
+		lrg_level_set_environment (level, NULL);
+		strip_looks (lrg_level_get_root (level));
+	}
+	self->world = lrg_world3d_new ();
+	if (!lrg_level_instantiate_3d_with_base_dir (level, self->world, lrg_engine_get_default (), self->data, error))
+		return NULL;
+	(void)lrg_world3d_ensure_physics (self->world);
+
+	self->ears = lrg_entity3d_new ();
+	lrg_entity3d_set_name (self->ears, "Ears");
+	lrg_world3d_add_entity (self->world, self->ears);
+	lrg_world3d_set_audio_listener (self->world, self->ears);
+
+	if (draws)
+	{
+		self->renderer = lrg_world3d_renderer_new ();
+		lrg_world3d_renderer_set_base_dir (self->renderer, self->data);
+		/* head lamps and torches cast shadows; the engine gives no light of theirs a map by itself */
+		lrg_shadow_renderer_set_spots (lrg_world3d_renderer_get_shadow_renderer (self->renderer), 1024, 4, 60.0f);
+	}
+	return (LcyStage *)g_steal_pointer (&self);
+}
+
+LrgWorld3D *
+lcy_stage_get_world(
+	LcyStage *self
+){
+	g_return_val_if_fail (LCY_IS_STAGE (self), NULL);
+	return self->world;
+}
+
+LrgWorld3DRenderer *
+lcy_stage_get_renderer(
+	LcyStage *self
+){
+	g_return_val_if_fail (LCY_IS_STAGE (self), NULL);
+	return self->renderer;
+}
+
+void
+lcy_stage_listen(
+	LcyStage     *self,
+	const gfloat *at,
+	const gfloat *toward
+){
+	gfloat way[3];
+	gfloat turn[3];
+
+	g_return_if_fail (LCY_IS_STAGE (self));
+	way[0] = toward[0] - at[0];
+	way[1] = toward[1] - at[1];
+	way[2] = toward[2] - at[2];
+	turn[0] = atan2f (way[1], hypotf (way[0], way[2]));
+	turn[1] = atan2f (-way[0], -way[2]);
+	turn[2] = 0.0f;
+	lrg_entity3d_set_position (self->ears, at);
+	lrg_entity3d_set_rotation_euler (self->ears, turn);
+}
+
+void
+lcy_stage_draw(
+	LcyStage         *self,
+	const LcyView    *view,
+	GrlRenderTexture *on,
+	gint              width,
+	gint              height
+){
+	g_autoptr(LrgCamera3D) camera = NULL;
+
+	g_return_if_fail (LCY_IS_STAGE (self) && self->renderer != NULL);
+	camera = lrg_camera3d_new ();
+	lrg_camera3d_set_position_xyz (camera, view->eye[0], view->eye[1], view->eye[2]);
+	lrg_camera3d_set_target_xyz (camera, view->target[0], view->target[1], view->target[2]);
+	lrg_camera3d_set_fovy (camera, view->fov);
+	/* nothing of the picture before goes on over a cut, least of all how bright it was */
+	if (view->cut)
+		lrg_world3d_renderer_reset_history (self->renderer);
+	lrg_world3d_renderer_render (self->renderer, self->world, camera, on, on != NULL ? 0 : width, on != NULL ? 0 : height);
+	rlDrawRenderBatchActive ();
+}
+
+/* Switches lamps of an entity and of all below it. */
+static guint
+light_below(
+	LrgEntity3D *entity,
+	const gchar *prefix,
+	gboolean     on
+){
+	LrgComponent *lamp;
+	const gchar  *name;
+	guint         count;
+	guint         i;
+
+	count = 0;
+	name = lrg_entity3d_get_name (entity);
+	lamp = lrg_entity3d_get_component (entity, LRG_TYPE_LAMP_COMPONENT);
+	if (lamp != NULL && name != NULL && g_str_has_prefix (name, prefix))
+	{
+		g_object_set (lamp, "on", on, NULL);
+		count++;
+	}
+	for (i = 0; i < lrg_entity3d_get_n_children (entity); i++)
+		count += light_below (lrg_entity3d_get_child (entity, i), prefix, on);
+	return count;
+}
+
+guint
+lcy_stage_light_all(
+	LcyStage    *self,
+	const gchar *below,
+	const gchar *prefix,
+	gboolean     on
+){
+	LrgEntity3D *entity;
+
+	g_return_val_if_fail (LCY_IS_STAGE (self), 0);
+	entity = lrg_world3d_find_by_name (self->world, below);
+	return entity != NULL ? light_below (entity, prefix, on) : 0;
+}

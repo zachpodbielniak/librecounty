@@ -1,0 +1,7 @@
+[submodule "deps/libregnum"]
+	path = deps/libregnum
+	url = git@gitlab.com:copyleft-games/libregnum.git
+	branch = feat/librecounty
+[submodule "deps/yaml-glib"]
+	path = deps/yaml-glib
+	url = git@gitlab.com:copyleft-games/yaml-glib.git

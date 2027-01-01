@@ -1,0 +1,32 @@
+#+title: Configuration
+#+description: All keys of librecounty.yaml
+#+authors: Zach Podbielniak
+#+created: 2027-01-01T12:00:00-05:00
+#+updated: 2027-01-01T12:00:00-05:00
+#+version: 0.0
+
+* Configuration
+
+=LcyConfig= reads =data/librecounty.yaml=. Everything may be left out. A key that is not known is an error, and so is a number out of its range; the message names the place: =librecounty.yaml: video.fov is a number from 30 to 90=.
+
+| Key | Without it | May be | |
+|-----+------------+--------+-|
+| =video.width=, =video.height= | 1280, 720 | 320 to 7680, 180 to 4320 | of the window |
+| =video.fullscreen= | false | | |
+| =video.quality= | medium | off, low, medium, high, ultra, photoreal | a level of the engine's render quality |
+| =video.dynamic_resolution= | true | | draws the world smaller when it is too slow |
+| =video.frame_time= | 33.3 | 4 to 100 | ms that it then aims at |
+| =video.fov= | 52 | 30 to 90 | degrees from top to bottom, on foot |
+| =audio.volume= | 0.8 | 0 to 1 | |
+| =audio.hearing= | 1 | 0 to 1 | how much loud noise harms the player's ears |
+| =audio.ringing= | 0.5 | 0 to 1 | how loud the ringing after it is; 0 for people who have enough of their own |
+| =controls.mouse= | 0.12 | 0.005 to 2 | degrees for each pixel |
+| =controls.invert= | false | | |
+| =rules.pvp= | false | | see [[file:rules.org][Factions and PvP]] |
+| =rules.friendly_fire= | false | | |
+| =factions= | none | | a mapping of names, each with what it thinks of others: =hostile=, =neutral=, =friendly= |
+
+** From C
+
+- =lcy_config_load_async()= reads on a thread of its own, so a slow disk never stops the game; =tests/test-config.c= holds it to that with a pipe that nobody writes into.
+- A new key is a line in the table =keys= of =src/lcy-config.c= and one here.

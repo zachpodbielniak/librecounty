@@ -1,0 +1,32 @@
+#+title: Vehicles
+#+description: The truck of the player and what follows from its numbers
+#+authors: Zach Podbielniak
+#+created: 2027-01-01T12:00:00-05:00
+#+updated: 2027-01-01T12:00:00-05:00
+#+version: 0.0
+
+* Vehicles
+
+Cars are the engine's =motor-vehicle3d=: an engine, a gearbox, axles, tires that press into soil. Nothing in the game moves them by itself.
+
+** The Ridgeback
+
+The truck of the player: a red crew cab pickup with a bed, 6.4 m long, 3350 kg with its load, solid axles, three locks, low range, 35 inch tires. It is nobody's: nose, lamps and name belong to no maker.
+
+- *In front*: brush guard, winch with fairlead, two lamps on the guard, head lamps with diodes.
+- *On the roof*: five marker lamps, a rack with a light bar, a case, a shovel and a rolled tarpaulin.
+- *Behind*: a ribbed cover of aluminium over the bed, bars across it, cans, recovery boards, bags and a case.
+
+It is written by =Pickup= in =deps/libregnum/data/vehicles/make-vehicles.py=; its numbers are in =ridgeback.vehicle.yaml= beside that.
+
+** Lamps
+
+All are a cool white. Head lamps, tail lamps and the five markers follow the light switch (=lights= of =motor-vehicle3d=). The bar and the lamps on the guard have a switch of their own: =lcy_stage_light_all (stage, "Truck", "light-bar", TRUE)=, and =pod-=.
+
+** Air
+
+Off the road the truck runs on about 95 kPa (14 psi). On the road it wants 380 (55 psi). The simulation presses a soft tire further in; =tires-bulge= at 2 draws the sidewalls as those of a tall mud tire go out.
+
+#+begin_src sh
+build/release/librecounty --level levels/truck.rlevel --car Truck --pressure 95 --bulge 2 --shot soft.png=3.9,0.5,4.6/1.9,0.5,0.9/22
+#+end_src

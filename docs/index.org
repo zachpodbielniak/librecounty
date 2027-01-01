@@ -1,0 +1,15 @@
+#+title: librecounty
+#+description: Where to find what
+#+authors: Zach Podbielniak
+#+created: 2027-01-01T12:00:00-05:00
+#+updated: 2027-01-01T12:00:00-05:00
+#+version: 0.0
+
+* Documentation
+
+| Folder | What |
+|--------+------|
+| [[file:building/index.org][building/]] | packages, targets, the engine's branch |
+| [[file:design/architecture.org][design/]] | what the game is, and how the program is cut |
+| [[file:systems/config.org][systems/]] | each system: [[file:systems/config.org][configuration]], [[file:systems/rules.org][factions and PvP]], [[file:systems/vehicles.org][vehicles]] |
+| [[file:demo/status.org][demo/]] | the tech demo: [[file:demo/storyboard.org][storyboard]], [[file:demo/status.org][what works]] |

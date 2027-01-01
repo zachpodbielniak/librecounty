@@ -1,0 +1,31 @@
+#+title: Architecture
+#+description: What decides, what shows, and where a server will come in
+#+authors: Zach Podbielniak
+#+created: 2027-01-01T12:00:00-05:00
+#+updated: 2027-01-01T12:00:00-05:00
+#+version: 0.0
+
+* Architecture
+
+** The idea
+
+People survive in a county that nobody runs any more. They find things, mend things, drive, hide and shoot; alone or in groups that belong to factions. Infected are a danger to all of them. Other players are one when a game has PvP on.
+
+** One seam
+
+The program is cut in one place: between what decides and what shows.
+
+- *What decides* takes intents (walk there, aim there, fire, use) from whoever plays somebody: a keyboard, a script, the mind of a companion, later a network. It goes on in steps of 1/60 s, and the same intents give the same result.
+- *What shows* looks at that and draws it, makes it heard, and puts numbers on the screen. It changes nothing.
+
+With that the film is the game played by a script, tests play it without a window, and a server can take over the first half.
+
+** Parts
+
+| Part | Decides | File |
+|------+---------+------|
+| =LcyStage= | | a level with its renderer and its ears: =src/lcy-stage.h= |
+| =LcyConfig= | | =librecounty.yaml=: =src/lcy-config.h= |
+| =LcyRules= | yes | factions, groups, PvP: =src/lcy-rules.h= |
+
+The engine has the rest: bodies, tires, mud, ballistics, sound in rooms, senses and needs of creatures. The game says who and where.

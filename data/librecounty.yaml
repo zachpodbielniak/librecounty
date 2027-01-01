@@ -1,0 +1,32 @@
+# librecounty.yaml - how the game looks, sounds and plays
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Everything here may be left out; docs/systems/config.org has all keys.
+# A copy in ~/.config/librecounty/librecounty.yaml is read instead of this one.
+video:
+  width: 1280
+  height: 720
+  fullscreen: false
+  quality: medium              # off, low, medium, high, ultra, photoreal
+  dynamic_resolution: true
+  frame_time: 33.3             # ms
+  fov: 52
+audio:
+  volume: 0.8
+  hearing: 1.0                 # how much loud noise harms the ears of the player
+  ringing: 0.5                 # 0 for people who have enough of their own
+controls:
+  mouse: 0.12                  # degrees for each pixel
+  invert: false
+rules:
+  pvp: false                   # whether players can hurt players outside of their group
+  friendly_fire: false
+factions:
+  wayfarers:                   # the player and who goes along
+    infected: hostile
+    reavers: hostile
+  reavers:                     # they take what others have found
+    infected: hostile
+  infected:

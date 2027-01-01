@@ -1,0 +1,19 @@
+#+title: Status of the demo
+#+description: Milestones, and what works
+#+authors: Zach Podbielniak
+#+created: 2027-01-01T12:00:00-05:00
+#+updated: 2027-01-01T12:00:00-05:00
+#+version: 0.0
+
+* Status of the demo
+
+| Milestone | Version | State |
+|-----------+---------+-------|
+| 1. Skeleton | 0.0.1 | done |
+| 2. The truck | 0.0.1 | done |
+| 3. Lake drive | 0.1 | |
+| 4. Characters | 0.2 | |
+| 5. Gas station | 0.3 | |
+| 6. Night drive, farm | 0.4 | |
+| 7. House, bunker | 0.5 | |
+| 8. Whole demo, film | 0.6 | |

@@ -1,0 +1,23 @@
+#+title: Factions and PvP
+#+description: Who belongs together, and who may hurt whom
+#+authors: Zach Podbielniak
+#+created: 2027-01-01T12:00:00-05:00
+#+updated: 2027-01-01T12:00:00-05:00
+#+version: 0.0
+
+* Factions and PvP
+
+- A *faction* is where somebody comes from. Two factions are hostile, neutral or friendly to each other, and that goes both ways.
+- A *group* is who goes together right now: players of any factions.
+- The *PvP switch* is about players only. The infected do not read it.
+
+=lcy_rules_may_hurt()= is the only place that answers the question. The first line that fits decides:
+
+| Who and whom | Hurts |
+|--------------+-------|
+| in the same group | with =friendly_fire= |
+| both are players | with =pvp= |
+| of friendly factions, or the same one | with =friendly_fire= |
+| anybody else | yes |
+
+=lcy_rules_dup_foes()= gives the engine's fighters the names they shoot at on sight.
