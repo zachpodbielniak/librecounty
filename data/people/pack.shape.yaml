@@ -18,5 +18,5 @@ shape:
       axis: z
       children:
         - {type: box, name: side pocket, size: [0.090, 0.160, 0.050], round: 0.018, location: [-0.280, 1.105, 0.160]}
-        - {type: capsule, name: strap above, from: [-0.205, 1.430, 0.095], to: [-0.030, 1.505, 0.118], radius: 0.015}
-        - {type: capsule, name: strap in front, from: [-0.030, 1.505, 0.118], to: [0.120, 1.400, 0.130], radius: 0.015}
+        - {type: capsule, name: strap above, from: [-0.205, 1.425, 0.098], to: [-0.040, 1.512, 0.128], radius: 0.012}
+        - {type: capsule, name: strap in front, from: [-0.040, 1.512, 0.128], to: [0.118, 1.405, 0.146], radius: 0.012}

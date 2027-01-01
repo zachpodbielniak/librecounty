@@ -50,7 +50,29 @@ An order replaces the one before. Its keys: =go= (up to 12 places, x and z), =pa
 
 ** How they are made
 
-=data/people/*.person.yaml= are put together from heads, hands and clothes of the engine's examples and from =carrier= and =pack= here, in other colours. =infected-skin=, =infected-arm= and =infected-shirt= have blood where it would be: at the mouth, the hands and down the chest. =infected.ranim= and =survivor.ranim= say when they do what, =*.motion.yaml= how: =shamble=, =sprint=, =grab=, =reel=; =low=, =sneak=, =search=, =point=.
+=tools/make-people.py= writes =data/people/bodies/= and the =*.person.yaml= files. Shapes come from the MakeHuman project: its base mesh, morphs, clothes, hair and skins, which its =LICENSE.md= (section C) releases as CC0 1.0. They may be used for anything, and need no credit; they get one all the same.
+
+What the program does to them:
+
+1. Mixes a body: sex, age, muscle, weight, origin, and single features such as cheek bones or a hump on the nose (=CAST= in the program).
+2. Poses it like the rig of libregnum: each bone of MakeHuman is turned and stretched to where that rig has it, and the head is placed by its eyes. So every motion, grip and wound of the engine fits. =data/people/person.rig.yaml= is that rig with lips and jaw where these faces have them.
+3. Hangs clothes on it, and leaves out the skin that is under them.
+4. Paints: stubble, clipped hair, mud that is thickest at the feet, skin without blood in it, veins, and blood at the mouth, hands and chest that ran down. All of that is worked out from where on the body a dot of the picture is, so it goes on over seams.
+
+To change somebody, change =CAST= and run it again:
+
+#+begin_src bash
+# once: the sources, some 300 MB, which are not part of this repository
+git clone --depth 1 https://github.com/makehumancommunity/makehuman.git ~/mh/src
+curl -Lo ~/mh/assets.zip https://files2.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip
+unzip -d ~/mh/pack ~/mh/assets.zip
+make tools
+tools/make-people.py ~/mh survivor
+#+end_src
+
+It needs =python3-numpy= and =python3-pillow=. The game needs neither.
+
+=carrier= and =pack= are ours, sculpted for the engine. =infected.ranim= and =survivor.ranim= say when they do what, =*.motion.yaml= how: =shamble=, =sprint=, =grab=, =reel=; =low=, =sneak=, =search=, =point=.
 
 =levels/people.rlevel= has all of them in a row, =--chapter yard= a fight to try things in.
 

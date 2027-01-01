@@ -17,3 +17,13 @@ $(BUILDDIR)/tests/%: $(OBJDIR)/tests/%.o $(GAME_LIB) $(LRG_LIB)
 	@mkdir -p $(@D)
 	@echo "  LINK    $@"
 	@$(CC) $(LDFLAGS_ALL) -o $@ $(filter-out $(LRG_LIB),$^) $(LIBS_ALL)
+
+$(OBJDIR)/tools/%.o: tools/%.c config.mk | $(LRG_LIB)
+	@mkdir -p $(@D)
+	@echo "  CC      $<"
+	@$(CC) $(CFLAGS_ALL) -c -o $@ $<
+
+$(BUILDDIR)/tools/%: $(OBJDIR)/tools/%.o $(LRG_LIB)
+	@mkdir -p $(@D)
+	@echo "  LINK    $@"
+	@$(CC) $(LDFLAGS_ALL) -o $@ $(filter-out $(LRG_LIB),$^) $(LIBS_ALL)

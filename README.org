@@ -9,7 +9,7 @@
 
 An open world after the end of ours. Scrounge, band together, get home before dark. People and infected are out there; with PvP on, so are other players.
 
-Written in C (gnu89) with GLib and GObject, on the [[https://gitlab.com/copyleft-games/libregnum][libregnum]] engine. Every model, texture, sound and level is a text file that the engine turns into what you see and hear.
+Written in C (gnu89) with GLib and GObject, on the [[https://gitlab.com/copyleft-games/libregnum][libregnum]] engine. Vehicles, buildings, landscapes, sounds and levels are text files that the engine turns into what you see and hear.
 
 ** State
 
@@ -36,6 +36,10 @@ build/release/librecounty --level levels/truck.rlevel --shot front.png=6.8,1.9,4
 ** Documentation
 
 Begin at [[file:docs/index.org][docs/index.org]].
+
+** Credits
+
+Bodies, faces, hair, clothes and skins of the people are made from assets of the [[http://www.makehumancommunity.org][MakeHuman]] project, which are CC0 1.0; =tools/make-people.py= turns them into ours.
 
 ** License
 

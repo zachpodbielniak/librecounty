@@ -24,4 +24,4 @@ cameras:
   - {from: 18.8, kind: fixed, eye: [13, 0.95, -7.5], of: Truck, to: [0, 1.0, 0], looks: true, fov: 40}
   - {from: 24.5, kind: chase, of: Truck, fov: 48}
 lines:
-  - {from: 4, until: 7.5, who: Guide, says: "Stay in my tracks. The shore is soft after the rain."}
+  - {from: 4, until: 7.5, who: Mara, says: "Stay in my tracks. The shore is soft after the rain."}

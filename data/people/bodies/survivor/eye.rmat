@@ -1,0 +1,13 @@
+# eye.rmat - eyes of Survivor
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Written by tools/make-people.py; the pictures come from MakeHuman (CC0).
+version: 1
+name: eye
+metallic: 0
+roughness: 0.3
+clearcoat: 1
+clearcoat_roughness: 0.03
+textures: {albedo: eye.png}

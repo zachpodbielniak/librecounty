@@ -1,0 +1,12 @@
+# suit.rmat - suit of Joss
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Written by tools/make-people.py; the pictures come from MakeHuman (CC0).
+version: 1
+name: suit
+metallic: 0
+roughness: 0.88
+double_sided: true
+textures: {albedo: suit.png, normal: suit-normal.png}

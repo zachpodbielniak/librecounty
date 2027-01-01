@@ -1,0 +1,14 @@
+# lashes.rmat - lashes of Survivor
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Written by tools/make-people.py; the pictures come from MakeHuman (CC0).
+version: 1
+name: lashes
+metallic: 0
+roughness: 0.9
+double_sided: true
+blend: cutout
+alpha_cutoff: 0.38
+textures: {albedo: lashes.png}

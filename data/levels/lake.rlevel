@@ -64,7 +64,7 @@ nodes:
           - {type: vehicle-sound3d, props: {exhaust-length: 3.6, silencer: 0.7, seed: 1}}
   - name: Driver
     components:
-      - {type: person3d, props: {person-path: ../examples/data/life/people/bruno.person.yaml, drives: Truck, seat-time: 0}}
-  - name: Guide
+      - {type: person3d, props: {person-path: people/survivor.person.yaml, drives: Truck, seat-time: 0}}
+  - name: Mara
     components:
-      - {type: person3d, props: {person-path: ../examples/data/life/people/bruno.person.yaml, drives: Lead, seat-time: 0}}
+      - {type: person3d, props: {person-path: people/driver.person.yaml, drives: Lead, seat-time: 0}}

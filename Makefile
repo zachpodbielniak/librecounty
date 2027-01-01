@@ -19,7 +19,7 @@ TEST_SRC := $(wildcard tests/test-*.c)
 TEST_BIN := $(TEST_SRC:tests/%.c=$(BUILDDIR)/tests/%)
 
 .DEFAULT_GOAL := all
-.PHONY: all tests test run deps check-deps print-deps show-config install clean help
+.PHONY: all tests test run deps check-deps print-deps show-config install clean help tools
 .SECONDARY:
 
 all: $(GAME)
@@ -65,6 +65,10 @@ tests: $(GAME) $(TEST_BIN)
 	@echo "all tests passed"
 
 test: tests
+
+# what makes data, and is not needed to play
+tools: $(BUILDDIR)/tools/obj-to-rmesh
+
 
 run: $(GAME)
 	$(GAME)

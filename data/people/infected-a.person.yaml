@@ -1,19 +1,21 @@
-# infected-a.person.yaml - one of the infected: shirt
+# infected-a.person.yaml - one of the infected: a white shirt once
 #
 # Copyright 2027 Zach Podbielniak
 # SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Written by tools/make-people.py.
 version: 1
 name: Infected
-rig: ../../deps/libregnum/examples/data/photoreal-game/people/person.rig.yaml
+rig: person.rig.yaml
 motion: infected.ranim
 parts:
-  - {name: head, mesh: ../../deps/libregnum/examples/data/photoreal-game/people/sam-head.mesh.yaml, material: ../../deps/libregnum/examples/data/photoreal-game/people/skin.rmat, texture: infected-skin.texture.yaml, texture_size: 1536, bones: neck head chest jaw lid* brow* corner* lip* cheek*}
-  - {name: eye left, mesh: ../../deps/libregnum/examples/data/photoreal-game/people/eye.mesh.yaml, material: ../../deps/libregnum/examples/data/photoreal-game/people/eye.rmat, texture: infected-eye.texture.yaml, texture_size: 512, at: [0.0745, 1.620, -0.0315], bones: eye.L, levels: [1, 0.3, 0]}
-  - {name: eye right, mesh: ../../deps/libregnum/examples/data/photoreal-game/people/eye.mesh.yaml, material: ../../deps/libregnum/examples/data/photoreal-game/people/eye.rmat, texture: infected-eye.texture.yaml, texture_size: 512, at: [0.0745, 1.620, 0.0315], bones: eye.R, levels: [1, 0.3, 0]}
-  - {name: teeth, mesh: ../../deps/libregnum/examples/data/photoreal-game/people/teeth.mesh.yaml, material: ../../deps/libregnum/examples/data/photoreal-game/people/teeth.rmat, bones: head jaw, levels: [1, 0, 0]}
-  - {name: trousers, mesh: ../../deps/libregnum/examples/data/photoreal-game/people/trousers.mesh.yaml, material: ../../deps/libregnum/examples/data/photoreal-game/people/cloth.rmat, texture: ../../deps/libregnum/examples/data/photoreal-game/people/denim.texture.yaml, texture_size: 1024, color: [0.45, 0.46, 0.5], bones: hips upper_leg.* lower_leg.*}
-  - {name: boots, mesh: ../../deps/libregnum/examples/data/photoreal-game/people/boot.mesh.yaml, material: ../../deps/libregnum/examples/data/photoreal-game/people/boots.rmat, texture: ../../deps/libregnum/examples/data/photoreal-game/people/leather.texture.yaml, texture_size: 1024, color: [0.55, 0.5, 0.42], at: [0, 0, -0.106], turn: [0, 4, 0], mirror: true, bones: lower_leg.* foot.* toes.*}
-  - {name: shirt, mesh: ../../deps/libregnum/examples/data/wound/shirt.mesh.yaml, material: ../../deps/libregnum/examples/data/photoreal-game/people/cloth.rmat, texture: infected-shirt.texture.yaml, texture_size: 1536, color: [1, 1, 1], bones: hips spine chest clavicle.* upper_arm.* lower_arm*}
-  - {name: left arm, mesh: ../../deps/libregnum/examples/data/wound/arm.mesh.yaml, material: ../../deps/libregnum/examples/data/photoreal-game/people/skin.rmat, texture: infected-arm.texture.yaml, texture_size: 1024, at: [0.006, 0.985, -0.474], turn: [35, 0, 0], bones: upper_arm.L lower_arm* hand.L thumb*.L index*.L middle*.L ring*.L pinky*.L, levels: [1, 0.4, 0.1]}
-  - {name: right arm, mesh: ../../deps/libregnum/examples/data/wound/arm.mesh.yaml, material: ../../deps/libregnum/examples/data/photoreal-game/people/skin.rmat, texture: infected-arm.texture.yaml, texture_size: 1024, at: [0.006, 0.985, 0.474], turn: [-35, 0, 0], scale: [1, 1, -1], bones: upper_arm.R lower_arm* hand.R thumb*.R index*.R middle*.R ring*.R pinky*.R, levels: [1, 0.4, 0.1]}
-  - {name: hair, groom: ../../deps/libregnum/examples/data/photoreal-game/people/sam-hair.rgroom, on: head, material: ../../deps/libregnum/examples/data/photoreal-game/people/hair.rmat, tint_skin: true, levels: [1, 0.4, 0.15]}
+  - {name: head, mesh: bodies/infected-a/head.rmesh, material: bodies/infected-a/skin.rmat, bones: neck head chest clavicle.* jaw lid* brow* corner* lip* cheek*, levels: [1, 0.45, 0.12]}
+  - {name: hands, mesh: bodies/infected-a/arms.rmesh, material: bodies/infected-a/skin.rmat, bones: upper_arm.* lower_arm* hand.* thumb* index* middle* ring* pinky*, levels: [1, 0.4, 0.1]}
+  - {name: eye right, mesh: bodies/infected-a/eye-right.rmesh, material: bodies/infected-a/eye.rmat, bones: eye.R, levels: [1, 0.4, 0]}
+  - {name: eye left, mesh: bodies/infected-a/eye-left.rmesh, material: bodies/infected-a/eye.rmat, bones: eye.L, levels: [1, 0.4, 0]}
+  - {name: suit, mesh: bodies/infected-a/suit.rmesh, material: bodies/infected-a/suit.rmat, bones: hips spine chest clavicle.* upper_arm.* lower_arm* upper_leg.* lower_leg.*, levels: [1, 0.45, 0.12]}
+  - {name: shoes, mesh: bodies/infected-a/shoes.rmesh, material: bodies/infected-a/shoes.rmat, bones: lower_leg.* foot.* toes.*, levels: [1, 0.4, 0.1]}
+  - {name: teeth, mesh: bodies/infected-a/teeth.rmesh, material: bodies/infected-a/teeth.rmat, bones: head jaw, levels: [1, 0.3, 0]}
+  - {name: lashes, mesh: bodies/infected-a/lashes.rmesh, material: bodies/infected-a/lashes.rmat, bones: head lid*, levels: [1, 0, 0]}
+  - {name: brows, mesh: bodies/infected-a/brows.rmesh, material: bodies/infected-a/brows.rmat, bones: head brow*, levels: [1, 0.6, 0]}
+  - {name: hair, mesh: bodies/infected-a/hair.rmesh, material: bodies/infected-a/hair.rmat, bones: head neck, levels: [1, 0.6, 0.25]}

@@ -2,21 +2,21 @@
 #
 # Copyright 2027 Zach Podbielniak
 # SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Written by tools/make-people.py.
 version: 1
 name: Hostile
-rig: ../../deps/libregnum/examples/data/photoreal-game/people/person.rig.yaml
+rig: person.rig.yaml
 motion: survivor.ranim
 parts:
-  - {name: head, mesh: ../../deps/libregnum/examples/data/photoreal-game/people/sam-head.mesh.yaml, material: ../../deps/libregnum/examples/data/photoreal-game/people/skin.rmat, texture: ../../deps/libregnum/examples/data/photoreal-game/people/skin.texture.yaml, texture_size: 1536, bones: neck head chest jaw lid* brow* corner* lip* cheek*}
-  - {name: eye left, mesh: ../../deps/libregnum/examples/data/photoreal-game/people/eye.mesh.yaml, material: ../../deps/libregnum/examples/data/photoreal-game/people/eye.rmat, texture: ../../deps/libregnum/examples/data/photoreal-game/people/sam-eye.texture.yaml, texture_size: 512, at: [0.0745, 1.620, -0.0315], bones: eye.L, levels: [1, 0.3, 0]}
-  - {name: eye right, mesh: ../../deps/libregnum/examples/data/photoreal-game/people/eye.mesh.yaml, material: ../../deps/libregnum/examples/data/photoreal-game/people/eye.rmat, texture: ../../deps/libregnum/examples/data/photoreal-game/people/sam-eye.texture.yaml, texture_size: 512, at: [0.0745, 1.620, 0.0315], bones: eye.R, levels: [1, 0.3, 0]}
-  - {name: teeth, mesh: ../../deps/libregnum/examples/data/photoreal-game/people/teeth.mesh.yaml, material: ../../deps/libregnum/examples/data/photoreal-game/people/teeth.rmat, bones: head jaw, levels: [1, 0, 0]}
-  - {name: trousers, mesh: ../../deps/libregnum/examples/data/photoreal-game/people/trousers.mesh.yaml, material: ../../deps/libregnum/examples/data/photoreal-game/people/cloth.rmat, texture: ../../deps/libregnum/examples/data/photoreal-game/people/denim.texture.yaml, texture_size: 1024, color: [0.3, 0.3, 0.32], bones: hips upper_leg.* lower_leg.*}
-  - {name: boots, mesh: ../../deps/libregnum/examples/data/photoreal-game/people/boot.mesh.yaml, material: ../../deps/libregnum/examples/data/photoreal-game/people/boots.rmat, texture: ../../deps/libregnum/examples/data/photoreal-game/people/leather.texture.yaml, texture_size: 1024, color: [0.25, 0.25, 0.25], at: [0, 0, -0.106], turn: [0, 4, 0], mirror: true, bones: lower_leg.* foot.* toes.*}
-  - {name: hands, mesh: ../../deps/libregnum/examples/data/photoreal-game/people/hand.mesh.yaml, material: ../../deps/libregnum/examples/data/photoreal-game/people/skin.rmat, texture: ../../deps/libregnum/examples/data/photoreal-game/people/skin.texture.yaml, texture_size: 1024, color: [0.92, 0.86, 0.82], at: [0.006, 0.985, -0.474], turn: [35, 0, 0], scale: [1.06, 1.0, 1.08], mirror: true, bones: hand.* lower_arm* thumb* index* middle* ring* pinky*}
-  - {name: jacket, mesh: ../../deps/libregnum/examples/data/photoreal-game/people/sam-coat.mesh.yaml, material: ../../deps/libregnum/examples/data/photoreal-game/people/canvas.rmat, texture: ../../deps/libregnum/examples/data/photoreal-game/people/canvas.texture.yaml, texture_size: 1536, bones: hips spine chest clavicle.* upper_arm.* lower_arm*, color: [0.26, 0.27, 0.32]}
-  - {name: jumper, mesh: ../../deps/libregnum/examples/data/photoreal-game/people/jumper.mesh.yaml, material: ../../deps/libregnum/examples/data/photoreal-game/people/wool.rmat, texture: ../../deps/libregnum/examples/data/photoreal-game/people/scarf.texture.yaml, texture_size: 1024, bones: chest neck, color: [0.16, 0.16, 0.17]}
-  - {name: carrier, mesh: carrier.mesh.yaml, material: ../../deps/libregnum/examples/data/photoreal-game/people/canvas.rmat, texture: nylon.texture.yaml, texture_size: 1536, color: [0.4, 0.42, 0.46], bones: spine chest}
-  - {name: hat, wear: "hat:combat-helmet", on: head, color: [0.42, 0.42, 0.4]}
-  - {name: brows, groom: ../../deps/libregnum/examples/data/photoreal-game/people/sam-brows.rgroom, on: head, material: ../../deps/libregnum/examples/data/photoreal-game/people/hair.rmat, levels: [1, 0.4, 0]}
-  - {name: beard, groom: ../../deps/libregnum/examples/data/photoreal-game/people/sam-beard.rgroom, on: head, material: ../../deps/libregnum/examples/data/photoreal-game/people/hair.rmat, tint_skin: true, levels: [1, 0.4, 0.15]}
+  - {name: head, mesh: bodies/hostile-a/head.rmesh, material: bodies/hostile-a/skin.rmat, bones: neck head chest clavicle.* jaw lid* brow* corner* lip* cheek*, levels: [1, 0.45, 0.12]}
+  - {name: hands, mesh: bodies/hostile-a/arms.rmesh, material: bodies/hostile-a/skin.rmat, bones: upper_arm.* lower_arm* hand.* thumb* index* middle* ring* pinky*, levels: [1, 0.4, 0.1]}
+  - {name: eye right, mesh: bodies/hostile-a/eye-right.rmesh, material: bodies/hostile-a/eye.rmat, bones: eye.R, levels: [1, 0.4, 0]}
+  - {name: eye left, mesh: bodies/hostile-a/eye-left.rmesh, material: bodies/hostile-a/eye.rmat, bones: eye.L, levels: [1, 0.4, 0]}
+  - {name: suit, mesh: bodies/hostile-a/suit.rmesh, material: bodies/hostile-a/suit.rmat, bones: hips spine chest clavicle.* upper_arm.* lower_arm* upper_leg.* lower_leg.*, levels: [1, 0.45, 0.12]}
+  - {name: shoes, mesh: bodies/hostile-a/shoes.rmesh, material: bodies/hostile-a/shoes.rmat, bones: lower_leg.* foot.* toes.*, levels: [1, 0.4, 0.1]}
+  - {name: teeth, mesh: bodies/hostile-a/teeth.rmesh, material: bodies/hostile-a/teeth.rmat, bones: head jaw, levels: [1, 0.3, 0]}
+  - {name: lashes, mesh: bodies/hostile-a/lashes.rmesh, material: bodies/hostile-a/lashes.rmat, bones: head lid*, levels: [1, 0, 0]}
+  - {name: brows, mesh: bodies/hostile-a/brows.rmesh, material: bodies/hostile-a/brows.rmat, bones: head brow*, levels: [1, 0.6, 0]}
+  - {name: carrier, mesh: carrier.mesh.yaml, material: ../../deps/libregnum/examples/data/photoreal-game/people/canvas.rmat, texture: nylon.texture.yaml, texture_size: 1536, bones: spine chest}
+  - {name: hat, wear: "hat:combat-helmet", on: head, color: [0.42, 0.42, 0.40]}
