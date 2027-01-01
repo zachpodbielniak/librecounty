@@ -101,3 +101,7 @@ In a level whose =air-sound3d= has =microphone: ear= shots harm the ears of who 
 Measured in =--chapter yard=: 857 shots a minute from the carbine, which has no number for that: it follows from gas, bolt and spring. After four bursts the tone stands at -40 dBFS, and 2 to 4 kHz are 40 dB down.
 
 A film is levelled: ears have room for 100 dB between wind and a rifle, a living room has not.
+
+** Making room
+
+=tools/make-room.py data/chapters/station.chapter.yaml 52 16= puts 16 s into a chapter at second 52: all that happens then or later moves, its length too. Places and codes are left alone. Tests that play a chapter up to some second have to follow.

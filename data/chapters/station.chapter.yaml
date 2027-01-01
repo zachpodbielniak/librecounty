@@ -3,7 +3,7 @@
 # Copyright 2027 Zach Podbielniak
 # SPDX-License-Identifier: AGPL-3.0-or-later
 level: levels/station.rlevel
-length: 60
+length: 76
 ears: Survivor
 people:
   - {name: Survivor, faction: wayfarers, mind: led, tough: 4}
@@ -22,6 +22,10 @@ gates:
   - {at: 24, out: Truck, hint: "Stop beside the pumps, and get out (E)"}
   - {at: 50, clear: infected, hint: "Hold them off"}
 cues:
+  # nobody is left, and nobody hears anything
+  - {at: 53, order: Survivor, go: [[-3.6, 5.6]], pace: 1.0, look: [3, 1.5, 5.4]}
+  - {at: 52.6, order: Mara, go: [[2.0, 5.2], [-1.9, 5.3]], pace: 1.5, look: [-3.6, 1.5, 5.6]}
+  - {at: 54, order: Joss, go: [[7.5, 9.5]], pace: 1.2, look: [13, 1.0, -4], ready: true}
   - {at: 0, tires: Truck, kpa: 95}
   - {at: 0, set: Truck.motor-vehicle3d.tires-bulge, to: 2}
   - {at: 0, tires: Lead, kpa: 90}
@@ -50,11 +54,18 @@ cameras:
   - {from: 0, kind: chase, of: Truck, fov: 48}
   - {from: 9, kind: fixed, eye: [-20, 0.45, 7.4], of: Truck, to: [1.9, 0.5, -0.8], looks: true, fov: 30}
   - {from: 16, kind: beside, of: Truck, eye: [3.6, 0.5, -3.0], to: [1.9, 0.42, -0.9], fov: 34}
-  # out of the cars
   - {from: 20.6, kind: fixed, eye: [-9.5, 1.5, 4.2], to: [-3, 1.1, 7.6], fov: 52}
   - {from: 24.5, kind: chase, of: Survivor, eye: [-1.9, 1.85, 0.75], to: [6, 1.2, 0.1], fov: 52}
-  # they come round the container
   - {from: 30.5, kind: fixed, eye: [-13.2, 1.3, -1.2], to: [-20, 1.0, -9], fov: 50}
   - {from: 33.5, kind: fixed, eye: [-9.3, 1.25, 7.0], of: Survivor, to: [0.4, 1.3, 0], looks: true, fov: 46}
   - {from: 36.5, kind: chase, of: Mara, eye: [-1.8, 1.8, 0.7], to: [6, 1.2, 0.1], fov: 52}
   - {from: 42, kind: fixed, eye: [2.5, 1.0, -4.5], to: [9, 1.1, 5], fov: 52}
+  - {from: 52, kind: fixed, eye: [-5.6, 1.6, 3.9], of: Survivor, to: [0.6, 1.45, 0], looks: true, fov: 44}
+  - {from: 60.5, kind: fixed, eye: [-4.3, 1.75, 6.6], of: Mara, to: [0, 1.5, 0], looks: true, fov: 40}
+  - {from: 66, kind: fixed, eye: [-9.5, 2.4, 11.0], to: [0, 1.0, 2], fov: 54}
+lines:
+  - {from: 55.5, until: 57.3, who: Mara, says: "...you hit?"}
+  - {from: 57.8, until: 59.4, who: Survivor, says: "What?"}
+  - {from: 60.6, until: 62.8, who: Mara, says: "I said, are you hit?"}
+  - {from: 63.4, until: 65.8, who: Survivor, says: "All I hear is ringing."}
+  - {from: 67, until: 70.5, who: Joss, says: "And everything for five miles has heard us."}

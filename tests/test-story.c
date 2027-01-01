@@ -107,7 +107,7 @@ test_farm(
 	LcySession         *session;
 	gfloat              at[3];
 
-	stage = play ("farm", 120.0);
+	stage = play ("farm", 136.0);
 	session = lcy_stage_get_session (stage);
 	g_assert_true (lcy_keypad_is_open (lcy_session_get_keypad (session, "AlarmPad")));
 	g_test_message ("%u infected and %u wayfarers stand", lcy_session_count (session, "infected"), lcy_session_count (session, "wayfarers"));
@@ -130,7 +130,7 @@ test_raid(
 	LrgEntity3D              *door;
 	guint                     i;
 
-	stage = play ("raid", 56.0);
+	stage = play ("raid", 64.0);
 	session = lcy_stage_get_session (stage);
 	g_assert_true (lcy_keypad_is_open (lcy_session_get_keypad (session, "BunkerPad")));
 	for (i = 0; i < G_N_ELEMENTS (names); i++)
@@ -156,7 +156,7 @@ test_between(
 	gfloat                    at[3];
 	guint                     i;
 
-	night = play ("night", 32.0);
+	night = play ("night", 66.0);
 	lrg_entity3d_get_world_position (lrg_world3d_find_by_name (lcy_stage_get_world (night), "Truck"), at);
 	g_assert_cmpfloat (at[0], >, 30.0f);
 	g_assert_cmpfloat (at[1], >, -0.5f);
