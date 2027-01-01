@@ -1,0 +1,21 @@
+# branches.landscape.yaml - spruces, birches and bushes close beside a track
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+type: landscape
+name: branches
+seed: 3
+cells: 256
+cell-size: 1
+hills: 0
+rim: 0
+field-size: 0
+woods: 0
+clearing: 0
+grass: 0.2
+grounds:
+  - {kind: grass, texture: ../textures/turf.texture.yaml, size: 2.6}
+  - {kind: earth, texture: ../textures/earth.texture.yaml, size: 2.8}
+plants:
+  - {name: spruce, tree: ../trees/spruce.tree.yaml, points: "-8 -2.6, -3 2.7, 2 -2.5, 7 2.6", scale-min: 0.6, scale-max: 0.8}
+  - {name: bush, tree: ../trees/hawthorn.tree.yaml, points: "-12 0.6, 12 -0.4", scale-min: 0.5, scale-max: 0.6}

@@ -1,0 +1,26 @@
+# branches.rlevel - the truck goes through low branches and bushes, past a stone: to look at
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+type: level
+name: branches
+default_view: 3d
+environment:
+  sky: {source: equirect, path: levels/lake.backdrop.yaml}
+  ibl: {enabled: true, resolution: 256}
+  ambient: {color: [0.30, 0.32, 0.38], intensity: 1.0}
+  render_quality: {level: high}
+nodes:
+  - name: Sun
+    visual: {kind: light, params: {light_type: directional, cast_shadows: true, intensity: 1.0}}
+  - name: Land
+    components:
+      - {type: landscape3d, props: {landscape-path: landscape/branches.landscape.yaml, solid: true, solid-plants: true, plants-give: true}}
+  - name: Track
+    components:
+      - {type: drive-line3d, props: {width: 4, points: "-60 0 0; -20 0 0; 20 0 0; 60 0 0"}}
+  - name: Truck
+    transform: {location: [-26, 0.1, 0]}
+    prefab: {source: vehicles/ridgeback/ridgeback.rprefab, storage: reference, overrides: [components/+motor-driver3d]}
+    components:
+      - {type: motor-driver3d, props: {line: Track, job: rest, most: 7, faster: 2.2}}

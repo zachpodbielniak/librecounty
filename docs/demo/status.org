@@ -24,16 +24,15 @@ On an Iris Xe (Alder Lake GT2) at 1280 x 720, in the lake chapter, by =--bench=:
 
 | Quality | A picture | Goal |
 |---------+-----------+------|
-| low | 25 to 39 ms | 33 ms with its steps |
-| medium | 27 to 67 ms | |
+| low | 23 to 30 ms | 33 ms with its steps |
+| medium | not measured since 0.1.0 | |
 
-A step takes 9 to 11 ms there, and a picture has two at 30 a second: together some 20 pictures a second, which is not enough yet. Without sound and people a step takes 1.4 ms, so that is where to look first.
+A step takes 3.4 ms there, and a picture has two at 30 a second: about 30 pictures a second in the quality low. It was 9 to 11 ms until the engine stopped to paint dirt again that looks the same.
 
 A film of it takes 0.22 s a picture at 1280 x 720 in the quality =photoreal=.
 
 ** To do in milestone 3
 
-- splash, wake and drag where wheels go through water
 - the airliner beside the forest track
-- steps and pictures fast enough for 30 a second
-- somebody has to drive it by hand and say how it feels
+- the sound of breaking branches
+- somebody has to drive it by hand and say how it feels: at the end, when all of it can be played

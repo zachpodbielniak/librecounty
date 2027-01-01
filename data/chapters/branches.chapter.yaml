@@ -1,0 +1,10 @@
+# branches.chapter.yaml - to look at what branches do
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+level: levels/branches.rlevel
+length: 12
+cues:
+  - {at: 0.5, set: Truck.motor-driver3d.job, to: follow}
+cameras:
+  - {from: 0, kind: fixed, eye: [-1.5, 2.6, 9.5], of: Truck, to: [0, 1.2, 0], looks: true, fov: 50}

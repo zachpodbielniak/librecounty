@@ -29,6 +29,6 @@ Single trees and stones are thrown by =tools/scatter.sh=: it prints the =points=
 
 ** Limits
 
-- Wheels throw up mud but no water yet.
-- Trees and stones have no bodies: a car goes through them.
+- Trees, stones and bushes of =lake= have bodies and give way (=solid-plants=, =plants-give= of =landscape3d=): branches bend, and break off and fall when they are bent too far. =levels/branches.rlevel= is a place to look at just that.
+- Nothing is heard yet when a branch breaks; the landscape tells of it with =snapped=.
 - =ray_tracing= is off in all levels: on an Iris Xe its reflections come out as coloured dots on dark paint.
