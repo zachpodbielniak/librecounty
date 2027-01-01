@@ -9,6 +9,7 @@
 #include "lcy-config.h"
 #include "lcy-film.h"
 #include "lcy-hud.h"
+#include "lcy-play.h"
 #include "lcy-intent.h"
 
 #include <raylib.h>
@@ -170,25 +171,6 @@ load_config(
 	return lcy_config_new_from_data (text, path, error);
 }
 
-/* How good pictures look while somebody plays; films have what their level says. */
-static void
-use_quality(
-	LcyStage       *stage,
-	const LcyVideo *video
-){
-	g_autoptr(LrgRenderQuality) quality = NULL;
-	GEnumClass                 *levels;
-	GEnumValue                 *level;
-
-	levels = (GEnumClass *)g_type_class_ref (LRG_TYPE_RENDER_QUALITY_LEVEL);
-	level = g_enum_get_value_by_nick (levels, video->quality);
-	quality = lrg_render_quality_new (level != NULL ? (LrgRenderQualityLevel)level->value : LRG_RENDER_QUALITY_LEVEL_MEDIUM);
-	g_object_set (quality, "dynamic-resolution", video->dynamic_resolution, "min-render-scale", 0.5f,
-	              "target-frame-time", (gfloat)video->frame_time, "ray-tracing", FALSE, NULL);
-	lrg_world3d_renderer_set_quality (lcy_stage_get_renderer (stage), quality);
-	g_type_class_unref (levels);
-}
-
 /* How long pictures take at some moments of a chapter, drawn as for somebody who plays. */
 static gboolean
 bench_chapter(
@@ -197,6 +179,7 @@ bench_chapter(
 	LcyChapter  *chapter,
 	gint         width,
 	gint         height,
+	gdouble      until,
 	GError     **error
 ){
 	g_autoptr(GrlRenderTexture) canvas = NULL;
@@ -209,7 +192,7 @@ bench_chapter(
 	gdouble                     pictures;
 
 	canvas = grl_render_texture_new (width, height);
-	length = lcy_chapter_get_length (chapter);
+	length = until > 0.0 ? MIN (until, lcy_chapter_get_length (chapter)) : lcy_chapter_get_length (chapter);
 	last = (guint)(length * 60.0);
 	n = 0;
 	steps = pictures = 0.0;
@@ -239,26 +222,13 @@ bench_chapter(
 		grl_window_end_drawing (window);
 		if (n == 44u)
 		{
-			g_print ("%5.1f s: %.1f ms a picture\n", time, 1000.0 * pictures / n);
+			g_print ("%5.1f s: %.1f ms a picture, %.2f ms a step until now\n", time, 1000.0 * pictures / n, 1000.0 * steps / i);
 			pictures = 0.0;
 			n = 0;
 		}
 	}
 	g_print ("%.2f ms a step\n", 1000.0 * steps / last);
 	return TRUE;
-}
-
-/* The keys of somebody at the wheel; TRUE when one of them is down. */
-static gboolean
-read_drive_keys(
-	LcyDriveIntent *intent
-){
-	memset (intent, 0, sizeof *intent);
-	intent->ahead = (IsKeyDown (KEY_W) || IsKeyDown (KEY_UP) ? 1.0f : 0.0f) - (IsKeyDown (KEY_S) || IsKeyDown (KEY_DOWN) ? 1.0f : 0.0f);
-	intent->steer = (IsKeyDown (KEY_D) || IsKeyDown (KEY_RIGHT) ? 1.0f : 0.0f) - (IsKeyDown (KEY_A) || IsKeyDown (KEY_LEFT) ? 1.0f : 0.0f);
-	intent->hand_brake = IsKeyDown (KEY_SPACE);
-	intent->slow = IsKeyDown (KEY_LEFT_SHIFT);
-	return intent->ahead != 0.0f || intent->steer != 0.0f || intent->hand_brake;
 }
 
 /*
@@ -282,11 +252,6 @@ show_chapter(
 	LrgWorld3D                 *world;
 	LrgEntity3D                *air;
 	LcyView                     view;
-	LcyDriveIntent              intent;
-	LrgEntity3D                *truck;
-	LrgComponent               *driver;
-	gboolean                    by_hand = FALSE;
-	gboolean                    bar = FALSE;
 	g_autoptr(LcyHud)           hud = NULL;
 	LcySession                 *session;
 	LcyActor                   *ears;
@@ -333,8 +298,6 @@ show_chapter(
 			lrg_air_sound_set_offline (lrg_air_sound_component_get_sound (LRG_AIR_SOUND_COMPONENT (sound)), TRUE);
 	}
 
-	truck = lrg_world3d_find_by_name (world, "Truck");
-	driver = truck != NULL ? lrg_entity3d_get_component (truck, LRG_TYPE_MOTOR_DRIVER_COMPONENT) : NULL;
 	session = lcy_stage_get_session (stage);
 	ears = session != NULL && lcy_chapter_get_ears (chapter) != NULL ? lcy_session_get_actor (session, lcy_chapter_get_ears (chapter)) : NULL;
 	began = window != NULL ? GetTime () : 0.0;
@@ -355,28 +318,6 @@ show_chapter(
 		/* what it does to tires and lamps is there after the first step */
 		if (i > 0 && !lcy_chapter_play (chapter, stage, i == 1 ? 0.0 : time, time + 1.0 / 60.0, error))
 			return FALSE;
-		/* the first key takes the wheel, F gives it back */
-		if (on == NULL && window != NULL && driver != NULL)
-		{
-			if (read_drive_keys (&intent) && !by_hand)
-			{
-				by_hand = TRUE;
-				g_object_set (driver, "job", LRG_MOTOR_DRIVER_JOB_REST, NULL);
-			}
-			if (IsKeyPressed (KEY_F))
-			{
-				by_hand = FALSE;
-				g_object_set (driver, "job", LRG_MOTOR_DRIVER_JOB_FOLLOW, NULL);
-			}
-			if (IsKeyPressed (KEY_L))
-			{
-				bar = !bar;
-				(void)lcy_stage_light_all (stage, "Truck", "light-bar", bar);
-				(void)lcy_stage_light_all (stage, "Truck", "pod-", bar);
-			}
-		}
-		if (by_hand && !lcy_drive (truck, &intent, LCY_STEP))
-			by_hand = FALSE;
 		lcy_stage_step (stage);
 		lcy_chapter_look (chapter, stage, time, 1.0 / 60.0, &view);
 		if (ears != NULL)
@@ -461,8 +402,6 @@ show_chapter(
 		if (card != NULL)
 			lcy_hud_draw_card (hud, card, below, shows, showing->width, showing->height);
 		said = lcy_chapter_get_subtitle (chapter, time, &who);
-		if (on == NULL && i < 600u)
-			lcy_hud_draw_hint (hud, "W A S D take the wheel   F gives it back   Space hand brake   Shift low range   L lamps", showing->width, showing->height);
 		if (said != NULL)
 			lcy_hud_draw_subtitle (hud, who, said, showing->width, showing->height);
 		rlDrawRenderBatchActive ();
@@ -511,6 +450,7 @@ main(
 	gdouble                     from = 0.0;
 	gdouble                     until = 0.0;
 	gint                        rate = 30;
+	gint                        seed = 0;
 	gboolean                    mute = FALSE;
 	gboolean                    report = FALSE;
 	gboolean                    bench = FALSE;
@@ -529,7 +469,8 @@ main(
 	LcyView                     view = { { 7.0f, 2.2f, 6.0f }, { 0.0f, 1.0f, 0.0f }, 45.0f, FALSE };
 	gint                        i;
 	const GOptionEntry          entries[] = {
-		{ "chapter", 'c', 0, G_OPTION_ARG_STRING, &chapter_name, "Play a chapter: lake", "NAME" },
+		{ "chapter", 'c', 0, G_OPTION_ARG_STRING, &chapter_name, "Begin with this chapter: lake, station, loot, night, farm, raid, bunker", "NAME" },
+		{ "seed", 0, 0, G_OPTION_ARG_INT, &seed, "Of the game: its codes, and what is left to chance", "N" },
 		{ "film", 'f', 0, G_OPTION_ARG_FILENAME, &film, "Write it as a film with its sound", "FILE.mp4" },
 		{ "stills", 0, 0, G_OPTION_ARG_FILENAME, &stills, "Write pictures along its way", "FOLDER" },
 		{ "every", 0, 0, G_OPTION_ARG_DOUBLE, &every, "From one of them to the next (5)", "SECONDS" },
@@ -562,7 +503,8 @@ main(
 	g_option_context_add_main_entries (context, entries, NULL);
 	g_option_context_set_summary (context, "An open world after the end of ours: scrounge, band together, get home before dark.");
 	g_option_context_set_description (context, "Examples:\n"
-	                                  "  librecounty --chapter lake\n"
+	                                  "  librecounty\n"
+	                                  "  librecounty --chapter farm\n"
 	                                  "  librecounty --chapter lake --film lake.mp4 --width 960 --height 540\n"
 	                                  "  librecounty --chapter lake --stills /tmp/lake --every 4\n"
 	                                  "  librecounty --level levels/truck.rlevel --screenshot truck.png --eye 7,2,6 --target 0,1,0\n"
@@ -602,9 +544,9 @@ main(
 	}
 	/* who plays has the window that the configuration says, unless the command does */
 	if (width <= 0)
-		width = chapter_name != NULL && (!hidden || bench) ? lcy_config_get_video (config)->width : 1920;
+		width = level == NULL && (!hidden || bench) ? lcy_config_get_video (config)->width : 1920;
 	if (height <= 0)
-		height = chapter_name != NULL && (!hidden || bench) ? lcy_config_get_video (config)->height : 1080;
+		height = level == NULL && (!hidden || bench) ? lcy_config_get_video (config)->height : 1080;
 	memset (&showing, 0, sizeof showing);
 	showing.film = film;
 	showing.hearing = (gfloat)lcy_config_get_audio (config)->hearing;
@@ -636,7 +578,7 @@ main(
 		if (report && film == NULL && stills == NULL)
 		{
 			stage = lcy_stage_new (lcy_chapter_get_level (chapter), FALSE, &error);
-			if (stage == NULL || !lcy_chapter_populate (chapter, stage, lcy_config_get_rules (config), 7, &error) || !show_chapter (NULL, stage, chapter, &showing, &error))
+			if (stage == NULL || !lcy_chapter_populate (chapter, stage, lcy_config_get_rules (config), seed != 0 ? (guint32)seed : 7u, &error) || !show_chapter (NULL, stage, chapter, &showing, &error))
 			{
 				g_printerr ("librecounty: %s\n", error->message);
 				return 1;
@@ -650,6 +592,14 @@ main(
 		g_printerr ("librecounty: nothing to draw on\n");
 		return 1;
 	}
+	/* somebody who wants to play */
+	if (!hidden && level == NULL && car == NULL)
+	{
+		if (lcy_play_demo (window, config, chapter_name, seed != 0 ? (guint32)seed : g_random_int (), width, height, &error))
+			return EXIT_SUCCESS;
+		g_printerr ("librecounty: %s\n", error->message);
+		return 1;
+	}
 	stage = lcy_stage_new (chapter != NULL ? lcy_chapter_get_level (chapter) : level != NULL ? level : "levels/truck.rlevel", TRUE, &error);
 	if (stage == NULL)
 	{
@@ -658,14 +608,14 @@ main(
 	}
 	if (chapter != NULL)
 	{
-		if (!lcy_chapter_populate (chapter, stage, lcy_config_get_rules (config), 7, &error))
+		if (!lcy_chapter_populate (chapter, stage, lcy_config_get_rules (config), seed != 0 ? (guint32)seed : 7u, &error))
 		{
 			g_printerr ("librecounty: %s\n", error->message);
 			return 1;
 		}
 		if (!hidden || bench)
-			use_quality (stage, lcy_config_get_video (config));
-		if (bench ? bench_chapter (window, stage, chapter, width, height, &error) : show_chapter (window, stage, chapter, &showing, &error))
+			lcy_play_set_quality (stage, config);
+		if (bench ? bench_chapter (window, stage, chapter, width, height, until, &error) : show_chapter (window, stage, chapter, &showing, &error))
 			return EXIT_SUCCESS;
 		g_printerr ("librecounty: %s\n", error->message);
 		return 1;

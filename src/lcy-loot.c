@@ -212,6 +212,45 @@ lcy_loot_give(
 	g_hash_table_replace (self->owned, g_strconcat (who, "/", item, NULL), GUINT_TO_POINTER ((guint)now));
 }
 
+void
+lcy_loot_take_along(
+	LcyLoot *self,
+	LcyLoot *from
+){
+	GHashTableIter iter;
+	gpointer       key;
+	gpointer       count;
+
+	g_return_if_fail (LCY_IS_LOOT (self) && LCY_IS_LOOT (from));
+
+	g_hash_table_iter_init (&iter, from->owned);
+	while (g_hash_table_iter_next (&iter, &key, &count))
+		g_hash_table_replace (self->owned, g_strdup ((const gchar *)key), count);
+}
+
+void
+lcy_loot_give_list(
+	LcyLoot     *self,
+	const gchar *who,
+	const gchar *list
+){
+	g_auto(GStrv) lots = NULL;
+	guint         i;
+
+	g_return_if_fail (LCY_IS_LOOT (self) && who != NULL && list != NULL);
+
+	lots = g_strsplit (list, ",", -1);
+	for (i = 0; lots[i] != NULL; i++)
+	{
+		gchar *count = strrchr (g_strstrip (lots[i]), ' ');
+
+		if (count == NULL)
+			continue;
+		*count = '\0';
+		lcy_loot_give (self, who, lots[i], (gint)g_ascii_strtoll (count + 1, NULL, 10));
+	}
+}
+
 const gchar *
 lcy_loot_get_title(
 	LcyLoot *self,

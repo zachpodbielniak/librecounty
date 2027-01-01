@@ -11,28 +11,20 @@
 |-----------+---------+-------|
 | 1. Skeleton | 0.0.1 | done |
 | 2. The truck | 0.0.1 | done |
-| 3. Lake drive | 0.1 | playable and filmed; what is open is below |
-| 4. Characters | 0.2 | the cast, infected, companions and the fight; playing on foot follows with the gas station |
-| 5. Gas station | 0.3 | fight, hearing, loot and compressor done; playing on foot is open |
+| 3. Lake drive | 0.1 | done |
+| 4. Characters | 0.2 | done |
+| 5. Gas station | 0.3 | fight, hearing, loot and compressor done |
 | 6. Night drive, farm | 0.4 | done |
 | 7. House, bunker | 0.5 | done |
-| 8. Whole demo, film | 0.6 | |
+| 8. Whole demo, film | 0.6 | all of it can be played; the film is made by =tools/film.sh= |
 
 ** Measured
 
-On an Iris Xe (Alder Lake GT2) at 1280 x 720, in the lake chapter, by =--bench=:
+Pictures and steps are in [[file:playing.org][playing the demo]]. A film takes 0.22 s a picture at 1280 x 720 in the quality =photoreal=, without its sound.
 
-| Quality | A picture | Goal |
-|---------+-----------+------|
-| low | 23 to 30 ms | 33 ms with its steps |
-| medium | not measured since 0.1.0 | |
+** Open
 
-A step takes 3.4 ms there, and a picture has two at 30 a second: about 30 pictures a second in the quality low. It was 9 to 11 ms until the engine stopped to paint dirt again that looks the same.
-
-A film of it takes 0.22 s a picture at 1280 x 720 in the quality =photoreal=.
-
-** To do in milestone 3
-
-- the airliner beside the forest track
-- the sound of breaking branches
-- somebody has to drive it by hand and say how it feels: at the end, when all of it can be played
+- recovery with the winch, when somebody gets stuck
+- nobody finds a way round an obstacle that is larger than a car
+- who walks backwards slides, there is no clip for it
+- voices: what is said is only written

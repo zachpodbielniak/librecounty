@@ -122,6 +122,32 @@ lcy_loot_give(
 );
 
 /**
+ * lcy_loot_take_along:
+ * @self: a place
+ * @from: the one they come from
+ *
+ * Everybody has here what they had there.
+ */
+void
+lcy_loot_take_along(
+	LcyLoot *self,
+	LcyLoot *from
+);
+
+/**
+ * lcy_loot_give_list:
+ * @self: a place
+ * @who: somebody
+ * @list: things, each with how many: "muffs 1, batteries 8"
+ */
+void
+lcy_loot_give_list(
+	LcyLoot     *self,
+	const gchar *who,
+	const gchar *list
+);
+
+/**
  * lcy_loot_get_title:
  * @self: a place
  * @container: number of a container

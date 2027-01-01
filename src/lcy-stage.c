@@ -31,6 +31,7 @@ struct _LcyStage
 	gboolean    knows_ears;
 	GHashTable *voices;         /* names to Voice */
 	guint       steps;
+	guint       snaps;
 };
 
 G_DEFINE_FINAL_TYPE (LcyStage, lcy_stage, G_TYPE_OBJECT)
@@ -148,6 +149,27 @@ strip_looks(
 		strip_looks ((LrgNode *)g_ptr_array_index (children, i));
 }
 
+/* A limb of a tree broke. */
+static void
+on_snapped(
+	LrgLandscapeComponent *land,
+	gdouble                x,
+	gdouble                y,
+	gdouble                z,
+	gdouble                radius,
+	gpointer               user_data
+){
+	LcyStage         *self = LCY_STAGE (user_data);
+	const gfloat      at[3] = { (gfloat)x, (gfloat)y, (gfloat)z };
+	g_autofree gchar *name = NULL;
+
+	(void)land;
+	(void)radius;
+	/* a few at a time; a bush that is run over is one noise */
+	name = g_strdup_printf ("snap %u", self->snaps++ % 4u);
+	lcy_stage_play (self, name, LCY_NOISE_SNAP, at);
+}
+
 LcyStage *
 lcy_stage_new(
 	const gchar  *level_name,
@@ -204,6 +226,13 @@ lcy_stage_new(
 	self->world = lrg_world3d_new ();
 	if (!lrg_level_instantiate_3d_with_base_dir (level, self->world, lrg_engine_get_default (), self->data, error))
 		return NULL;
+	{
+		LrgEntity3D  *land = lrg_world3d_find_by_name (self->world, "Land");
+		LrgComponent *landscape = land != NULL ? lrg_entity3d_get_component (land, LRG_TYPE_LANDSCAPE_COMPONENT) : NULL;
+
+		if (landscape != NULL)
+			(void)g_signal_connect_object (landscape, "snapped", G_CALLBACK (on_snapped), self, (GConnectFlags)0);
+	}
 	(void)lrg_world3d_ensure_physics (self->world);
 
 	self->ears = lrg_entity3d_new ();
@@ -367,6 +396,7 @@ let_people_be_heard(
 	}
 }
 
+
 /* People have no bodies of their own in the physics of a level: corn and bushes are told
  * of them. */
 static void
@@ -506,7 +536,7 @@ light_below(
 	/* a light without a switch of its own */
 	else if (lamp == NULL && name != NULL && g_str_has_prefix (name, prefix) && lrg_entity3d_get_component (entity, LRG_TYPE_LIGHT_COMPONENT) != NULL)
 	{
-		lrg_entity3d_set_visible (entity, on);
+		lrg_component_set_enabled (lrg_entity3d_get_component (entity, LRG_TYPE_LIGHT_COMPONENT), on);
 		count++;
 	}
 	for (i = 0; i < lrg_entity3d_get_n_children (entity); i++)

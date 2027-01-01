@@ -1,0 +1,105 @@
+# airliner.rprefab - an airliner that came down years ago, in two pieces
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Written by tools/make-places.py.
+type: prefab
+name: airliner
+nodes:
+  - name: airliner
+    guid: 9292bfdb-8f3c-55d2-9cc1-5c059c2724af
+    children:
+      - name: airliner-airliner
+        guid: 9cb7297a-dd2a-5201-a882-69644df06103
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/airliner/airliner.obj, material: textures/airliner.texture.yaml}
+      - name: airliner-counter
+        guid: 7fe23db0-e93a-5b73-86bc-8273043d885a
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/airliner/counter.obj, material: textures/counter.rmat}
+      - name: airliner-display-dead
+        guid: 4ad9caa4-4042-5314-8b83-be61c022a88c
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/airliner/display-dead.obj, material: textures/display-dead.rmat}
+      - name: airliner-fascia-stripe
+        guid: 15fff213-1159-50ab-bdd0-fd32008aa802
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/airliner/fascia-stripe.obj, material: textures/fascia-stripe.rmat}
+      - name: airliner-goods-blue
+        guid: 82c82163-879b-5373-ac0b-2615e21fc2fd
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/airliner/goods-blue.obj, material: textures/goods-blue.rmat}
+      - name: airliner-goods-green
+        guid: f0a0fe4a-33ee-5d80-b43b-f8ad1eee7c34
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/airliner/goods-green.obj, material: textures/goods-green.rmat}
+      - name: airliner-goods-red
+        guid: b2a60298-6d57-5113-a027-c823630f8137
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/airliner/goods-red.obj, material: textures/goods-red.rmat}
+      - name: airliner-plaster
+        guid: 2a12f978-30c8-5516-9b31-1e57e997893e
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/airliner/plaster.obj, material: textures/plaster.texture.yaml}
+      - name: airliner-rubber-black
+        guid: a0e587a4-1db8-54f4-a972-ab8a4a60d2eb
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/airliner/rubber-black.obj, material: textures/rubber-black.rmat}
+      - name: airliner-rust
+        guid: 111e7f35-112d-56a6-a928-837fe9ebd4a2
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/airliner/rust.obj, material: textures/rust.texture.yaml}
+      - name: airliner-sofa
+        guid: 85969bbc-f946-5be0-ae25-80cf56e6572b
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/airliner/sofa.obj, material: textures/sofa.rmat}
+      - name: airliner-steel-worn
+        guid: 0aad7f12-2609-5768-8ccb-681c4ffd4887
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/airliner/steel-worn.obj, material: textures/steel-worn.rmat}
+      - name: airliner-body-0
+        guid: 0d2876fc-02e7-52ef-93f9-2e980481a48c
+        transform: {location: [0, 0, 0]}
+        physics:
+          body: static
+          shapes:
+            - {kind: box, half_extents: [7.2, 1.7, 1.75], offset: [-7.6, 1.7, 0]}
+            - {kind: box, half_extents: [4.6, 1.6, 1.6], offset: [10.0, 1.9, 2.2], rotation: [0, 11, 0]}
+        components:
+          - {type: weight3d, props: {made-of: "aluminium 2 mm"}}
+      - name: airliner-body-1
+        guid: 81326ade-157e-565e-b925-7b609c033564
+        transform: {location: [0, 0, 0]}
+        physics:
+          body: static
+          shapes:
+            - {kind: box, half_extents: [1.5, 0.37, 0.1], offset: [13.5, 3.57, 2.95], rotation: [6.8755, 11.4592, 0]}
+            - {kind: box, half_extents: [1.425, 0.37, 0.09], offset: [13.7917, 4.29, 3.04], rotation: [6.8755, 11.4592, 0]}
+            - {kind: box, half_extents: [1.35, 0.37, 0.08], offset: [14.0833, 5.01, 3.13], rotation: [6.8755, 11.4592, 0]}
+            - {kind: box, half_extents: [1.275, 0.37, 0.07], offset: [14.375, 5.73, 3.22], rotation: [6.8755, 11.4592, 0]}
+            - {kind: box, half_extents: [1.2, 0.37, 0.06], offset: [14.6667, 6.45, 3.31], rotation: [6.8755, 11.4592, 0]}
+            - {kind: box, half_extents: [1.125, 0.37, 0.05], offset: [14.9583, 7.17, 3.4], rotation: [6.8755, 11.4592, 0]}
+            - {kind: box, half_extents: [1.05, 0.37, 0.04], offset: [15.25, 7.89, 3.49], rotation: [6.8755, 11.4592, 0]}
+            - {kind: box, half_extents: [0.8, 0.06, 1.7], offset: [14.4, 2.96, 1.4], rotation: [11.4592, 11.4592, 0]}
+            - {kind: box, half_extents: [0.8, 0.06, 1.7], offset: [14.4, 2.96, 4.8], rotation: [2.2918, 11.4592, 0]}
+        components:
+          - {type: weight3d, props: {made-of: "aluminium 3 mm"}}
+      - name: airliner-body-2
+        guid: 7a93a5b3-7fce-52b9-9f1e-a6693adf35a2
+        transform: {location: [0, 0, 0]}
+        physics:
+          body: static
+          shapes:
+            - {kind: box, half_extents: [5.2, 0.03, 1.72], offset: [-5.8, 1.05, 0]}
+            - {kind: box, half_extents: [2.1, 0.15, 0.625], offset: [-4.3, 0.87, -2.525], rotation: [5.7296, 0, 0]}
+            - {kind: box, half_extents: [2.0063, 0.1413, 0.625], offset: [-4.0188, 0.9812, -3.775], rotation: [5.7296, 0, 0]}
+            - {kind: box, half_extents: [1.9125, 0.1325, 0.625], offset: [-3.7375, 1.0925, -5.025], rotation: [5.7296, 0, 0]}
+            - {kind: box, half_extents: [1.8188, 0.1237, 0.625], offset: [-3.4563, 1.2037, -6.275], rotation: [5.7296, 0, 0]}
+            - {kind: box, half_extents: [1.725, 0.115, 0.625], offset: [-3.175, 1.315, -7.525], rotation: [5.7296, 0, 0]}
+            - {kind: box, half_extents: [1.6313, 0.1063, 0.625], offset: [-2.8938, 1.4263, -8.775], rotation: [5.7296, 0, 0]}
+            - {kind: box, half_extents: [1.5375, 0.0975, 0.625], offset: [-2.6125, 1.5375, -10.025], rotation: [5.7296, 0, 0]}
+            - {kind: box, half_extents: [1.4438, 0.0887, 0.625], offset: [-2.3313, 1.6487, -11.275], rotation: [5.7296, 0, 0]}
+            - {kind: box, half_extents: [1.35, 0.08, 0.625], offset: [-2.05, 1.76, -12.525], rotation: [5.7296, 0, 0]}
+        components:
+          - {type: weight3d, props: {made-of: "aluminium 4 mm"}}

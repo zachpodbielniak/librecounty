@@ -1,0 +1,69 @@
+#+title: Playing the demo
+#+description: Keys, chapters, gates, codes, and what to turn down on a slow machine
+#+authors: Zach Podbielniak
+#+created: 2027-01-01T16:40:00-05:00
+#+updated: 2027-01-01T16:40:00-05:00
+#+version: 0.6
+
+* Playing the demo
+
+#+begin_src bash
+make run                                # from the beginning
+build/release/librecounty --chapter farm   # begin somewhere else
+#+end_src
+
+The chapters are =lake=, =station=, =loot=, =night=, =farm=, =raid= and =bunker=, in that order. What you have found goes along with you. Who goes down begins the chapter again.
+
+** Keys
+
+| | On foot | At the wheel |
+|-+---------+--------------|
+| W A S D | walk | drive, brake, steer |
+| Shift | run | low range |
+| Ctrl, C or Space | keep low | hand brake |
+| mouse | look | look round |
+| right button | aim | |
+| left button | fire | |
+| E | use: a door, a container, a car | get out |
+| L or F | flashlight | light bar and pods |
+| B | binoculars | |
+| 0 to 9, * | on a keypad | |
+
+What E does stands at the foot of the picture. The rifle reloads and clears jams by itself.
+
+** What there is to do
+
+1. =lake=: stay behind Mara. The left side of the ford is the shallow one.
+2. =station=: stop beside the pumps and get out. They come from the patrol car, the container and behind the shop.
+3. =loot=: the trailer has a compressor, the shop has ear muffs and a note. Air up the tires at the truck.
+4. =night=: over the bridge.
+5. =farm=: through the corn to the barn, then to the house. Its alarm wants the code of the note, and wakes whoever hears it.
+6. =raid=: out at the back, low along the fence, and the code of the other note.
+7. =bunker=: down.
+
+Codes are others in every game. =--seed 31= makes a game that can be played again with the same ones.
+
+** The clock waits
+
+A chapter has the same cues whether it is filmed or played. When it is played its =gates= hold the clock until something is done, and the world goes on meanwhile:
+
+#+begin_src yaml
+gates:
+  - {at: 24, out: Truck, hint: "Stop beside the pumps, and get out (E)"}
+  - {at: 50, clear: infected, hint: "Hold them off"}
+#+end_src
+
+A gate waits for one of =near= (a place, with =reach=), =in= or =out= (a car), =has= (a thing), =open= (a keypad), =clear= (a faction that is awake) and =full= (the tires of a car). =carries= is what who plays has when a chapter is begun by itself.
+
+=lcy_player_step()= makes intents from =LcyKeys=; where those come from does not matter. =tests/test-player.c= plays =station=, =loot= and =raid= with nothing but keys.
+
+** Slow machines
+
+On an Iris Xe (Alder Lake GT2) at 1280 x 720, in the chapter =station=:
+
+| =video.quality= | A picture | A step | |
+|-----------------+-----------+--------+-|
+| low | 18 to 40 ms | 3 to 7 ms | 25 to 30 pictures a second, fewer in a large fight |
+| medium | 38 to 69 ms | | about 15 |
+
+=low= is what it comes with. A card of its own manages =high=; from there on sound near you is also worked out as waves, which costs 2 to 3 ms a step.

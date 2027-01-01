@@ -82,6 +82,69 @@ lcy_chapter_get_ears(
 );
 
 /**
+ * lcy_chapter_take_over:
+ * @self: a chapter
+ * @who: (nullable): who is played by a person from now on
+ * @car: (nullable): their car
+ *
+ * Cues do not tell @who what to do any more, nor drive @car.  Only what puts them into
+ * it at the beginning is left.
+ */
+void
+lcy_chapter_take_over(
+	LcyChapter  *self,
+	const gchar *who,
+	const gchar *car
+);
+
+/**
+ * lcy_chapter_get_gate:
+ * @self: a chapter
+ * @stage: its level, with its people
+ * @time: seconds of the chapter
+ *
+ * A gate is a moment at which the clock of a chapter waits for whoever plays, until they
+ * have done something.  A film has no gates.
+ *
+ * Returns: (transfer none) (nullable): what they have to do, %NULL when the clock may go on
+ */
+const gchar *
+lcy_chapter_get_gate(
+	LcyChapter *self,
+	LcyStage   *stage,
+	gdouble     time
+);
+
+/**
+ * lcy_chapter_get_carried:
+ * @self: a chapter
+ *
+ * Returns: (transfer none) (nullable): what who plays has when this chapter is begun by
+ *   itself, as "muffs 1, note 1"
+ */
+const gchar *
+lcy_chapter_get_carried(
+	LcyChapter *self
+);
+
+/**
+ * lcy_chapter_fill_tires:
+ * @self: a chapter
+ * @car: an entity with a vehicle
+ * @kpa: the air its tires are to have
+ * @rate: kPa a second
+ *
+ * Puts a compressor to work, as the cue air does.
+ */
+void
+lcy_chapter_fill_tires(
+	LcyChapter  *self,
+	const gchar *car,
+	gdouble      kpa,
+	gdouble      rate
+);
+
+/**
  * lcy_chapter_populate:
  * @self: a chapter
  * @stage: its level

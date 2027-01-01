@@ -17,6 +17,10 @@ people:
   - {name: Inf6, faction: infected, mind: infected, deaf: true}
   - {name: Inf7, faction: infected, mind: infected, deaf: true}
   - {name: Inf8, faction: infected, mind: infected, deaf: true}
+gates:
+  - {at: 20.5, near: [-4, 0.5, 9], reach: 14, hint: "Follow Mara to the gas station"}
+  - {at: 24, out: Truck, hint: "Stop beside the pumps, and get out (E)"}
+  - {at: 50, clear: infected, hint: "Hold them off"}
 cues:
   - {at: 0, tires: Truck, kpa: 95}
   - {at: 0, set: Truck.motor-vehicle3d.tires-bulge, to: 2}

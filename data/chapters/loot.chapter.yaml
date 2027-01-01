@@ -12,6 +12,10 @@ people:
 containers:
   - {title: Delivery trailer, at: [17.2, 1.1, -5.0], holds: "compressor 1, toolkit 1, beans 6, water 4"}
   - {title: Shop counter, at: [1.7, 0.1, -10.5], holds: "muffs 1, batteries 8, chocolate 2, note 1"}
+gates:
+  - {at: 16, has: compressor, hint: "Search the delivery trailer"}
+  - {at: 38, has: muffs, hint: "Search the counter of the shop"}
+  - {at: 50.9, full: Truck, hint: "Air up the tires of the truck"}
 cues:
   - {at: 0, tires: Truck, kpa: 95}
   - {at: 0, set: Truck.motor-vehicle3d.tires-bulge, to: 2}

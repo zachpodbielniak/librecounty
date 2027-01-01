@@ -169,6 +169,67 @@ test_between(
 	}
 }
 
+/* Cars that were left behind stand in nothing: no pillar, no wall, no other car. */
+static void
+test_parked(
+	void
+){
+	static const gchar *const levels[] = { "levels/station.rlevel", "levels/station-night.rlevel" };
+	static const gchar *const cars[] = { "Patrol", "WreckBlue", "WreckSand" };
+	guint                     l;
+	guint                     c;
+	guint                     i;
+	guint                     k;
+
+	for (l = 0; l < G_N_ELEMENTS (levels); l++)
+	{
+		g_autoptr(LcyStage) stage = NULL;
+		g_autoptr(GError)   error = NULL;
+		LrgWorld3D         *world;
+
+		stage = lcy_stage_new (levels[l], FALSE, &error);
+		g_assert_no_error (error);
+		world = lcy_stage_get_world (stage);
+		lrg_world3d_step (world, LCY_STEP);
+		for (c = 0; c < G_N_ELEMENTS (cars); c++)
+		{
+			LrgEntity3D *car = lrg_world3d_find_by_name (world, cars[c]);
+			gfloat       at[3];
+			gfloat       q[4];
+
+			g_assert_nonnull (car);
+			lrg_entity3d_get_world_position (car, at);
+			lrg_entity3d_get_world_rotation (car, q);
+			/* lines from end to end of it, side by side and at two heights */
+			for (i = 0; i < 10; i++)
+			{
+				const gfloat      from[3] = { -2.0f, i < 5 ? 0.55f : 1.1f, -0.84f + 0.42f * (gfloat)(i % 5u) };
+				const gfloat      along[3] = { 4.0f, 0.0f, 0.0f };
+				gfloat            start[3];
+				gfloat            way[3];
+				g_autoptr(GArray) hits = NULL;
+
+				lrg_math3d_quat_rotate_vector (q, from, start);
+				lrg_math3d_quat_rotate_vector (q, along, way);
+				for (k = 0; k < 3; k++)
+					start[k] += at[k];
+				hits = lrg_dynamics_world_raycast_all (lrg_world3d_get_physics (world), start, way, 1.0f, LRG_PHYSICS_LAYERS_ALL, G_MAXUINT);
+				/* the middle line meets the car itself; whatever else there is must not be there */
+				for (k = 0; k < hits->len; k++)
+				{
+					const LrgRayHit *hit = &g_array_index (hits, LrgRayHit, k);
+					LrgEntity3D     *whose = lrg_world3d_find_body_entity (world, hit->body);
+
+					while (whose != NULL && whose != car)
+						whose = lrg_entity3d_get_parent (whose);
+					if (whose != car)
+						g_error ("%s in %s stands in something at %.2f %.2f %.2f", cars[c], levels[l], (gdouble)hit->point[0], (gdouble)hit->point[1], (gdouble)hit->point[2]);
+				}
+			}
+		}
+	}
+}
+
 /* Four digits; the wrong ones are refused, and a star begins anew. */
 static void
 test_keypad(
@@ -242,7 +303,7 @@ static void
 test_noises(
 	void
 ){
-	static const gdouble ends[] = { 0.0, 0.0, 0.0, 0.09, 0.75, 0.36, 0.0 };
+	static const gdouble ends[] = { 0.0, 0.0, 0.0, 0.09, 0.75, 0.36, 0.0, 0.40 };
 	g_autofree gfloat   *out = NULL;
 	guint                kind;
 
@@ -279,6 +340,7 @@ main(
 	g_test_add_func ("/story/farm", test_farm);
 	g_test_add_func ("/story/raid", test_raid);
 	g_test_add_func ("/story/night-and-bunker", test_between);
+	g_test_add_func ("/places/parked", test_parked);
 	g_test_add_func ("/keypad/codes", test_keypad);
 	g_test_add_func ("/loot/containers", test_containers);
 	g_test_add_func ("/noise/kinds", test_noises);

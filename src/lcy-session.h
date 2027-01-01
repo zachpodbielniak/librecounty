@@ -317,6 +317,19 @@ lcy_session_get_keypad(
 );
 
 /**
+ * lcy_session_find_keypad:
+ * @self: a session
+ * @at: (array fixed-size=3): where somebody stands
+ *
+ * Returns: (transfer none) (nullable): the name of a keypad an arm reaches from there
+ */
+const gchar *
+lcy_session_find_keypad(
+	LcySession   *self,
+	const gfloat *at
+);
+
+/**
  * lcy_session_type:
  * @self: a session
  * @who: somebody who stands before it

@@ -16,10 +16,10 @@ nodes:
     children:
       - name: room-lamp-1
         transform: {location: [2.9, 2.15, 0]}
-        visual: {kind: light, params: {light_type: point, intensity: 2.6, range: 10, cast_shadows: true, color: [1.0, 0.74, 0.46]}}
+        visual: {kind: light, params: {light_type: point, intensity: 1.5, range: 10, cast_shadows: true, color: [1.0, 0.74, 0.46]}}
       - name: room-lamp-2
         transform: {location: [6.3, 2.15, 0]}
-        visual: {kind: light, params: {light_type: point, intensity: 2.6, range: 10, cast_shadows: true, color: [1.0, 0.74, 0.46]}}
+        visual: {kind: light, params: {light_type: point, intensity: 1.5, range: 10, cast_shadows: true, color: [1.0, 0.74, 0.46]}}
   - name: Air
     transform: {location: [1, 2.5, 0]}
     components:

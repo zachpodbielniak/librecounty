@@ -1032,6 +1032,15 @@ lcy_session_type(
 	pad = find_pad (self, keypad);
 	if (pad == NULL || find (self, who) < 0)
 		return FALSE;
+	/* who types already goes on with what they are told now */
+	if (pad->typist == find (self, who) && pad->keys != NULL && keys != NULL)
+	{
+		gchar *more = g_strconcat (pad->keys, keys, NULL);
+
+		g_free (pad->keys);
+		pad->keys = more;
+		return TRUE;
+	}
 	pad->typist = find (self, who);
 	g_free (pad->keys);
 	pad->keys = g_strdup (keys != NULL ? keys : lcy_keypad_get_code (pad->lock));
@@ -1039,6 +1048,25 @@ lcy_session_type(
 	/* an arm takes a moment to get there */
 	pad->time = -0.55f;
 	return TRUE;
+}
+
+const gchar *
+lcy_session_find_keypad(
+	LcySession   *self,
+	const gfloat *at
+){
+	guint i;
+
+	g_return_val_if_fail (LCY_IS_SESSION (self), NULL);
+
+	for (i = 0; i < self->pads->len; i++)
+	{
+		const Pad *pad = &g_array_index (self->pads, Pad, i);
+
+		if (hypotf (pad->at[0] - at[0], pad->at[2] - at[2]) < 1.3f && fabsf (pad->at[1] - 1.4f - at[1]) < 1.0f)
+			return pad->name;
+	}
+	return NULL;
 }
 
 /* A finger hovers over the next key, goes down on it and comes back. */

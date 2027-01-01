@@ -207,6 +207,20 @@ make(
 		self->phase += TURN * (t < 0.12 ? 1660.0 : 2220.0) / rate;
 		*out = MAX (MIN (MIN (t, 0.36 - t) / 0.004, 1.0), 0.0) * tanh (1.3 * sin (self->phase));
 		return t < 0.36;
+	case LCY_NOISE_SNAP:
+		/* fibres tear one after the other, quicker and quicker, and then the rest at once */
+		self->pulse *= 1.0 - 420.0 / rate;
+		self->lasts -= 1.0 / rate;
+		if (self->lasts <= 0.0 && t < 0.13)
+		{
+			self->lasts = (0.030 - 0.19 * t) * (0.6 + 0.5 * (draw (self) + 1.0));
+			self->lasts = MAX (self->lasts, 0.0012);
+			self->pulse = 0.25 + 4.5 * t + 0.25 * draw (self);
+		}
+		self->low[0] += (draw (self) - self->low[0]) * 0.55;
+		self->low[1] += (self->low[0] - self->low[1]) * 0.05;
+		*out = 1.5 * self->pulse * (self->low[0] - 0.6 * self->low[1]) + (t > 0.10 ? 1.9 * self->low[1] * exp (-22.0 * (t - 0.10)) : 0.0);
+		return t < 0.40;
 	case LCY_NOISE_COMPRESSOR:
 	default:
 		/* a stroke forty times a second, the motor over it, and the rattle of its feet */
@@ -312,6 +326,7 @@ lcy_noise_get_level(
 	case LCY_NOISE_REFUSED:    return 88.0f;
 	case LCY_NOISE_ACCEPTED:   return 84.0f;
 	case LCY_NOISE_COMPRESSOR: return 90.0f;
+	case LCY_NOISE_SNAP:       return 108.0f;
 	default:                   return 80.0f;
 	}
 }

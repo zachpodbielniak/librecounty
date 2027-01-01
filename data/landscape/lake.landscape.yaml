@@ -32,6 +32,8 @@ lines:
   - {kind: lake, depth: 3.2, blend: 20, points: "-78 40, -74 17, -60 9, -44 8.5, -30 7, -18 3, -8 -3, 4 -6.5, 16 -5.5, 25 1, 36 5, 50 7, 66 11, 82 26, 120 60, 210 110, 330 190, 360 330, 260 470, 40 520, -180 480, -290 360, -250 210, -150 110"}
   - {kind: bluff, depth: 5.5, blend: 4.5, points: "-58 -9, -40 -10.5, -24 -9.5, -12 -13, -16 -30, -34 -40, -56 -36, -64 -20"}
   - {kind: bluff, depth: 4.2, blend: 3.5, points: "0 -14, 14 -13.5, 30 -9, 46 -8.5, 58 -11, 62 -26, 40 -38, 12 -34, -4 -24"}
+  # where the airliner came down: a scar through the trees
+  - {kind: path, width: 4.5, clear: 12, points: "146 -15.5, 158 -14.5, 170 -13, 186 -11"}
   # the forest road between walls of rock
   - {kind: bluff, depth: 7, blend: 5, points: "196 -14, 222 -12, 250 -16, 262 -40, 230 -60, 200 -46"}
   - {kind: bluff, depth: 8, blend: 5, points: "206 16, 236 9, 262 6, 284 14, 280 44, 240 54, 208 40"}

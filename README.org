@@ -13,7 +13,7 @@ Written in C (gnu89) with GLib and GObject, on the [[https://gitlab.com/copyleft
 
 ** State
 
-A tech demo is being built: a drive along a lake, a gas station, a farm, a bunker. What works is in [[file:docs/demo/status.org][docs/demo/status.org]].
+A tech demo can be played from beginning to end: a drive along a lake, a gas station, a farm, a bunker. =make run= starts it; the keys are in [[file:docs/demo/playing.org][docs/demo/playing.org]]. What is open is in [[file:docs/demo/status.org][docs/demo/status.org]].
 
 ** Build
 

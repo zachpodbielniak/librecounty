@@ -14,6 +14,11 @@ people:
   - {name: Reaver3, faction: reavers, mind: led}
 keypads:
   - {name: BunkerPad, opens: HutDoor}
+carries: "muffs 1, note 2"
+gates:
+  - {at: 36, near: [62.4, 0, 1], reach: 4.5, hint: "Out at the back, and low along the fence to the hut"}
+  - {at: 42.3, open: BunkerPad, hint: "Type the code of the hut"}
+  - {at: 48.3, near: [66.5, 0, 0], reach: 2.3, hint: "Get in!"}
 cues:
   - {at: 0, ride: Reaver1, car: Raider1}
   - {at: 0, ride: Reaver2, car: Raider1, seat: seat-right}

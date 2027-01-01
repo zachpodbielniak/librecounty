@@ -34,6 +34,9 @@ nodes:
     transform: {location: [44, 0, 0]}
     components:
       - {type: ground-patch3d, props: {soil: mud, depth: 0.11, size-x: 24, size-z: 9, blend: 2.5}}
+  - name: Airliner
+    transform: {location: [166, 6.95, -13.5], rotation: [0, 0.12, 0.105]}
+    prefab: {source: places/airliner.rprefab, storage: reference}
   # where both cars go; the program of the chapter says when and how fast
   - name: Track
     components:

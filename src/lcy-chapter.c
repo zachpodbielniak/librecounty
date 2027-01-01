@@ -64,6 +64,28 @@ typedef struct
 	gchar  *holds;          /* "muffs 1, batteries 4" */
 } Box;
 
+/* What the clock waits for. */
+typedef enum
+{
+	GATE_NEAR,      /* who plays is somewhere */
+	GATE_OUT,       /* they are out of their car */
+	GATE_IN,        /* or in it */
+	GATE_HAS,       /* they have a thing */
+	GATE_OPEN,      /* a keypad has its code */
+	GATE_CLEAR,     /* nobody awake of a faction stands */
+	GATE_FULL       /* the tires of a car are full */
+} GateKind;
+
+typedef struct
+{
+	gdouble   at;
+	GateKind  kind;
+	gchar    *name;
+	gfloat    place[3];
+	gdouble   reach;
+	gchar    *hint;
+} Gate;
+
 /* A title over the picture. */
 typedef struct
 {
@@ -131,6 +153,10 @@ struct _LcyChapter
 	GArray    *boxes;
 	GArray    *locks;
 	GArray    *cards;
+	GArray    *gates;
+	gchar     *carries;
+	gchar     *player;
+	gchar     *players_car;
 	gdouble    fades_in;
 	gdouble    fades_out;
 	GArray    *airing;      /* tires that are being filled */
@@ -164,6 +190,14 @@ box_clear(
 ){
 	g_free (((Box *)data)->title);
 	g_free (((Box *)data)->holds);
+}
+
+static void
+gate_clear(
+	gpointer data
+){
+	g_free (((Gate *)data)->name);
+	g_free (((Gate *)data)->hint);
 }
 
 static void
@@ -232,6 +266,10 @@ lcy_chapter_finalize(
 	g_array_unref (self->boxes);
 	g_array_unref (self->locks);
 	g_array_unref (self->cards);
+	g_array_unref (self->gates);
+	g_free (self->carries);
+	g_free (self->player);
+	g_free (self->players_car);
 	g_array_unref (self->airing);
 	G_OBJECT_CLASS (lcy_chapter_parent_class)->finalize (object);
 }
@@ -261,6 +299,8 @@ lcy_chapter_init(
 	g_array_set_clear_func (self->locks, lock_clear);
 	self->cards = g_array_new (FALSE, TRUE, sizeof (Card));
 	g_array_set_clear_func (self->cards, card_clear);
+	self->gates = g_array_new (FALSE, TRUE, sizeof (Gate));
+	g_array_set_clear_func (self->gates, gate_clear);
 	self->fades_in = 0.8;
 	self->fades_out = 0.8;
 	self->airing = g_array_new (FALSE, TRUE, sizeof (Airing));
@@ -456,6 +496,35 @@ read_box(
 	box.title = g_strdup (get_text (mapping, "title"));
 	box.holds = g_strdup (get_text (mapping, "holds"));
 	g_array_append_val (self->boxes, box);
+	return TRUE;
+}
+
+/* "{at: 20, out: Truck, hint: Get out}", "{at: 46, near: [14, 0.5, 0], reach: 2, hint: Go to the house}" */
+static gboolean
+read_gate(
+	LcyChapter   *self,
+	YamlMapping  *mapping,
+	const gchar  *place,
+	GError      **error
+){
+	static const gchar *const kinds[] = { "near", "out", "in", "has", "open", "clear", "full" };
+	Gate                      gate;
+	guint                     i;
+
+	memset (&gate, 0, sizeof gate);
+	if (!has_only (mapping, "at near reach out in has open clear full hint", place, error))
+		return FALSE;
+	for (i = 0; i < G_N_ELEMENTS (kinds) && !yaml_mapping_has_member (mapping, kinds[i]); i++)
+		;
+	gate.reach = 2.0;
+	if (i == G_N_ELEMENTS (kinds) || get_text (mapping, "hint") == NULL || !get_number (mapping, "at", &gate.at) || !get_number (mapping, "reach", &gate.reach))
+		return complain (error, place, "a gate has at, hint, and one of near, out, in, has, open, clear or full");
+	gate.kind = (GateKind)i;
+	if (gate.kind == GATE_NEAR ? !get_point (mapping, "near", gate.place) : get_text (mapping, kinds[i]) == NULL)
+		return complain (error, place, "near is three numbers, the others are a name");
+	gate.name = g_strdup (get_text (mapping, kinds[i]));
+	gate.hint = g_strdup (get_text (mapping, "hint"));
+	g_array_append_val (self->gates, gate);
 	return TRUE;
 }
 
@@ -782,7 +851,7 @@ read_list(
 		if (!read (self, yaml_node_get_mapping (item), place, error))
 			return FALSE;
 	}
-	return list != NULL || complain (error, name, "cues, cameras, lines, people, containers, keypads and cards are lists");
+	return list != NULL || complain (error, name, "cues, cameras, lines, people, containers, keypads, cards and gates are lists");
 }
 
 static gint
@@ -822,10 +891,11 @@ lcy_chapter_new_from_data(
 		return NULL;
 	}
 	mapping = yaml_node_get_mapping (root);
-	if (!has_only (mapping, "level length cues cameras lines people containers keypads cards ears fade_in fade_out", name, error))
+	if (!has_only (mapping, "level length cues cameras lines people containers keypads cards gates carries ears fade_in fade_out", name, error))
 		return NULL;
 	self->level = g_strdup (get_text (mapping, "level"));
 	self->ears = g_strdup (get_text (mapping, "ears"));
+	self->carries = g_strdup (get_text (mapping, "carries"));
 	if (self->level == NULL)
 	{
 		(void)complain (error, name, "level names a level");
@@ -845,7 +915,8 @@ lcy_chapter_new_from_data(
 	if (!read_list (self, mapping, "cues", read_cue, name, error) || !read_list (self, mapping, "cameras", read_camera, name, error)
 	    || !read_list (self, mapping, "lines", read_line, name, error) || !read_list (self, mapping, "people", read_role, name, error)
 	    || !read_list (self, mapping, "containers", read_box, name, error) || !read_list (self, mapping, "keypads", read_lock, name, error)
-	    || !read_list (self, mapping, "cards", read_card, name, error))
+	    || !read_list (self, mapping, "cards", read_card, name, error)
+	    || !read_list (self, mapping, "gates", read_gate, name, error))
 		return NULL;
 	if (self->cameras->len == 0)
 	{
@@ -1193,7 +1264,10 @@ fill_tires(
 			full = FALSE;
 		}
 		if (full)
+		{
+			lcy_stage_stop (stage, "compressor");
 			g_array_remove_index (self->airing, i);
+		}
 	}
 }
 
@@ -1226,6 +1300,8 @@ lcy_chapter_populate(
 			lcy_actor_place (actor, role->at, (gfloat)(role->yaw * G_PI / 180.0));
 		lcy_session_set_deaf (session, role->name, role->deaf);
 	}
+	if (self->carries != NULL && self->ears != NULL)
+		lcy_loot_give_list (lcy_session_get_loot (session), self->ears, self->carries);
 	for (i = 0; i < self->boxes->len; i++)
 	{
 		const Box     *box = &g_array_index (self->boxes, Box, i);
@@ -1272,6 +1348,131 @@ lcy_chapter_populate(
 	return TRUE;
 }
 
+void
+lcy_chapter_take_over(
+	LcyChapter  *self,
+	const gchar *who,
+	const gchar *car
+){
+	g_return_if_fail (LCY_IS_CHAPTER (self));
+
+	g_free (self->player);
+	self->player = g_strdup (who);
+	g_free (self->players_car);
+	self->players_car = g_strdup (car);
+}
+
+const gchar *
+lcy_chapter_get_carried(
+	LcyChapter *self
+){
+	g_return_val_if_fail (LCY_IS_CHAPTER (self), NULL);
+
+	return self->carries;
+}
+
+void
+lcy_chapter_fill_tires(
+	LcyChapter  *self,
+	const gchar *car,
+	gdouble      kpa,
+	gdouble      rate
+){
+	Airing airing;
+
+	g_return_if_fail (LCY_IS_CHAPTER (self) && car != NULL && rate > 0.0);
+
+	airing.car = g_strdup (car);
+	airing.to = kpa;
+	airing.rate = rate;
+	g_array_append_val (self->airing, airing);
+}
+
+/* Whether a cue is about what a person decides now. */
+static gboolean
+is_for_player(
+	LcyChapter *self,
+	const Cue  *cue
+){
+	if (self->player != NULL && g_strcmp0 (cue->entity, self->player) == 0)
+		return cue->kind == CUE_ORDER || cue->kind == CUE_TYPE || (cue->kind == CUE_RIDE && cue->at > 0.0);
+	return self->players_car != NULL && g_strcmp0 (cue->entity, self->players_car) == 0
+	       && (cue->kind == CUE_AIR || (cue->kind == CUE_SET && g_strcmp0 (cue->component, "motor-driver3d") == 0));
+}
+
+/* Whether what a gate waits for has been done. */
+static gboolean
+is_through(
+	LcyChapter *self,
+	LcyStage   *stage,
+	const Gate *gate
+){
+	LcySession  *session = lcy_stage_get_session (stage);
+	LcyActor    *actor = session != NULL && self->player != NULL ? lcy_session_get_actor (session, self->player) : NULL;
+	LrgEntity3D *car;
+	gfloat       at[3];
+	guint        i;
+
+	switch (gate->kind)
+	{
+	case GATE_NEAR:
+		car = actor != NULL ? lcy_actor_get_car (actor) : lrg_world3d_find_by_name (lcy_stage_get_world (stage), self->players_car);
+		if (car != NULL)
+			lrg_entity3d_get_world_position (car, at);
+		else if (actor != NULL)
+			lcy_actor_get_position (actor, at);
+		else
+			return TRUE;
+		return hypotf (at[0] - gate->place[0], at[2] - gate->place[2]) < (gfloat)gate->reach && fabsf (at[1] - gate->place[1]) < 2.2f;
+	case GATE_OUT:
+		return actor == NULL || lcy_actor_get_car (actor) == NULL;
+	case GATE_IN:
+		return actor == NULL || lcy_actor_get_car (actor) != NULL;
+	case GATE_HAS:
+		return actor == NULL || lcy_loot_count (lcy_session_get_loot (session), self->player, gate->name) > 0;
+	case GATE_OPEN:
+		return session == NULL || lcy_session_get_keypad (session, gate->name) == NULL || lcy_keypad_is_open (lcy_session_get_keypad (session, gate->name));
+	case GATE_CLEAR:
+		for (i = 0; session != NULL && i < lcy_session_get_n_actors (session); i++)
+			if (g_strcmp0 (lcy_actor_get_side (lcy_session_get_nth (session, i))->faction, gate->name) == 0
+			    && lcy_session_is_awake (session, i) && !lcy_actor_is_down (lcy_session_get_nth (session, i)))
+				return FALSE;
+		return TRUE;
+	case GATE_FULL:
+	default:
+		car = lrg_world3d_find_by_name (lcy_stage_get_world (stage), gate->name);
+		if (car != NULL)
+		{
+			LrgComponent *motor = lrg_entity3d_get_component (car, LRG_TYPE_MOTOR_VEHICLE_COMPONENT);
+
+			if (motor != NULL && lrg_motor_vehicle_component_get_vehicle (LRG_MOTOR_VEHICLE_COMPONENT (motor)) != NULL)
+				return lrg_tire_get_pressure (lrg_motor_vehicle_get_tire (lrg_motor_vehicle_component_get_vehicle (LRG_MOTOR_VEHICLE_COMPONENT (motor)), 0, 0)) > 200.0;
+		}
+		return TRUE;
+	}
+}
+
+const gchar *
+lcy_chapter_get_gate(
+	LcyChapter *self,
+	LcyStage   *stage,
+	gdouble     time
+){
+	guint i;
+
+	g_return_val_if_fail (LCY_IS_CHAPTER (self) && LCY_IS_STAGE (stage), NULL);
+
+	/* the clock stands right before the moment a gate is for */
+	for (i = 0; i < self->gates->len; i++)
+	{
+		const Gate *gate = &g_array_index (self->gates, Gate, i);
+
+		if (time < gate->at && time + 1.5 / 60.0 >= gate->at && !is_through (self, stage, gate))
+			return gate->hint;
+	}
+	return NULL;
+}
+
 gboolean
 lcy_chapter_play(
 	LcyChapter  *self,
@@ -1288,7 +1489,7 @@ lcy_chapter_play(
 		const Cue *cue;
 
 		cue = &g_array_index (self->cues, Cue, i);
-		if (cue->at < from || cue->at >= to)
+		if (cue->at < from || cue->at >= to || is_for_player (self, cue))
 			continue;
 		if (cue->kind == CUE_AIR)
 		{
@@ -1302,7 +1503,7 @@ lcy_chapter_play(
 		else if (!do_cue (cue, stage, error))
 			return FALSE;
 	}
-	fill_tires (self, stage, to - from);
+	fill_tires (self, stage, to > from ? to - from : 1.0 / 60.0);
 	return TRUE;
 }
 

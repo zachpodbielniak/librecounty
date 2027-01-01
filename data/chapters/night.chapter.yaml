@@ -4,6 +4,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 level: levels/night-road.rlevel
 length: 38
+gates:
+  - {at: 31, near: [120, 0.5, 2], reach: 16, hint: "Follow Mara over the bridge"}
 cues:
   - {at: 0, tires: Truck, kpa: 240}
   - {at: 0, tires: Lead, kpa: 220}

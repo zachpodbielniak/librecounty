@@ -733,7 +733,107 @@ def bridge() -> None:
 	p.write()
 
 
-PLACES: dict = {'station': station, 'farm': farm, 'bunker': bunker, 'bridge': bridge}
+def tube(p: Place, material: str, rings: list, inside: bool = False, skip=None, n: int = 28) -> None:
+	"""A skin over rings (x, y, z, radius), which go along x.  @skip says which panes of it are missing."""
+	plane: float = plane_size(material) or 1.0
+	p.count += 1
+	for k in range(len(rings) - 1):
+		for i in range(n):
+			if skip is not None and skip(k, i):
+				continue
+			a0: float = 2 * math.pi * i / n
+			a1: float = 2 * math.pi * (i + 1) / n
+			corners: list = []
+			spread: list = []
+			for ring, a in ((rings[k], a0), (rings[k + 1], a0), (rings[k + 1], a1), (rings[k], a1)):
+				x, y, z, r = ring
+				corners.append((x, y + r * math.cos(a), z + r * math.sin(a)))
+				spread.append((x / plane, a * 1.9 / plane))
+			m: float = (a0 + a1) / 2
+			normal: tuple = (0.0, math.cos(m), math.sin(m))
+			if not inside:
+				corners.reverse()
+				spread.reverse()
+			else:
+				normal = (0.0, -math.cos(m), -math.sin(m))
+			p.face(material, corners, normal, spread)
+
+
+def airliner() -> None:
+	p: Place = Place('airliner', 'an airliner that came down years ago, in two pieces')
+	skin: str = 'textures/airliner.texture.yaml'
+	inner: str = 'textures/plaster.texture.yaml'
+	dice: random.Random = random.Random(4)
+	r: float = 1.95
+	# the front lies on its belly along x; where it broke, panes are torn away
+	front: list = [(-15.6, 1.05, 0, 0.12), (-15.2, 1.15, 0, 0.62), (-14.4, 1.35, 0, 1.12), (-13.0, 1.55, 0, 1.62), (-11.2, 1.68, 0, 1.88)] + [(-10.0 + i * 1.25, 1.70, 0, r) for i in range(9)]
+	torn: set = {(k, i) for k in (11, 12) for i in range(28) if dice.random() < (0.28 if k == 11 else 0.66)}
+	# a cabin door that is gone, on the side of the track
+	door = lambda k, i: k == 4 and i in (5, 6, 7, 8)
+	tube(p, skin, front, False, lambda k, i: (k, i) in torn or door(k, i))
+	tube(p, inner, [(x, y, z, max(q - 0.06, 0.05)) for x, y, z, q in front[4:]], True, lambda k, i: (k + 4, i) in torn or door(k + 4, i))
+	for side in (-1, 1):
+		for i in range(11):
+			x: float = -9.6 + i * 0.86
+			if (x + 0.2) > -0.3 and dice.random() < 0.5:
+				continue
+			p.box('window', 'textures/display-dead.rmat', x, x + 0.24, 2.02, 2.38, side * (r - 0.045) - 0.012, side * (r - 0.045) + 0.012, False, '', (-side * 0.23, 0, 0))
+		p.box('stripe', 'textures/fascia-stripe.rmat', -11.0, 0.0, 1.52, 1.78, side * (r + 0.004) - 0.01, side * (r + 0.004) + 0.01, False)
+	for y, z, w in ((2.28, 0.34, 0.5), (2.28, -0.34, 0.5), (2.12, 0.86, 0.42), (2.12, -0.86, 0.42)):
+		p.box('cockpit', 'textures/display-dead.rmat', -14.05, -13.5, y - 0.20, y + 0.20, z - w / 2, z + w / 2, False, '', (0.0, 0.55 if z > 0.5 else -0.55 if z < -0.5 else 0.0, 0.62))
+	p.box('cabin-floor', 'textures/steel-worn.rmat', -11.0, -0.6, 1.02, 1.08, -1.72, 1.72, True, 'aluminium 4 mm')
+	for i in range(8):
+		for z in (-1.25, -0.72, 0.72, 1.25):
+			if dice.random() < 0.22:
+				continue
+			x = -9.6 + i * 0.95
+			lean: float = dice.uniform(-0.1, 0.25)
+			p.box('seat', 'textures/sofa.rmat', x, x + 0.45, 1.42, 1.54, z - 0.22, z + 0.22, False, '', (0, 0, lean * 0.3))
+			p.box('seat-back', 'textures/sofa.rmat', x + 0.42, x + 0.52, 1.48, 2.15, z - 0.22, z + 0.22, False, '', (0, 0, -0.12 - lean))
+	# ribs where the skin is gone
+	for k in range(5):
+		x = -1.2 + k * 0.62
+		for i in range(18):
+			a: float = math.pi * (0.55 + 1.5 * i / 18)
+			if k > 1 and dice.random() < 0.25 * k:
+				continue
+			b: float = a + math.pi * 1.5 / 18
+			m: float = (a + b) / 2
+			p.box('rib', 'textures/steel-worn.rmat', x - 0.03, x + 0.03, 1.70 + (r - 0.05) * math.cos(m) - 0.17, 1.70 + (r - 0.05) * math.cos(m) + 0.17,
+			      (r - 0.05) * math.sin(m) - 0.03, (r - 0.05) * math.sin(m) + 0.03, False, '', (m + math.pi / 2, 0, 0))
+	# the tail lies apart, turned on its side a little
+	back: list = [(5.5 + i * 1.25, 1.75 + 0.05 * i, 1.4 + 0.25 * i, r) for i in range(4)] + [(10.8, 2.05, 2.4, 1.72), (12.6, 2.35, 2.75, 1.28), (14.4, 2.65, 3.1, 0.78), (15.6, 2.85, 3.35, 0.34), (16.0, 2.9, 3.42, 0.06)]
+	torn_back: set = {(k, i) for k in (0, 1) for i in range(28) if dice.random() < (0.62 if k == 0 else 0.22)}
+	tube(p, skin, back, False, lambda k, i: (k, i) in torn_back)
+	tube(p, inner, [(x, y, z, max(q - 0.06, 0.05)) for x, y, z, q in back[:6]], True, lambda k, i: (k, i) in torn_back)
+	for i in range(7):
+		t: float = i / 6
+		p.box('fin', 'textures/fascia-stripe.rmat' if i > 2 else 'textures/airliner.texture.yaml', 12.0 + 2.2 * t, 15.0 + 1.3 * t, 3.2 + 0.72 * i, 3.94 + 0.72 * i, 2.95 + 0.09 * i - 0.10 * (1 - 0.6 * t), 2.95 + 0.09 * i + 0.10 * (1 - 0.6 * t), True, 'aluminium 3 mm', (0.12, 0.2, 0))
+	for side in (-1, 1):
+		p.box('tailplane', skin, 13.6, 15.2, 2.9, 3.02, 3.1 + min(0, side * 3.4), 3.1 + max(0, side * 3.4), True, 'aluminium 3 mm', (side * -0.08 + 0.12, 0.2, 0))
+	# one wing is still on, the other lies behind it in the trees, with its engine
+	for i in range(9):
+		t = i / 8
+		p.box('wing', skin, -6.4 + 3.0 * t, -2.2 + 1.5 * t, 0.72 + 0.12 * i, 1.02 + 0.12 * i - 0.14 * t, -1.9 - 1.25 * (i + 1), -1.9 - 1.25 * i, True, 'aluminium 4 mm', (0.10, 0, 0))
+	tube(p, 'textures/airliner.texture.yaml', [(-8.3, 0.35, -5.6, 0.72), (-7.9, 0.35, -5.6, 0.82), (-6.6, 0.38, -5.6, 0.84), (-5.2, 0.42, -5.6, 0.62)], False, None, 20)
+	tube(p, 'textures/rust.texture.yaml', [(-8.28, 0.35, -5.6, 0.68), (-7.5, 0.35, -5.6, 0.66), (-7.4, 0.35, -5.6, 0.05)], True, None, 20)
+	# what has a body: boxes do for a car and a bullet
+	p.solid('{kind: box, half_extents: [7.2, 1.7, 1.75], offset: [-7.6, 1.7, 0]}', 'aluminium 2 mm')
+	p.solid('{kind: box, half_extents: [4.6, 1.6, 1.6], offset: [10.0, 1.9, 2.2], rotation: [0, 11, 0]}', 'aluminium 2 mm')
+	# and all that lies about
+	for _ in range(34):
+		x = dice.uniform(-16, 18)
+		z = dice.uniform(-6, 5.5)
+		if abs(z) < 2.2 and x < 1:
+			continue
+		size: float = dice.uniform(0.25, 1.1)
+		p.box('scrap', dice.choice((skin, skin, 'textures/steel-worn.rmat', 'textures/sofa.rmat')), x, x + size, 0.02, 0.06, z, z + size * dice.uniform(0.4, 0.9), False, '', (dice.uniform(-0.25, 0.25), dice.uniform(0, 3), dice.uniform(-0.25, 0.25)))
+	for x, z, tint in ((3.2, -1.5, 'goods-red'), (4.1, 0.9, 'goods-blue'), (2.4, 2.8, 'counter'), (-0.5, 3.4, 'goods-green'), (5.0, -2.6, 'rubber-black')):
+		p.box('suitcase', f'textures/{tint}.rmat', x, x + 0.68, 0.0, 0.26, z, z + 0.44, False, '', (0, dice.uniform(0, 3), 0))
+	p.write()
+
+
+PLACES: dict = {'station': station, 'farm': farm, 'bunker': bunker, 'bridge': bridge, 'airliner': airliner}
 
 if __name__ == '__main__':
 	if '-h' in sys.argv or '--help' in sys.argv:

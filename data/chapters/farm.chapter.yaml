@@ -20,6 +20,13 @@ keypads:
 containers:
   - {title: Workbench, at: [0, 0.1, -28.6], holds: "batteries 4, fuel 1, ammo-556 60"}
   - {title: Chest at the window, at: [15.3, 3.3, 5.1], holds: "bandage 6, water 2, note 1, keys 1"}
+carries: "muffs 1, note 1, compressor 1, toolkit 1"
+gates:
+  - {at: 46, has: fuel, hint: "Through the corn, and search the workbench in the barn"}
+  - {at: 70.4, near: [12.8, 0.4, 0.2], reach: 2.6, hint: "To the front door of the house"}
+  - {at: 84, open: AlarmPad, hint: "Stop the alarm: the keypad is inside, beside the door"}
+  - {at: 97, clear: infected, hint: "They have heard it. Hold the door"}
+  - {at: 118, has: keys, hint: "Search the chest upstairs, at the window"}
 cues:
   - {at: 0, order: Survivor, go: [[-40, 6.4], [-22, 6.2], [-15, 1.5], [-5, -14.5], [-4.9, -20], [-1.2, -27.4]], pace: 1.75, look: [-0.5, 0.9, -29.4], light: true, searches: true}
   - {at: 0.4, order: Mara, go: [[-40, 7.5], [-22, 7.3], [-14, 2.6], [-7.6, -13.6]], pace: 1.75, look: [14, 1.6, 0], light: true, ready: true}

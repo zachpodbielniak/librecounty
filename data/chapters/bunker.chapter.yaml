@@ -10,6 +10,9 @@ people:
   - {name: Survivor, faction: wayfarers, mind: led, at: [-5.4, 3.45, 0.1], yaw: 0}
   - {name: Joss, faction: wayfarers, mind: led, at: [-6.2, 3.45, -0.25], yaw: 0}
   - {name: Mara, faction: wayfarers, mind: led, at: [-6.9, 3.45, 0.2], yaw: 180}
+carries: "muffs 1"
+gates:
+  - {at: 14.8, near: [4, 0, 0], reach: 3.6, hint: "Go down"}
 cues:
   - {at: 0, lamps: Lamps.room-lamp-, to: false}
   - {at: 0.3, order: Survivor, go: [[-4.8, 0], [0.6, 0], [3.0, 0.5], [5.9, 0.6]], pace: 1.25, look: [7.6, 0.9, -0.5], light: true}

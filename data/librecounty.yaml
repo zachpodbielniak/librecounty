@@ -9,7 +9,7 @@ video:
   width: 1280
   height: 720
   fullscreen: false
-  quality: medium              # off, low, medium, high, ultra, photoreal
+  quality: low                 # off, low, medium, high, ultra, photoreal
   dynamic_resolution: true
   frame_time: 33.3             # ms
   fov: 52
