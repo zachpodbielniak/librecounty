@@ -1,0 +1,34 @@
+#+title: Places
+#+description: How the land of a level is made, and the lake as an example
+#+authors: Zach Podbielniak
+#+created: 2027-01-01T13:30:00-05:00
+#+updated: 2027-01-01T13:30:00-05:00
+#+version: 0.1
+
+* Places
+
+Each place of the demo is a level of its own with a landscape of its own. The engine draws the middle 256 m of a landscape four to six times finer than the rest, and a place wants to be in that middle. Between two places the picture goes dark for a moment.
+
+** What a place consists of
+
+| File | What |
+|------+------|
+| =landscape/NAME.landscape.yaml= | hills, rock walls, tracks, woods |
+| =levels/NAME.rlevel= | what stands there, soft ground, cars, people, sound |
+| =levels/NAME.backdrop.yaml= | sky, sun and the mountains far away |
+| =chapters/NAME.chapter.yaml= | [[file:chapters.org][what happens]] |
+
+Single trees and stones are thrown by =tools/scatter.sh=: it prints the =points= of a plant, and the same seed gives the same places.
+
+** The lake
+
+- *Shore*: a =lake= line, 3.2 m deep, falling over 20 m. The water is a =water3d= 16 cm below the land, with the outline a little further out, so that its edge is where the land meets it.
+- *Soft ground*: one =ground3d=, 196 by 18 m, of firm loam with two patches of mud, 9 and 11 cm deep. That slows the truck to less than 4 m/s and lets it out again. 14 cm hold it for good. Only what tires have touched is drawn; the rest is the landscape.
+- *Shallows*: for 40 m the track runs where the lake is 30 to 50 cm deep.
+- *Forest*: hard ground between two rock walls (=bluff= lines), lit by the head lamps.
+
+** Limits
+
+- Wheels throw up mud but no water yet.
+- Trees and stones have no bodies: a car goes through them.
+- =ray_tracing= is off in all levels: on an Iris Xe its reflections come out as coloured dots on dark paint.

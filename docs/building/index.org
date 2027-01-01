@@ -45,3 +45,4 @@ Models, textures and land are made from their files on the first start and kept 
 - =prefab= references of levels are looked for in the search paths of the asset manager too
 - =tires-bulge= of =motor-vehicle3d=
 - the pickup =ridgeback=, lamps with diodes, solid axles that any generated car can have
+- =lake= and =bluff= lines of landscapes

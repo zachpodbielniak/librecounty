@@ -1,0 +1,20 @@
+# lake.rwater - the lake of lake.landscape.yaml, whose outline this is a little beyond
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+version: 1
+name: lake
+shape: lake
+level: 0
+points: [[-82, 40], [-78, 15], [-62, 6.5], [-44, 6], [-31, 4.5], [-19, 0.5], [-9, -6], [4, -9.5], [18, -8], [27, -1.5], [37, 2.5], [51, 4.5], [68, 8.5], [84, 23], [122, 56], [213, 106], [334, 187], [365, 332], [262, 475], [40, 525], [-183, 485], [-295, 362], [-254, 207], [-153, 106]]
+cell_size: 2
+foam: [0.4, 0.05]
+waves:
+- {direction: [0.3, -1], amplitude: 0.022, wavelength: 3.4, speed: 1.1, steepness: 0.35}
+- {direction: [-0.5, -1], amplitude: 0.014, wavelength: 1.9, speed: 0.9, steepness: 0.3}
+wave_scale: 1
+colors:
+  shallow: [0.16, 0.17, 0.13, 1]
+  deep: [0.02, 0.05, 0.07, 1]
+  foam: [0.55, 0.55, 0.52, 1]
+optics: {transparency: 0.75, reflection: 0.9, refraction: 0.03, reflect_distance: 60}

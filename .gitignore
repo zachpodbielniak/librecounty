@@ -1,7 +1,7 @@
-build/
-films/
-shots/
-trees/
+/build/
+/films/
+/shots/
+/trees/
 *.o
 *.d
 .claude/

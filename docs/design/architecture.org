@@ -26,6 +26,9 @@ With that the film is the game played by a script, tests play it without a windo
 |------+---------+------|
 | =LcyStage= | | a level with its renderer and its ears: =src/lcy-stage.h= |
 | =LcyConfig= | | =librecounty.yaml=: =src/lcy-config.h= |
+| =LcyChapter= | | cues, cameras and words: =src/lcy-chapter.h= |
+| =LcyFilm= | | pictures and sound into a file: =src/lcy-film.h= |
+| =LcyDriveIntent= | yes | what somebody at a wheel wants: =src/lcy-intent.h= |
 | =LcyRules= | yes | factions, groups, PvP: =src/lcy-rules.h= |
 
 The engine has the rest: bodies, tires, mud, ballistics, sound in rooms, senses and needs of creatures. The game says who and where.

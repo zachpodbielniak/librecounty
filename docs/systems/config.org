@@ -7,7 +7,7 @@
 
 * Configuration
 
-=LcyConfig= reads =data/librecounty.yaml=. Everything may be left out. A key that is not known is an error, and so is a number out of its range; the message names the place: =librecounty.yaml: video.fov is a number from 30 to 90=.
+=LcyConfig= reads =data/librecounty.yaml=. Everything may be left out. A key that is not known is an error, and so is a number out of its range; the message names the place. =~/.config/librecounty/librecounty.yaml= is read instead of it when it is there, and =--config FILE= instead of both. The message of an error is such as =librecounty.yaml: video.fov is a number from 30 to 90=.
 
 | Key | Without it | May be | |
 |-----+------------+--------+-|

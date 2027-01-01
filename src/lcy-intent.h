@@ -1,0 +1,53 @@
+/* lcy-intent.h - what somebody wants to do
+ *
+ * Copyright 2027 Zach Podbielniak
+ *
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Everything that is played goes through this: keys, a script, a network.  What
+ * decides what happens reads intents and never a keyboard.
+ */
+
+#pragma once
+
+#include <libregnum.h>
+
+G_BEGIN_DECLS
+
+/**
+ * LcyDriveIntent:
+ * @ahead: -1 to 1: backward or forward
+ * @steer: -1 to 1: left or right
+ * @hand_brake: whether the hand brake is pulled
+ * @slow: whether the low range is wanted
+ *
+ * What somebody at a wheel wants.
+ */
+typedef struct
+{
+	gfloat   ahead;
+	gfloat   steer;
+	gboolean hand_brake;
+	gboolean slow;
+} LcyDriveIntent;
+
+/**
+ * lcy_drive:
+ * @car: an entity with a `motor-vehicle3d`
+ * @intent: what its driver wants
+ * @delta: seconds of this step
+ *
+ * Works the pedals, the lever and the wheel, before a step.  Backward brakes as long as
+ * the car goes ahead, and puts it into reverse when it stands; a wheel is turned as fast
+ * as arms turn one, and less far at speed.
+ *
+ * Returns: %FALSE when @car is no car
+ */
+gboolean
+lcy_drive(
+	LrgEntity3D          *car,
+	const LcyDriveIntent *intent,
+	gfloat                delta
+);
+
+G_END_DECLS

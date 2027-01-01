@@ -5,11 +5,17 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-#include "lcy-stage.h"
+#include "lcy-chapter.h"
+#include "lcy-config.h"
+#include "lcy-film.h"
+#include "lcy-intent.h"
 
 #include <raylib.h>
 #include <rlgl.h>
+#include <GL/gl.h>
+#include <math.h>
 #include <stdlib.h>
+#include <string.h>
 
 /* "1,2,3" as three numbers; FALSE when it is something else */
 static gboolean
@@ -50,25 +56,6 @@ read_shot(
 	return view->fov > 1.0f ? g_strdup (halves[0]) : NULL;
 }
 
-/* What is on a canvas, into a PNG. */
-static gboolean
-save_canvas(
-	GrlRenderTexture *canvas,
-	const gchar      *path
-){
-	g_autoptr(GrlTexture) texture = NULL;
-	Image                 image;
-	gboolean              written;
-
-	texture = grl_render_texture_get_texture (canvas);
-	image = LoadImageFromTexture (*(const Texture2D *)grl_texture_get_handle (texture));
-	ImageFlipVertical (&image);
-	ImageFormat (&image, PIXELFORMAT_UNCOMPRESSED_R8G8B8);
-	written = ExportImage (image, path);
-	UnloadImage (image);
-	return written;
-}
-
 /* A picture of what goes on while it is taken: light and antialiasing settle over some frames. */
 static gboolean
 take_picture(
@@ -89,7 +76,361 @@ take_picture(
 		lcy_stage_draw (stage, view, canvas, 0, 0);
 		grl_window_end_drawing (window);
 	}
-	return save_canvas (canvas, path);
+	return lcy_film_save_canvas (canvas, path);
+}
+
+/* How a chapter is shown. */
+typedef struct
+{
+	const gchar *film;      /* a file, or NULL */
+	const gchar *stills;    /* a folder, or NULL */
+	gdouble      every;     /* seconds from one still to the next */
+	gdouble      from;
+	gdouble      until;     /* 0: to the end */
+	guint        rate;      /* pictures a second */
+	gboolean     mute;
+	gboolean     report;    /* says where the cars are */
+	gint         width;
+	gint         height;
+} Showing;
+
+/* What is said, at the foot of the picture. */
+static void
+write_subtitle(
+	Font         font,
+	const gchar *who,
+	const gchar *text,
+	gint         width,
+	gint         height
+){
+	g_autofree gchar *line = NULL;
+	const gfloat      size = (gfloat)height * 0.033f;
+	Vector2           long_;
+	Vector2           at;
+
+	line = who != NULL ? g_strdup_printf ("%s:  %s", who, text) : g_strdup (text);
+	long_ = MeasureTextEx (font, line, size, 0.0f);
+	at.x = 0.5f * ((gfloat)width - long_.x);
+	at.y = (gfloat)height * 0.90f;
+	DrawTextEx (font, line, (Vector2) { at.x + 2.0f, at.y + 2.0f }, size, 0.0f, (Color) { 0, 0, 0, 200 });
+	DrawTextEx (font, line, at, size, 0.0f, (Color) { 236, 236, 230, 255 });
+}
+
+/* What a run of a chapter is for somebody who cannot see it. */
+static void
+report_cars(
+	LrgWorld3D  *world,
+	gdouble      time
+){
+	static const gchar *const names[] = { "Truck", "Lead" };
+	guint                     i;
+
+	for (i = 0; i < G_N_ELEMENTS (names); i++)
+	{
+		LrgEntity3D  *entity;
+		LrgComponent *driver;
+		LrgComponent *body;
+		gfloat        at[3] = { 0.0f, 0.0f, 0.0f };
+		gfloat        speed[3] = { 0.0f, 0.0f, 0.0f };
+		gint          state = -1;
+
+		entity = lrg_world3d_find_by_name (world, names[i]);
+		if (entity == NULL)
+			continue;
+		lrg_entity3d_get_world_position (entity, at);
+		body = lrg_entity3d_get_component (entity, LRG_TYPE_RIGID_BODY_COMPONENT);
+		if (body != NULL)
+			lrg_rigid_body_component_get_linear_velocity (LRG_RIGID_BODY_COMPONENT (body), speed);
+		driver = lrg_entity3d_get_component (entity, LRG_TYPE_MOTOR_DRIVER_COMPONENT);
+		if (driver != NULL)
+			g_object_get (driver, "state", &state, NULL);
+		g_print ("%6.1f s  %-6s %7.1f %6.2f %6.1f  %5.1f m/s  state %d\n", time, names[i], (gdouble)at[0], (gdouble)at[1], (gdouble)at[2],
+		         (gdouble)hypotf (speed[0], speed[2]), state);
+	}
+}
+
+/* The configuration of whoever plays, or that of the game.  Before anything runs. */
+static LcyConfig *
+load_config(
+	const gchar  *given,
+	GError      **error
+){
+	g_autofree gchar *data = NULL;
+	g_autofree gchar *own = NULL;
+	g_autofree gchar *shipped = NULL;
+	g_autofree gchar *text = NULL;
+	const gchar      *path;
+
+	data = lcy_data_folder ();
+	own = g_build_filename (g_get_user_config_dir (), "librecounty", "librecounty.yaml", NULL);
+	shipped = g_build_filename (data != NULL ? data : ".", "librecounty.yaml", NULL);
+	path = given != NULL ? given : g_file_test (own, G_FILE_TEST_IS_REGULAR) ? own : shipped;
+	if (!g_file_get_contents (path, &text, NULL, error))
+		return NULL;
+	return lcy_config_new_from_data (text, path, error);
+}
+
+/* How good pictures look while somebody plays; films have what their level says. */
+static void
+use_quality(
+	LcyStage       *stage,
+	const LcyVideo *video
+){
+	g_autoptr(LrgRenderQuality) quality = NULL;
+	GEnumClass                 *levels;
+	GEnumValue                 *level;
+
+	levels = (GEnumClass *)g_type_class_ref (LRG_TYPE_RENDER_QUALITY_LEVEL);
+	level = g_enum_get_value_by_nick (levels, video->quality);
+	quality = lrg_render_quality_new (level != NULL ? (LrgRenderQualityLevel)level->value : LRG_RENDER_QUALITY_LEVEL_MEDIUM);
+	g_object_set (quality, "dynamic-resolution", video->dynamic_resolution, "min-render-scale", 0.5f,
+	              "target-frame-time", (gfloat)video->frame_time, "ray-tracing", FALSE, NULL);
+	lrg_world3d_renderer_set_quality (lcy_stage_get_renderer (stage), quality);
+	g_type_class_unref (levels);
+}
+
+/* How long pictures take at some moments of a chapter, drawn as for somebody who plays. */
+static gboolean
+bench_chapter(
+	GrlWindow   *window,
+	LcyStage    *stage,
+	LcyChapter  *chapter,
+	gint         width,
+	gint         height,
+	GError     **error
+){
+	g_autoptr(GrlRenderTexture) canvas = NULL;
+	LcyView                     view;
+	gdouble                     length;
+	guint                       last;
+	guint                       i;
+	guint                       n;
+	gdouble                     steps;
+	gdouble                     pictures;
+
+	canvas = grl_render_texture_new (width, height);
+	length = lcy_chapter_get_length (chapter);
+	last = (guint)(length * 60.0);
+	n = 0;
+	steps = pictures = 0.0;
+	for (i = 0; i < last; i++)
+	{
+		const gdouble time = (gdouble)i / 60.0;
+		gdouble       began;
+
+		if (i > 0 && !lcy_chapter_play (chapter, stage, i == 1 ? 0.0 : time, time + 1.0 / 60.0, error))
+			return FALSE;
+		began = GetTime ();
+		lrg_world3d_step (lcy_stage_get_world (stage), LCY_STEP);
+		steps += GetTime () - began;
+		lcy_chapter_look (chapter, stage, time, 1.0 / 60.0, &view);
+		/* two seconds of each ten, as 30 pictures a second */
+		if (fmod (time, 10.0) < 8.0 || i % 2 != 0)
+			continue;
+		grl_window_begin_drawing (window);
+		began = GetTime ();
+		lcy_stage_draw (stage, &view, canvas, 0, 0);
+		glFinish ();
+		if (fmod (time, 10.0) >= 8.5)
+		{
+			pictures += GetTime () - began;
+			n++;
+		}
+		grl_window_end_drawing (window);
+		if (n == 44u)
+		{
+			g_print ("%5.1f s: %.1f ms a picture\n", time, 1000.0 * pictures / n);
+			pictures = 0.0;
+			n = 0;
+		}
+	}
+	g_print ("%.2f ms a step\n", 1000.0 * steps / last);
+	return TRUE;
+}
+
+/* The keys of somebody at the wheel; TRUE when one of them is down. */
+static gboolean
+read_drive_keys(
+	LcyDriveIntent *intent
+){
+	memset (intent, 0, sizeof *intent);
+	intent->ahead = (IsKeyDown (KEY_W) || IsKeyDown (KEY_UP) ? 1.0f : 0.0f) - (IsKeyDown (KEY_S) || IsKeyDown (KEY_DOWN) ? 1.0f : 0.0f);
+	intent->steer = (IsKeyDown (KEY_D) || IsKeyDown (KEY_RIGHT) ? 1.0f : 0.0f) - (IsKeyDown (KEY_A) || IsKeyDown (KEY_LEFT) ? 1.0f : 0.0f);
+	intent->hand_brake = IsKeyDown (KEY_SPACE);
+	intent->slow = IsKeyDown (KEY_LEFT_SHIFT);
+	return intent->ahead != 0.0f || intent->steer != 0.0f || intent->hand_brake;
+}
+
+/*
+ * show_chapter:
+ *
+ * Plays a chapter by its cues.  Steps are as long as ever, whatever pictures are made of
+ * them: a film, stills and a bare run see the same things happen.
+ */
+static gboolean
+show_chapter(
+	GrlWindow      *window,
+	LcyStage       *stage,
+	LcyChapter     *chapter,
+	const Showing  *showing,
+	GError        **error
+){
+	g_autoptr(LcyFilm)          film = NULL;
+	g_autoptr(GrlRenderTexture) canvas = NULL;
+	g_autoptr(LrgAudioMixer)    mixer = NULL;
+	GrlRenderTexture           *on;
+	LrgWorld3D                 *world;
+	LrgEntity3D                *air;
+	LcyView                     view;
+	LcyDriveIntent              intent;
+	LrgEntity3D                *truck;
+	LrgComponent               *driver;
+	gboolean                    by_hand = FALSE;
+	gboolean                    bar = FALSE;
+	Font                        font;
+	gdouble                     until;
+	gdouble                     began;
+	guint                       each;
+	guint                       last;
+	guint                       i;
+
+	world = lcy_stage_get_world (stage);
+	until = showing->until > 0.0 ? MIN (showing->until, lcy_chapter_get_length (chapter)) : lcy_chapter_get_length (chapter);
+	last = (guint)(until * 60.0 + 0.5);
+	each = showing->film != NULL ? 60u / showing->rate : 1u;
+	font = GetFontDefault ();
+	if (g_file_test ("/usr/share/fonts/dejavu-sans-fonts/DejaVuSans.ttf", G_FILE_TEST_EXISTS) && IsWindowReady ())
+	{
+		font = LoadFontEx ("/usr/share/fonts/dejavu-sans-fonts/DejaVuSans.ttf", MAX (showing->height / 24, 16), NULL, 0);
+		SetTextureFilter (font.texture, TEXTURE_FILTER_BILINEAR);
+	}
+	if (showing->film != NULL)
+	{
+		film = lcy_film_new (showing->film, showing->width, showing->height, showing->rate, error);
+		if (film == NULL)
+			return FALSE;
+	}
+	else if (showing->stills != NULL)
+		canvas = grl_render_texture_new (showing->width, showing->height);
+	on = film != NULL ? lcy_film_get_canvas (film) : canvas;
+
+	/* sound is worked out with the steps when a film is made, and by the clock when somebody listens */
+	air = lrg_world3d_find_by_name (world, "Air");
+	if (air != NULL && (film == NULL || showing->mute) && (on != NULL || showing->report))
+		lrg_world3d_remove_entity (world, air);
+	else if (air != NULL && film != NULL)
+	{
+		LrgComponent *sound;
+
+		sound = lrg_entity3d_get_component (air, LRG_TYPE_AIR_SOUND_COMPONENT);
+		mixer = lrg_audio_mixer_new (LCY_FILM_SOUND_RATE, 2);
+		lrg_air_sound_component_set_mixer (LRG_AIR_SOUND_COMPONENT (sound), mixer);
+		if (lrg_air_sound_component_get_sound (LRG_AIR_SOUND_COMPONENT (sound)) != NULL)
+			lrg_air_sound_set_offline (lrg_air_sound_component_get_sound (LRG_AIR_SOUND_COMPONENT (sound)), TRUE);
+	}
+
+	truck = lrg_world3d_find_by_name (world, "Truck");
+	driver = truck != NULL ? lrg_entity3d_get_component (truck, LRG_TYPE_MOTOR_DRIVER_COMPONENT) : NULL;
+	began = window != NULL ? GetTime () : 0.0;
+	/* who plays goes on after the last cue */
+	for (i = 0; i < last || (on == NULL && window != NULL); i++)
+	{
+		const gdouble time = (gdouble)i / 60.0;
+		gdouble       since;
+		gboolean      seen;
+		const gchar  *said;
+		const gchar  *who;
+
+		if (on == NULL && window != NULL && grl_window_should_close (window))
+			break;
+		/* what it does to tires and lamps is there after the first step */
+		if (i > 0 && !lcy_chapter_play (chapter, stage, i == 1 ? 0.0 : time, time + 1.0 / 60.0, error))
+			return FALSE;
+		/* the first key takes the wheel, F gives it back */
+		if (on == NULL && window != NULL && driver != NULL)
+		{
+			if (read_drive_keys (&intent) && !by_hand)
+			{
+				by_hand = TRUE;
+				g_object_set (driver, "job", LRG_MOTOR_DRIVER_JOB_REST, NULL);
+			}
+			if (IsKeyPressed (KEY_F))
+			{
+				by_hand = FALSE;
+				g_object_set (driver, "job", LRG_MOTOR_DRIVER_JOB_FOLLOW, NULL);
+			}
+			if (IsKeyPressed (KEY_L))
+			{
+				bar = !bar;
+				(void)lcy_stage_light_all (stage, "Truck", "light-bar", bar);
+				(void)lcy_stage_light_all (stage, "Truck", "pod-", bar);
+			}
+		}
+		if (by_hand && !lcy_drive (truck, &intent, LCY_STEP))
+			by_hand = FALSE;
+		lrg_world3d_step (world, LCY_STEP);
+		lcy_chapter_look (chapter, stage, time, 1.0 / 60.0, &view);
+		lcy_stage_listen (stage, view.eye, view.target);
+		if (mixer != NULL)
+		{
+			gsize              n = 0;
+			g_autofree gfloat *part = NULL;
+			g_autofree gfloat *out = NULL;
+
+			part = lrg_audio_mixer_render (mixer, LCY_FILM_SOUND_RATE / 60u, &n);
+			out = g_new0 (gfloat, LCY_FILM_SOUND_RATE / 60u * 2u);
+			if (part != NULL)
+				memcpy (out, part, MIN (n, (gsize)(LCY_FILM_SOUND_RATE / 60u * 2u)) * sizeof *out);
+			if (time >= showing->from && !lcy_film_add_sound (film, out, LCY_FILM_SOUND_RATE / 60u, error))
+				return FALSE;
+		}
+		if (showing->report && i % 120 == 0)
+			report_cars (world, time);
+		if (window == NULL || time < showing->from)
+			continue;
+		/* stills want some pictures before them, for light and antialiasing to settle */
+		since = showing->every > 0.0 ? fmod (time - showing->from + 0.25, showing->every) : 0.0;
+		if (on == NULL)
+		{
+			const gdouble behind = GetTime () - began - (gdouble)(i + 1u) / 60.0;
+
+			/* too slow to catch up: the clock of the game waits, and not the player */
+			if (behind > 0.25)
+				began += behind - 0.25;
+			if (behind > 1.0 / 60.0)
+				continue;
+		}
+		seen = showing->stills != NULL && film == NULL ? since < 0.25 + 0.5 / 60.0 : showing->report ? FALSE : i % each == 0;
+		if (!seen)
+			continue;
+		grl_window_begin_drawing (window);
+		lcy_stage_draw (stage, &view, on, showing->width, showing->height);
+		if (on != NULL)
+			grl_render_texture_begin (on);
+		said = lcy_chapter_get_subtitle (chapter, time, &who);
+		if (on == NULL && i < 600u)
+			write_subtitle (font, NULL, "W A S D take the wheel   F gives it back   Space hand brake   Shift low range   L lamps", showing->width, showing->height * 53 / 50);
+		if (said != NULL)
+			write_subtitle (font, who, said, showing->width, showing->height);
+		rlDrawRenderBatchActive ();
+		if (on != NULL)
+			grl_render_texture_end (on);
+		if (film != NULL && !lcy_film_add_picture (film, error))
+			return FALSE;
+		if (film == NULL && showing->stills != NULL && since >= 0.25 - 0.5 / 60.0)
+		{
+			g_autofree gchar *path = NULL;
+
+			path = g_strdup_printf ("%s/still-%05.1f.png", showing->stills, time);
+			if (!lcy_film_save_canvas (canvas, path))
+			{
+				g_set_error (error, G_FILE_ERROR, G_FILE_ERROR_FAILED, "cannot write %s", path);
+				return FALSE;
+			}
+		}
+		grl_window_end_drawing (window);
+	}
+	return film == NULL || lcy_film_close (film, error);
 }
 
 int
@@ -102,17 +443,31 @@ main(
 	g_autoptr(GrlWindow)        window = NULL;
 	g_autoptr(GrlRenderTexture) canvas = NULL;
 	g_autoptr(LcyStage)         stage = NULL;
+	g_autoptr(LcyChapter)       chapter = NULL;
 	g_auto(GStrv)               shots = NULL;
 	g_autofree gchar           *level = NULL;
 	g_autofree gchar           *shot = NULL;
 	g_autofree gchar           *eye = NULL;
 	g_autofree gchar           *target = NULL;
 	g_autofree gchar           *car = NULL;
+	g_autofree gchar           *chapter_name = NULL;
+	g_autofree gchar           *film = NULL;
+	g_autofree gchar           *stills = NULL;
+	Showing                     showing;
+	gdouble                     every = 5.0;
+	gdouble                     from = 0.0;
+	gdouble                     until = 0.0;
+	gint                        rate = 30;
+	gboolean                    mute = FALSE;
+	gboolean                    report = FALSE;
+	gboolean                    bench = FALSE;
+	g_autofree gchar           *config_path = NULL;
+	g_autoptr(LcyConfig)        config = NULL;
 	gdouble                     fov = 45.0;
 	gdouble                     pressure = 0.0;
 	gdouble                     bulge = 1.0;
-	gint                        width = 1920;
-	gint                        height = 1080;
+	gint                        width = 0;
+	gint                        height = 0;
 	gint                        frames = 90;
 	gboolean                    license = FALSE;
 	gboolean                    lights = FALSE;
@@ -121,6 +476,17 @@ main(
 	LcyView                     view = { { 7.0f, 2.2f, 6.0f }, { 0.0f, 1.0f, 0.0f }, 45.0f, FALSE };
 	gint                        i;
 	const GOptionEntry          entries[] = {
+		{ "chapter", 'c', 0, G_OPTION_ARG_STRING, &chapter_name, "Play a chapter: lake", "NAME" },
+		{ "film", 'f', 0, G_OPTION_ARG_FILENAME, &film, "Write it as a film with its sound", "FILE.mp4" },
+		{ "stills", 0, 0, G_OPTION_ARG_FILENAME, &stills, "Write pictures along its way", "FOLDER" },
+		{ "every", 0, 0, G_OPTION_ARG_DOUBLE, &every, "From one of them to the next (5)", "SECONDS" },
+		{ "from", 0, 0, G_OPTION_ARG_DOUBLE, &from, "Begin the film or the pictures there", "SECONDS" },
+		{ "until", 0, 0, G_OPTION_ARG_DOUBLE, &until, "And end there", "SECONDS" },
+		{ "rate", 0, 0, G_OPTION_ARG_INT, &rate, "Pictures a second of a film: 30 or 60 (30)", "N" },
+		{ "mute", 0, 0, G_OPTION_ARG_NONE, &mute, "A film without sound", NULL },
+		{ "report", 0, 0, G_OPTION_ARG_NONE, &report, "Play without pictures and say where the cars are", NULL },
+		{ "bench", 0, 0, G_OPTION_ARG_NONE, &bench, "Measure a chapter as it is drawn for who plays", NULL },
+		{ "config", 0, 0, G_OPTION_ARG_FILENAME, &config_path, "Read this instead of librecounty.yaml", "FILE" },
 		{ "level", 'l', 0, G_OPTION_ARG_FILENAME, &level, "A level below the data folder", "FILE" },
 		{ "screenshot", 's', 0, G_OPTION_ARG_FILENAME, &shot, "Write a picture and end", "FILE.png" },
 		{ "shot", 0, 0, G_OPTION_ARG_STRING_ARRAY, &shots, "Write a picture from there; may be given more than once", "FILE.png=EYE/TARGET/FOV" },
@@ -143,6 +509,9 @@ main(
 	g_option_context_add_main_entries (context, entries, NULL);
 	g_option_context_set_summary (context, "An open world after the end of ours: scrounge, band together, get home before dark.");
 	g_option_context_set_description (context, "Examples:\n"
+	                                  "  librecounty --chapter lake\n"
+	                                  "  librecounty --chapter lake --film lake.mp4 --width 960 --height 540\n"
+	                                  "  librecounty --chapter lake --stills /tmp/lake --every 4\n"
 	                                  "  librecounty --level levels/truck.rlevel --screenshot truck.png --eye 7,2,6 --target 0,1,0\n"
 	                                  "  librecounty --level levels/truck.rlevel --car Truck --lights --pressure 100 --screenshot night.png\n");
 	if (!g_option_context_parse (context, &argc, &argv, &error))
@@ -168,19 +537,76 @@ main(
 	(void)read_point (target, view.target);
 	view.fov = (gfloat)fov;
 
-	hidden = shot != NULL || shots != NULL;
+	hidden = shot != NULL || shots != NULL || film != NULL || stills != NULL || bench;
 	SetTraceLogLevel (LOG_WARNING);
 	if (hidden && !grl_window_set_offscreen (TRUE))
 		SetConfigFlags (FLAG_WINDOW_HIDDEN);
+	config = load_config (config_path, &error);
+	if (config == NULL)
+	{
+		g_printerr ("librecounty: %s\n", error->message);
+		return 1;
+	}
+	/* who plays has the window that the configuration says, unless the command does */
+	if (width <= 0)
+		width = chapter_name != NULL && (!hidden || bench) ? lcy_config_get_video (config)->width : 1920;
+	if (height <= 0)
+		height = chapter_name != NULL && (!hidden || bench) ? lcy_config_get_video (config)->height : 1080;
+	memset (&showing, 0, sizeof showing);
+	showing.film = film;
+	showing.stills = stills;
+	showing.every = MAX (every, 0.5);
+	showing.from = from;
+	showing.until = until;
+	showing.rate = rate == 60 ? 60u : 30u;
+	showing.mute = mute;
+	showing.report = report;
+	showing.width = width;
+	showing.height = height;
+	if (chapter_name != NULL)
+	{
+		g_autofree gchar *data = NULL;
+		g_autofree gchar *name = NULL;
+		g_autofree gchar *path = NULL;
+
+		data = lcy_data_folder ();
+		name = g_strconcat (chapter_name, ".chapter.yaml", NULL);
+		path = g_build_filename (data != NULL ? data : ".", "chapters", name, NULL);
+		chapter = lcy_chapter_new_from_file (path, &error);
+		if (chapter == NULL)
+		{
+			g_printerr ("librecounty: %s\n", error->message);
+			return 1;
+		}
+		if (report && film == NULL && stills == NULL)
+		{
+			stage = lcy_stage_new (lcy_chapter_get_level (chapter), FALSE, &error);
+			if (stage == NULL || !show_chapter (NULL, stage, chapter, &showing, &error))
+			{
+				g_printerr ("librecounty: %s\n", error->message);
+				return 1;
+			}
+			return EXIT_SUCCESS;
+		}
+	}
 	window = grl_window_new (hidden ? 640 : width, hidden ? 360 : height, "librecounty");
 	if (!IsWindowReady ())
 	{
 		g_printerr ("librecounty: nothing to draw on\n");
 		return 1;
 	}
-	stage = lcy_stage_new (level != NULL ? level : "levels/truck.rlevel", TRUE, &error);
+	stage = lcy_stage_new (chapter != NULL ? lcy_chapter_get_level (chapter) : level != NULL ? level : "levels/truck.rlevel", TRUE, &error);
 	if (stage == NULL)
 	{
+		g_printerr ("librecounty: %s\n", error->message);
+		return 1;
+	}
+	if (chapter != NULL)
+	{
+		if (!hidden || bench)
+			use_quality (stage, lcy_config_get_video (config));
+		if (bench ? bench_chapter (window, stage, chapter, width, height, &error) : show_chapter (window, stage, chapter, &showing, &error))
+			return EXIT_SUCCESS;
 		g_printerr ("librecounty: %s\n", error->message);
 		return 1;
 	}

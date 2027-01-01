@@ -1,0 +1,128 @@
+/* lcy-chapter.h - a place with what happens there, as data
+ *
+ * Copyright 2027 Zach Podbielniak
+ *
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+#pragma once
+
+#include "lcy-stage.h"
+
+G_BEGIN_DECLS
+
+#define LCY_TYPE_CHAPTER (lcy_chapter_get_type ())
+
+G_DECLARE_FINAL_TYPE (LcyChapter, lcy_chapter, LCY, CHAPTER, GObject)
+
+/**
+ * lcy_chapter_new_from_data:
+ * @text: YAML
+ * @name: what messages call it
+ * @error: return location
+ *
+ * Reads a chapter, see docs/systems/chapters.org.
+ *
+ * Returns: (transfer full) (nullable): the chapter
+ */
+LcyChapter *
+lcy_chapter_new_from_data(
+	const gchar  *text,
+	const gchar  *name,
+	GError      **error
+);
+
+/**
+ * lcy_chapter_new_from_file:
+ * @path: a *.chapter.yaml
+ * @error: return location
+ *
+ * Reads a chapter.  This waits for the disk: for before a game runs.
+ *
+ * Returns: (transfer full) (nullable): the chapter
+ */
+LcyChapter *
+lcy_chapter_new_from_file(
+	const gchar  *path,
+	GError      **error
+);
+
+/**
+ * lcy_chapter_get_level:
+ * @self: a chapter
+ *
+ * Returns: (transfer none): its level, below the data folder
+ */
+const gchar *
+lcy_chapter_get_level(
+	LcyChapter *self
+);
+
+/**
+ * lcy_chapter_get_length:
+ * @self: a chapter
+ *
+ * Returns: how long its film is, in seconds
+ */
+gdouble
+lcy_chapter_get_length(
+	LcyChapter *self
+);
+
+/**
+ * lcy_chapter_play:
+ * @self: a chapter
+ * @stage: its level
+ * @from: seconds of the chapter that have been played
+ * @to: and that will have been
+ * @error: return location
+ *
+ * Does what the cues between those two moments say, before a step.
+ *
+ * Returns: %FALSE when a cue is about something that is not there
+ */
+gboolean
+lcy_chapter_play(
+	LcyChapter  *self,
+	LcyStage    *stage,
+	gdouble      from,
+	gdouble      to,
+	GError     **error
+);
+
+/**
+ * lcy_chapter_look:
+ * @self: a chapter
+ * @stage: its level
+ * @time: seconds of the chapter
+ * @delta: seconds since the last call
+ * @view: (out caller-allocates): from where it is seen now
+ *
+ * The camera of that moment.  Call it once for each picture: cameras that follow
+ * somebody lag behind them.
+ */
+void
+lcy_chapter_look(
+	LcyChapter *self,
+	LcyStage   *stage,
+	gdouble     time,
+	gdouble     delta,
+	LcyView    *view
+);
+
+/**
+ * lcy_chapter_get_subtitle:
+ * @self: a chapter
+ * @time: seconds of the chapter
+ * @speaker: (out) (transfer none) (nullable): who says it
+ *
+ * Returns: (transfer none) (nullable): what is said then
+ */
+const gchar *
+lcy_chapter_get_subtitle(
+	LcyChapter   *self,
+	gdouble       time,
+	const gchar **speaker
+);
+
+G_END_DECLS

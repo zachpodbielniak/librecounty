@@ -1,0 +1,27 @@
+# lake.chapter.yaml - along the lake behind the lead car, and into the forest
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+level: levels/lake.rlevel
+length: 78
+cues:
+  # both have let air out: 14 psi
+  - {at: 0, tires: Truck, kpa: 95}
+  - {at: 0, set: Truck.motor-vehicle3d.tires-bulge, to: 2}
+  - {at: 0, tires: Lead, kpa: 90}
+  - {at: 0, set: Truck.motor-vehicle3d.lights, to: side}
+  - {at: 0, set: Lead.motor-vehicle3d.lights, to: side}
+  - {at: 0.5, set: Lead.motor-driver3d.job, to: follow}
+  - {at: 1.2, set: Truck.motor-driver3d.job, to: follow}
+  - {at: 50, set: Truck.motor-vehicle3d.lights, to: low}
+  - {at: 48, set: Lead.motor-vehicle3d.lights, to: low}
+cameras:
+  - {from: 0, kind: chase, of: Truck, fov: 48}
+  # the first mud, from beside the front wheel
+  - {from: 11.5, kind: beside, of: Truck, eye: [-1.2, 0.85, 3.3], to: [1.9, 0.45, 0.9], fov: 46}
+  - {from: 16, kind: chase, of: Truck, fov: 48}
+  # through the shallows, from the shore
+  - {from: 18.8, kind: fixed, eye: [13, 0.95, -7.5], of: Truck, to: [0, 1.0, 0], looks: true, fov: 40}
+  - {from: 24.5, kind: chase, of: Truck, fov: 48}
+lines:
+  - {from: 4, until: 7.5, who: Guide, says: "Stay in my tracks. The shore is soft after the rain."}

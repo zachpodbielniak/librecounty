@@ -1,0 +1,66 @@
+#+title: Chapters
+#+description: A place with what happens there: cues, cameras and words in a file
+#+authors: Zach Podbielniak
+#+created: 2027-01-01T13:30:00-05:00
+#+updated: 2027-01-01T13:30:00-05:00
+#+version: 0.1
+
+* Chapters
+
+A =*.chapter.yaml= in =data/chapters/= says which level it plays in and what happens when. Playing, filming and testing it go through the same steps of 1/60 s, so they see the same things happen.
+
+#+begin_src sh
+librecounty --chapter lake                                   # play it
+librecounty --chapter lake --film films/lake.mp4             # film it, 1920 x 1080
+librecounty --chapter lake --stills shots/lake --every 6     # a picture each 6 s
+librecounty --chapter lake --report                          # no window: where the cars are
+#+end_src
+
+Who plays sees the =video:= settings of [[file:config.org][librecounty.yaml]]; a film and stills have the quality that the level says. =--bench= measures the first.
+
+=--from= and =--until= choose a part. What is before =--from= is played without being drawn.
+
+** The file
+
+#+begin_src yaml
+level: levels/lake.rlevel
+length: 78
+cues:
+  - {at: 0, tires: Truck, kpa: 95}
+  - {at: 0.5, set: Lead.motor-driver3d.job, to: follow}
+  - {at: 50, lamps: Truck.light-bar, to: true}
+cameras:
+  - {from: 0, kind: chase, of: Truck, fov: 48}
+  - {from: 18.8, kind: fixed, eye: [13, 0.95, -7.5], of: Truck, to: [0, 1, 0], looks: true, fov: 40}
+lines:
+  - {from: 4, until: 7.5, who: Guide, says: "Stay in my tracks."}
+#+end_src
+
+*** Cues
+| Keys | What it does |
+|------+--------------|
+| =set=, =to= | sets a property: entity, component and property with dots between them |
+| =tires=, =kpa= | air in all tires of a car |
+| =lamps=, =to= | switches lamps that follow no switch: an entity, and what their names begin with |
+
+Something that is not in the level is an error, not a silence.
+
+*** Cameras
+Each goes on until the next one begins. A change is a cut.
+
+| =kind= | =eye= and =to= |
+|--------+----------------|
+| =chase= | ahead, up and right of =of=; it lags behind in bends and rides over bumps |
+| =beside= | the same, bolted to =of= |
+| =fixed= | places of the world; with =looks: true= it turns after =of=, and =to= is added to where that is |
+
+** Driving
+
+Keys become an =LcyDriveIntent= (=src/lcy-intent.h=), and =lcy_drive()= works the pedals with it. In the lake chapter the truck follows the lead car by itself until somebody presses a key.
+
+| Key | |
+|-----+-|
+| W A S D, arrows | drive; the first of them takes the wheel |
+| F | gives it back |
+| Space, left Shift | hand brake, low range |
+| L | light bar and the lamps on the brush guard |

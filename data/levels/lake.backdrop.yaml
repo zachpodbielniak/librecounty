@@ -1,0 +1,14 @@
+# lake.backdrop.yaml - the sun goes down behind the mountains across the lake
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+sky: cloudy
+scenery: mountains
+foreground: false
+time-of-day: 18.9
+sun-heading: 125.0
+seed: 8
+haze: 0.30
+snow: 0.35
+image-width: 4096
+light: Sun
