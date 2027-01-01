@@ -145,6 +145,30 @@ test_raid(
 	g_assert_cmpfloat (lrg_door_component_get_openness (LRG_DOOR_COMPONENT (lrg_entity3d_get_component (door, LRG_TYPE_DOOR_COMPONENT))), <, 0.05);
 }
 
+/* Both cars get over the bridge, and nobody is left on the stairs of the bunker. */
+static void
+test_between(
+	void
+){
+	static const gchar *const names[] = { "Survivor", "Mara", "Joss" };
+	g_autoptr(LcyStage)       night = NULL;
+	g_autoptr(LcyStage)       bunker = NULL;
+	gfloat                    at[3];
+	guint                     i;
+
+	night = play ("night", 32.0);
+	lrg_entity3d_get_world_position (lrg_world3d_find_by_name (lcy_stage_get_world (night), "Truck"), at);
+	g_assert_cmpfloat (at[0], >, 30.0f);
+	g_assert_cmpfloat (at[1], >, -0.5f);
+	bunker = play ("bunker", 20.0);
+	for (i = 0; i < G_N_ELEMENTS (names); i++)
+	{
+		lcy_actor_get_position (lcy_session_get_actor (lcy_stage_get_session (bunker), names[i]), at);
+		g_assert_cmpfloat (at[0], >, 0.3f);
+		g_assert_cmpfloat (at[1], <, 0.1f);
+	}
+}
+
 /* Four digits; the wrong ones are refused, and a star begins anew. */
 static void
 test_keypad(
@@ -254,6 +278,7 @@ main(
 	g_test_add_func ("/story/loot", test_loot);
 	g_test_add_func ("/story/farm", test_farm);
 	g_test_add_func ("/story/raid", test_raid);
+	g_test_add_func ("/story/night-and-bunker", test_between);
 	g_test_add_func ("/keypad/codes", test_keypad);
 	g_test_add_func ("/loot/containers", test_containers);
 	g_test_add_func ("/noise/kinds", test_noises);

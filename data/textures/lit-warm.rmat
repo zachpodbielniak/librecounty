@@ -1,0 +1,11 @@
+# lit-warm.rmat - a bulb
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+version: 1
+name: lit-warm
+base_color: [1, 0.72, 0.42, 1]
+metallic: 0
+roughness: 0.4
+emission_color: [1, 0.66, 0.34]
+emission_strength: 9

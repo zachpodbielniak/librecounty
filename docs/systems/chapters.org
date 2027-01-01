@@ -86,6 +86,8 @@ Keys become an =LcyDriveIntent= (=src/lcy-intent.h=), and =lcy_drive()= works th
 
 Somebody in =people= may begin =at= a place, turned by =yaw= degrees to the left of +x.
 
+=cards= (=from=, =until=, =title=, =below=) stand over the picture, and =fade_in= and =fade_out= say how many seconds a chapter takes to come out of the dark and to go there (0.8).
+
 A camera with =glasses: true= looks through binoculars.
 
 Somebody called Sam carries the lights =SamLight= (a spot) and =SamGlow= (a weak point light, what comes back from a lit wall) of the level.

@@ -14,8 +14,8 @@
 | 3. Lake drive | 0.1 | playable and filmed; what is open is below |
 | 4. Characters | 0.2 | the cast, infected, companions and the fight; playing on foot follows with the gas station |
 | 5. Gas station | 0.3 | fight, hearing, loot and compressor done; playing on foot is open |
-| 6. Night drive, farm | 0.4 | the farm is done, the drive is open |
-| 7. House, bunker | 0.5 | alarm, raid and retreat are done; below ground is open |
+| 6. Night drive, farm | 0.4 | done |
+| 7. House, bunker | 0.5 | done |
 | 8. Whole demo, film | 0.6 | |
 
 ** Measured

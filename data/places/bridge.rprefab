@@ -1,0 +1,139 @@
+# bridge.rprefab - a bridge of timber over a creek; some of its planks are gone
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Written by tools/make-places.py.
+type: prefab
+name: bridge
+nodes:
+  - name: bridge
+    guid: 7a4fe0c8-1dcb-572f-8e72-dc09dda4baf7
+    children:
+      - name: bridge-planks
+        guid: 8cebab7e-0b4b-5b5f-b85c-b017841b27f7
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/bridge/planks.obj, material: textures/planks.texture.yaml}
+      - name: bridge-body-0
+        guid: c7ba9cd4-0826-5d0c-a634-452e214869be
+        transform: {location: [0, 0, 0]}
+        physics:
+          body: static
+          shapes:
+            - {kind: cylinder, radius: 0.15, height: 3.1, offset: [-5, -2.05, -1.5]}
+            - {kind: cylinder, radius: 0.15, height: 3.1, offset: [-5, -2.05, 1.5]}
+            - {kind: cylinder, radius: 0.15, height: 3.1, offset: [0, -2.05, -1.5]}
+            - {kind: cylinder, radius: 0.15, height: 3.1, offset: [0, -2.05, 1.5]}
+            - {kind: cylinder, radius: 0.15, height: 3.1, offset: [5, -2.05, -1.5]}
+            - {kind: cylinder, radius: 0.15, height: 3.1, offset: [5, -2.05, 1.5]}
+      - name: bridge-body-1
+        guid: 7d3ce723-a705-5156-9b1e-5eb70f4c9b6e
+        transform: {location: [0, 0, 0]}
+        physics:
+          body: static
+          shapes:
+            - {kind: box, half_extents: [9.2, 0.21, 0.13], offset: [0, -0.31, -1.35]}
+            - {kind: box, half_extents: [9.2, 0.21, 0.13], offset: [0, -0.31, -0.45]}
+            - {kind: box, half_extents: [9.2, 0.21, 0.13], offset: [0, -0.31, 0.45]}
+            - {kind: box, half_extents: [9.2, 0.21, 0.13], offset: [0, -0.31, 1.35]}
+            - {kind: box, half_extents: [0.12, 0.125, 1.8], offset: [-5, -0.625, 0]}
+            - {kind: box, half_extents: [0.12, 0.125, 1.8], offset: [0, -0.625, 0]}
+            - {kind: box, half_extents: [0.12, 0.125, 1.8], offset: [5, -0.625, 0]}
+            - {kind: box, half_extents: [0.1, 0.0347, 1.8509], offset: [-9, -0.0653, 0.0324], rotation: [0, -0.8191, 0]}
+            - {kind: box, half_extents: [0.1, 0.0291, 1.8399], offset: [-8.783, -0.0709, -0.0351], rotation: [0, 0.7113, 0]}
+            - {kind: box, half_extents: [0.1, 0.0373, 1.8457], offset: [-8.566, -0.0627, 0.016], rotation: [0, 0.3697, 0]}
+            - {kind: box, half_extents: [0.1, 0.0307, 1.8222], offset: [-8.349, -0.0693, -0.0398], rotation: [0, 0.9304, 0]}
+            - {kind: box, half_extents: [0.1, 0.0297, 1.7756], offset: [-8.132, -0.0703, -0.0107], rotation: [0, 0.4284, 0]}
+            - {kind: box, half_extents: [0.1, 0.033, 1.8938], offset: [-7.915, -0.067, 0.0247], rotation: [0, -1.1033, 0]}
+            - {kind: box, half_extents: [0.1, 0.0297, 1.8094], offset: [-7.698, -0.0703, 0.0424], rotation: [0, -0.9374, 0]}
+            - {kind: box, half_extents: [0.1, 0.0408, 1.7666], offset: [-7.264, -0.0592, 0.0059], rotation: [0, -0.176, 0]}
+            - {kind: box, half_extents: [0.1, 0.0306, 1.8809], offset: [-7.047, -0.0694, -0.0066], rotation: [0, -0.7711, 0]}
+            - {kind: box, half_extents: [0.1, 0.0374, 1.862], offset: [-6.83, -0.0626, -0.0777], rotation: [0, 0.7235, 0]}
+            - {kind: box, half_extents: [0.1, 0.0338, 1.8677], offset: [-6.613, -0.0662, 0.0015], rotation: [0, -0.0532, 0]}
+            - {kind: box, half_extents: [0.1, 0.0336, 1.9196], offset: [-6.396, -0.0664, -0.0243], rotation: [0, 1.0713, 0]}
+            - {kind: box, half_extents: [0.1, 0.0407, 1.8193], offset: [-6.179, -0.0593, 0.002], rotation: [0, -0.3137, 0]}
+            - {kind: box, half_extents: [0.1, 0.0373, 1.794], offset: [-5.962, -0.0627, -0.0212], rotation: [0, -0.6074, 0]}
+            - {kind: box, half_extents: [0.1, 0.0334, 1.8799], offset: [-5.745, -0.0666, 0.0321], rotation: [0, 0, 0]}
+            - {kind: box, half_extents: [0.1, 0.0293, 1.8108], offset: [-5.528, -0.0707, 0.0253], rotation: [0, 0.0435, 0]}
+            - {kind: box, half_extents: [0.1, 0.0317, 1.8461], offset: [-5.311, -0.0683, -0.0185], rotation: [0, 0.6232, 0]}
+            - {kind: box, half_extents: [0.1, 0.0302, 1.8128], offset: [-5.094, -0.0698, -0.0272], rotation: [0, 0.449, 0]}
+            - {kind: box, half_extents: [0.1, 0.0294, 1.8568], offset: [-4.877, -0.0706, -0.0379], rotation: [0, 0.3138, 0]}
+            - {kind: box, half_extents: [0.1, 0.0296, 1.825], offset: [-4.66, -0.0704, -0.0332], rotation: [0, -0.4999, 0]}
+            - {kind: box, half_extents: [0.1, 0.0347, 1.8022], offset: [-4.009, -0.0653, 0.044], rotation: [0, 1.0448, 0]}
+            - {kind: box, half_extents: [0.1, 0.031, 1.794], offset: [-3.792, -0.069, 0.0288], rotation: [0, -0.7122, 0]}
+            - {kind: box, half_extents: [0.1, 0.038, 1.7595], offset: [-3.575, -0.062, -0.0081], rotation: [0, -0.5311, 0]}
+            - {kind: box, half_extents: [0.1, 0.0382, 1.84], offset: [-3.358, -0.0618, -0.0417], rotation: [0, -1.1261, 0]}
+            - {kind: box, half_extents: [0.1, 0.0295, 1.8865], offset: [-3.141, -0.0705, 0.0603], rotation: [0, 1.1425, 0]}
+            - {kind: box, half_extents: [0.1, 0.035, 1.8799], offset: [-2.924, -0.065, -0.0654], rotation: [0, 0.6587, 0]}
+            - {kind: box, half_extents: [0.1, 0.039, 1.809], offset: [-2.707, -0.061, -0.0131], rotation: [0, 0.0624, 0]}
+            - {kind: box, half_extents: [0.1, 0.0347, 1.8136], offset: [-2.49, -0.0653, -0.011], rotation: [0, 1.0237, 0]}
+            - {kind: box, half_extents: [0.1, 0.0397, 1.8629], offset: [-2.273, -0.0603, -0.0547], rotation: [0, 0.8552, 0]}
+            - {kind: box, half_extents: [0.1, 0.0323, 1.8071], offset: [-2.056, -0.0677, 0.0459], rotation: [0, 0.4491, 0]}
+            - {kind: box, half_extents: [0.1, 0.0375, 1.8571], offset: [-1.839, -0.0625, -0.0501], rotation: [0, -0.5616, 0]}
+            - {kind: box, half_extents: [0.1, 0.0372, 1.7938], offset: [-1.405, -0.0628, -0.0174], rotation: [0, 0.8856, 0]}
+            - {kind: box, half_extents: [0.1, 0.034, 1.8694], offset: [-1.188, -0.066, -0.0323], rotation: [0, 1.0989, 0]}
+            - {kind: box, half_extents: [0.1, 0.0357, 1.8795], offset: [-0.971, -0.0643, 0.0545], rotation: [0, 1.0588, 0]}
+            - {kind: box, half_extents: [0.1, 0.0381, 1.8671], offset: [-0.754, -0.0619, 0.0006], rotation: [0, 0.9189, 0]}
+            - {kind: box, half_extents: [0.1, 0.0385, 1.8267], offset: [-0.537, -0.0615, -0.0072], rotation: [0, -0.3014, 0]}
+            - {kind: box, half_extents: [0.1, 0.0378, 1.7954], offset: [-0.32, -0.0622, -0.042], rotation: [0, 0.4816, 0]}
+            - {kind: box, half_extents: [0.1, 0.0398, 1.86], offset: [-0.103, -0.0602, 0.0695], rotation: [0, 0.9408, 0]}
+            - {kind: box, half_extents: [0.1, 0.0354, 1.809], offset: [0.114, -0.0646, 0.0169], rotation: [0, -0.9206, 0]}
+            - {kind: box, half_extents: [0.1, 0.0332, 1.9122], offset: [0.331, -0.0668, 0.0246], rotation: [0, 0.4334, 0]}
+            - {kind: box, half_extents: [0.1, 0.0355, 1.8003], offset: [0.548, -0.0645, -0.0253], rotation: [0, 0.0785, 0]}
+            - {kind: box, half_extents: [0.1, 0.0374, 1.8352], offset: [0.765, -0.0626, -0.036], rotation: [0, -0.2134, 0]}
+            - {kind: box, half_extents: [0.1, 0.0329, 1.7957], offset: [0.982, -0.0671, -0.0173], rotation: [0, -0.9384, 0]}
+            - {kind: box, half_extents: [0.1, 0.0327, 1.8564], offset: [1.633, -0.0673, 0.0455], rotation: [0, 0.3653, 0]}
+            - {kind: box, half_extents: [0.1, 0.0402, 1.8164], offset: [1.85, -0.0598, -0.0605], rotation: [0, -0.0279, 0]}
+            - {kind: box, half_extents: [0.1, 0.0343, 1.8988], offset: [2.067, -0.0657, -0.0153], rotation: [0, -0.3638, 0]}
+            - {kind: box, half_extents: [0.1, 0.0319, 1.9116], offset: [2.284, -0.0681, 0.0271], rotation: [0, -1.1282, 0]}
+            - {kind: box, half_extents: [0.1, 0.0333, 1.8422], offset: [2.501, -0.0667, -0.0519], rotation: [0, -0.1548, 0]}
+            - {kind: box, half_extents: [0.1, 0.0316, 1.8082], offset: [2.718, -0.0684, 0.042], rotation: [0, 0.454, 0]}
+            - {kind: box, half_extents: [0.1, 0.0309, 1.8642], offset: [2.935, -0.0691, 0.0071], rotation: [0, 0.7858, 0]}
+            - {kind: box, half_extents: [0.1, 0.032, 1.8895], offset: [3.152, -0.068, 0.0314], rotation: [0, 0.7601, 0]}
+            - {kind: box, half_extents: [0.1, 0.0317, 1.8723], offset: [3.369, -0.0683, 0.0299], rotation: [0, -0.24, 0]}
+            - {kind: box, half_extents: [0.1, 0.0371, 1.8809], offset: [3.586, -0.0629, 0.0636], rotation: [0, 0.1235, 0]}
+            - {kind: box, half_extents: [0.1, 0.0372, 1.8882], offset: [3.803, -0.0628, 0.0082], rotation: [0, -0.4073, 0]}
+            - {kind: box, half_extents: [0.1, 0.035, 1.8446], offset: [4.02, -0.065, -0.0332], rotation: [0, -0.8344, 0]}
+            - {kind: box, half_extents: [0.1, 0.0317, 1.8208], offset: [4.237, -0.0683, -0.0204], rotation: [0, -1.0407, 0]}
+            - {kind: box, half_extents: [0.1, 0.0386, 1.9151], offset: [4.454, -0.0614, 0.0222], rotation: [0, 0.2264, 0]}
+            - {kind: box, half_extents: [0.1, 0.0337, 1.8524], offset: [4.888, -0.0663, 0.077], rotation: [0, -0.4103, 0]}
+            - {kind: box, half_extents: [0.1, 0.0305, 1.8702], offset: [5.105, -0.0695, 0.0484], rotation: [0, 0.2487, 0]}
+            - {kind: box, half_extents: [0.1, 0.0384, 1.8705], offset: [5.322, -0.0616, 0.003], rotation: [0, -0.5427, 0]}
+            - {kind: box, half_extents: [0.1, 0.0339, 1.8505], offset: [5.539, -0.0661, -0.0236], rotation: [0, -0.2302, 0]}
+            - {kind: box, half_extents: [0.1, 0.0387, 1.8535], offset: [5.756, -0.0613, -0.0625], rotation: [0, -0.5622, 0]}
+            - {kind: box, half_extents: [0.1, 0.0407, 1.803], offset: [5.973, -0.0593, -0.0424], rotation: [0, 0.7687, 0]}
+            - {kind: box, half_extents: [0.1, 0.0395, 1.8038], offset: [6.19, -0.0605, 0.018], rotation: [0, 0.5378, 0]}
+            - {kind: box, half_extents: [0.1, 0.0327, 1.9228], offset: [6.407, -0.0673, 0.0003], rotation: [0, 0.7633, 0]}
+            - {kind: box, half_extents: [0.1, 0.0315, 1.7645], offset: [6.624, -0.0685, -0.0096], rotation: [0, -0.4391, 0]}
+            - {kind: box, half_extents: [0.1, 0.0292, 1.8492], offset: [6.841, -0.0708, -0.0666], rotation: [0, 0.4946, 0]}
+            - {kind: box, half_extents: [0.1, 0.0326, 1.8494], offset: [7.058, -0.0674, -0.0626], rotation: [0, -0.431, 0]}
+            - {kind: box, half_extents: [0.1, 0.0393, 1.7995], offset: [7.275, -0.0607, -0.0291], rotation: [0, 0.424, 0]}
+            - {kind: box, half_extents: [0.1, 0.0354, 1.8579], offset: [7.709, -0.0646, -0.0024], rotation: [0, 0.3472, 0]}
+            - {kind: box, half_extents: [0.1, 0.0386, 1.863], offset: [7.926, -0.0614, 0.0141], rotation: [0, -0.075, 0]}
+            - {kind: box, half_extents: [0.1, 0.0366, 1.8526], offset: [8.143, -0.0634, -0.0197], rotation: [0, 0.0382, 0]}
+            - {kind: box, half_extents: [0.1, 0.0376, 1.9146], offset: [8.36, -0.0624, 0.0203], rotation: [0, -0.0194, 0]}
+            - {kind: box, half_extents: [0.1, 0.0393, 1.8766], offset: [8.577, -0.0607, 0.0647], rotation: [0, 0.4181, 0]}
+            - {kind: box, half_extents: [0.1, 0.0341, 1.8702], offset: [8.794, -0.0659, 0.0014], rotation: [0, 0.5818, 0]}
+            - {kind: box, half_extents: [0.1, 0.0391, 1.8433], offset: [9.011, -0.0609, -0.0808], rotation: [0, -0.8981, 0]}
+            - {kind: box, half_extents: [9.1, 0.025, 0.34], offset: [0, -0.005, -1.1]}
+            - {kind: box, half_extents: [0.06, 0.725, 0.06], offset: [-9, 0.225, -1.892]}
+            - {kind: box, half_extents: [0.06, 0.725, 0.06], offset: [-6, 0.225, -1.892]}
+            - {kind: box, half_extents: [0.06, 0.725, 0.06], offset: [-3, 0.225, -1.892]}
+            - {kind: box, half_extents: [0.06, 0.725, 0.06], offset: [0, 0.225, -1.892]}
+            - {kind: box, half_extents: [0.06, 0.725, 0.06], offset: [3, 0.225, -1.892]}
+            - {kind: box, half_extents: [0.06, 0.725, 0.06], offset: [6, 0.225, -1.892]}
+            - {kind: box, half_extents: [0.06, 0.725, 0.06], offset: [9, 0.225, -1.892]}
+            - {kind: box, half_extents: [9, 0.06, 0.02], offset: [0, 0.86, -1.972]}
+            - {kind: box, half_extents: [5.35, 0.025, 0.34], offset: [-3.75, -0.005, 1.1]}
+            - {kind: box, half_extents: [3.05, 0.025, 0.34], offset: [6.05, -0.005, 1.1]}
+            - {kind: box, half_extents: [0.06, 0.725, 0.06], offset: [-9, 0.225, 1.892]}
+            - {kind: box, half_extents: [0.06, 0.725, 0.06], offset: [-6, 0.225, 1.892]}
+            - {kind: box, half_extents: [0.06, 0.725, 0.06], offset: [-3, 0.225, 1.892]}
+            - {kind: box, half_extents: [0.06, 0.725, 0.06], offset: [0, 0.225, 1.892]}
+            - {kind: box, half_extents: [0.06, 0.725, 0.06], offset: [3, 0.225, 1.892]}
+            - {kind: box, half_extents: [0.06, 0.725, 0.06], offset: [6, 0.225, 1.892]}
+            - {kind: box, half_extents: [0.06, 0.725, 0.06], offset: [9, 0.225, 1.892]}
+            - {kind: box, half_extents: [4.55, 0.06, 0.02], offset: [-4.45, 0.86, 1.812]}
+            - {kind: box, half_extents: [3, 0.06, 0.02], offset: [6, 0.86, 1.81]}
+        components:
+          - {type: weight3d, props: {made-of: "pine"}}

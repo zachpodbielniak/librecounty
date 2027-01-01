@@ -345,6 +345,9 @@ show_chapter(
 		gdouble       since;
 		gboolean      seen;
 		const gchar  *said;
+		const gchar  *card;
+		const gchar  *below = NULL;
+		gfloat        shows = 0.0f;
 		const gchar  *who;
 
 		if (on == NULL && window != NULL && grl_window_should_close (window))
@@ -451,6 +454,12 @@ show_chapter(
 					lcy_hud_draw_loot (hud, lcy_session_get_loot (session), (guint)box, showing->width, showing->height);
 			}
 		}
+		/* who plays goes on after the film would have ended */
+		if (on != NULL || time < 5.0)
+			DrawRectangle (0, 0, showing->width, showing->height, (Color) { 0, 0, 0, (guchar)(255.0f * lcy_chapter_get_darkness (chapter, time)) });
+		card = lcy_chapter_get_card (chapter, time, &below, &shows);
+		if (card != NULL)
+			lcy_hud_draw_card (hud, card, below, shows, showing->width, showing->height);
 		said = lcy_chapter_get_subtitle (chapter, time, &who);
 		if (on == NULL && i < 600u)
 			lcy_hud_draw_hint (hud, "W A S D take the wheel   F gives it back   Space hand brake   Shift low range   L lamps", showing->width, showing->height);

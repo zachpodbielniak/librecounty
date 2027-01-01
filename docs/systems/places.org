@@ -42,6 +42,8 @@ Single trees and stones are thrown by =tools/scatter.sh=: it prints the =points=
 | =station= | =station.rlevel= at dusk, =station-night.rlevel= |
 | =farm= | =farm.rlevel=, and =raid.rlevel= an hour later with the reavers |
 | =pad-alarm=, =pad-bunker= | in both |
+| =bridge= | =night-road.rlevel= |
+| =bunker= | =bunker.rlevel= |
 
 ** Corn
 

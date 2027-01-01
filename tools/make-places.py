@@ -620,7 +620,120 @@ def keypad(name: str, about: str) -> None:
 	p.write()
 
 
-PLACES: dict = {'station': station, 'farm': farm}
+def bunker() -> None:
+	p: Place = Place('bunker', 'under the hut: a stair down, a steel door, and a room somebody meant to live in')
+	raw: str = 'textures/concrete-raw.texture.yaml'
+	steel: str = 'textures/steel-worn.rmat'
+	# the landing under the hut is at y 3.4, x -6.2 .. -5; the stair goes down along +x to the room at 0
+	p.box('landing', raw, -7.4, -4.9, 3.1, 3.4, -0.75, 0.75, True, 'concrete')
+	steps: int = 19
+	for i in range(steps):
+		top: float = 3.4 - 3.4 * (i + 1) / steps
+		x: float = -4.9 + 4.9 * i / steps
+		p.box('step', raw, x, x + 4.9 / steps + 0.01, top - 0.35, top, -0.75, 0.75, True, 'concrete')
+	for z0, z1 in ((-0.95, -0.75), (0.75, 0.95)):
+		p.box('shaft', raw, -7.4, 0.0, -0.3, 6.0, z0, z1, True, 'concrete')
+	p.box('shaft-end', raw, -7.6, -7.4, 3.0, 6.0, -0.95, 0.95, True, 'concrete')
+	p.box('shaft-roof', raw, -7.4, -4.4, 5.55, 5.75, -0.95, 0.95, True, 'concrete')
+	p.box('shaft-roof', raw, -4.72, 0.35, 4.10, 4.30, -0.95, 0.95, True, 'concrete', (0, 0, -0.606))
+	p.pole('handrail', steel, -2.45, -0.68, -0.53, 5.43, 0.02, False, (0, 0, 0.964))
+	p.box('cable', 'textures/rubber-black.rmat', -4.9, 0.0, 4.02, 4.05, 0.72, 0.75, False, '', (0, 0, -0.606))
+	# the room: x 0 .. 8, z -2.4 .. 2.4, 2.45 high
+	p.box('floor', raw, 0.0, 8.0, -0.3, 0.0, -2.4, 2.4, True, 'concrete')
+	p.box('ceiling', raw, 0.0, 8.0, 2.45, 2.7, -2.4, 2.4, True, 'concrete')
+	p.wall_z('wall', raw, -2.6, 2.6, -0.1, 0.2, 2.45, [(-0.55, 0.55, 0.0, 2.36)], 'concrete')
+	p.wall_z('wall', raw, -2.6, 2.6, 8.1, 0.2, 2.45, [], 'concrete')
+	p.wall_x('wall', raw, 0.0, 8.0, -2.5, 0.2, 2.45, [], 'concrete')
+	p.wall_x('wall', raw, 0.0, 8.0, 2.5, 0.2, 2.45, [], 'concrete')
+	for z in (-0.60, 0.55):
+		p.box('door-frame', 'textures/rust.texture.yaml', -0.22, 0.03, 0, 2.38, z, z + 0.05, False)
+	p.box('door-frame', 'textures/rust.texture.yaml', -0.22, 0.03, 2.33, 2.38, -0.6, 0.6, False)
+	for x in (2.0, 4.0, 6.0):
+		p.box('beam', steel, x - 0.05, x + 0.05, 2.33, 2.45, -2.4, 2.4, False)
+	# pipes along the ceiling
+	for z, r in ((1.95, 0.05), (2.12, 0.035)):
+		p.pole('pipe', 'textures/galvanized.rmat', 4.0, z, 2.22 - 4.0, 2.22 + 4.0, r, False, (0, 0, 1.5708))
+	# bunks at the left
+	for x0 in (1.0, 3.3):
+		for x in (x0, x0 + 1.95):
+			for z in (-2.35, -1.5):
+				p.box('bunk-post', steel, x, x + 0.05, 0, 1.75, z, z + 0.05, True)
+		for y in (0.42, 1.28):
+			p.box('bunk', steel, x0, x0 + 2.0, y - 0.05, y, -2.35, -1.45, True)
+			p.box('mattress', 'textures/sofa.rmat', x0 + 0.04, x0 + 1.96, y, y + 0.13, -2.32, -1.49, False)
+			p.box('pillow', 'textures/sheet.rmat', x0 + 0.08, x0 + 0.46, y + 0.13, y + 0.21, -2.20, -1.62, False)
+	# shelves with what was put by, at the right
+	dice: random.Random = random.Random(5)
+	goods: list = ['textures/goods-red.rmat', 'textures/goods-blue.rmat', 'textures/goods-white.rmat', 'textures/goods-yellow.rmat', 'textures/goods-green.rmat', 'textures/carton.rmat']
+	for x0 in (0.7, 2.5, 4.3):
+		for x in (x0, x0 + 1.65):
+			p.box('rack-post', steel, x, x + 0.04, 0, 2.0, 1.85, 1.89, False)
+		p.box('rack-solid', steel, x0, x0 + 1.69, 0.0, 0.03, 1.85, 2.38, True)
+		for y in (0.12, 0.62, 1.12, 1.62):
+			p.box('rack', steel, x0, x0 + 1.69, y - 0.02, y, 1.85, 2.38, False)
+			at: float = x0 + 0.08
+			while at < x0 + 1.45:
+				wide: float = dice.choice((0.08, 0.08, 0.11, 0.24))
+				for depth in (1.92, 2.08, 2.22):
+					if dice.random() < 0.86:
+						tall: float = 0.12 if wide < 0.1 else 0.22 if wide < 0.2 else 0.28
+						if wide < 0.1:
+							p.pole('tin', dice.choice(goods[:5]), at + wide / 2, depth, y, y + tall, wide / 2, False)
+						elif depth < 2.0 or wide < 0.2:
+							p.box('packet', goods[5] if wide > 0.2 else dice.choice(goods[:5]), at, at + wide, y, y + tall, depth - 0.05, depth + (0.28 if wide > 0.2 else 0.05), False)
+				at += wide + dice.uniform(0.015, 0.05)
+	for x, z in ((6.5, 2.05), (7.1, 2.05), (7.65, 1.95)):
+		p.pole('water-drum', 'textures/goods-blue.rmat', x, z, 0, 0.9, 0.28)
+	# a table with a radio at the far wall
+	p.box('table', 'textures/planks.texture.yaml', 7.1, 7.9, 0.70, 0.75, -1.3, 0.9, True, 'pine')
+	for z in (-1.22, 0.78):
+		p.box('table-leg', steel, 7.15, 7.2, 0, 0.70, z, z + 0.05, False)
+	p.box('radio', 'textures/enamel-green.rmat', 7.45, 7.82, 0.75, 1.03, -0.95, -0.35, False)
+	p.box('radio-dial', 'textures/lit-amber.rmat', 7.44, 7.452, 0.92, 0.97, -0.85, -0.60, False)
+	p.box('map', 'textures/paper.rmat', 7.98, 7.99, 1.15, 1.95, -0.9, 0.5, False)
+	for x, z, yaw in ((6.5, -0.7, 0.3), (6.45, 0.35, -0.4)):
+		p.box('stool', 'textures/planks.texture.yaml', x - 0.17, x + 0.17, 0.42, 0.46, z - 0.17, z + 0.17, True, 'pine', (0, yaw, 0))
+		p.pole('stool-foot', steel, x, z, 0, 0.42, 0.03, False)
+	# lamps: wire cages with a bulb
+	for x, y, z in ((2.9, 2.28, 0.0), (6.3, 2.28, 0.0)):
+		p.pole('lamp', 'textures/lit-warm.rmat', x, z, y - 0.05, y + 0.04, 0.045, False)
+		p.pole('lamp-plate', steel, x, z, y + 0.04, y + 0.06, 0.10, False)
+	p.write()
+
+
+def bridge() -> None:
+	p: Place = Place('bridge', 'a bridge of timber over a creek; some of its planks are gone')
+	planks: str = 'textures/planks.texture.yaml'
+	# along x from -9 to 9, its deck at y 0; the creek goes along z
+	for z in (-1.35, -0.45, 0.45, 1.35):
+		p.box('beam', planks, -9.2, 9.2, -0.52, -0.10, z - 0.13, z + 0.13, True, 'pine')
+	for x in (-5.0, 0.0, 5.0):
+		for z in (-1.5, 1.5):
+			p.pole('pile', planks, x, z, -3.6, -0.5, 0.15)
+		p.box('cross', planks, x - 0.12, x + 0.12, -0.75, -0.50, -1.8, 1.8, True, 'pine')
+	dice: random.Random = random.Random(12)
+	gone: set = {7, 21, 22, 34, 47, 48, 63, 76}
+	for i in range(84):
+		x0: float = -9.1 + i * 0.217
+		if i in gone:
+			continue
+		loose: float = dice.uniform(-0.012, 0.012)
+		p.box('deck', planks, x0, x0 + 0.20, -0.10, -0.03 + loose, -1.85 + dice.uniform(-0.1, 0.1), 1.85 + dice.uniform(-0.1, 0.1), True, 'pine', (0, dice.uniform(-0.02, 0.02), 0))
+	for z in (-1.1, 1.1):
+		# the tracks wheels go on, and one of them is broken
+		p.box('track', planks, -9.1, 1.6 if z > 0 else 9.1, -0.03, 0.02, z - 0.34, z + 0.34, True, 'pine')
+		if z > 0:
+			p.box('track', planks, 3.0, 9.1, -0.03, 0.02, z - 0.34, z + 0.34, True, 'pine')
+		for i in range(7):
+			x: float = -9.0 + i * 3.0
+			p.box('rail-post', planks, x - 0.06, x + 0.06, -0.5, 0.95, z * 1.72 - 0.06, z * 1.72 + 0.06, True, 'pine')
+		p.box('rail', planks, -9.0, 9.0 if z < 0 else 0.1, 0.80, 0.92, z * 1.72 - 0.10, z * 1.72 - 0.06, True, 'pine')
+	p.box('rail-broken', planks, 3.0, 9.0, 0.80, 0.92, 1.79, 1.83, True, 'pine')
+	p.box('rail-hangs', planks, 0.2, 2.6, 0.25, 0.37, 1.79, 1.83, False, '', (0, 0, -0.42))
+	p.write()
+
+
+PLACES: dict = {'station': station, 'farm': farm, 'bunker': bunker, 'bridge': bridge}
 
 if __name__ == '__main__':
 	if '-h' in sys.argv or '--help' in sys.argv:

@@ -503,6 +503,12 @@ light_below(
 		g_object_set (lamp, "on", on, NULL);
 		count++;
 	}
+	/* a light without a switch of its own */
+	else if (lamp == NULL && name != NULL && g_str_has_prefix (name, prefix) && lrg_entity3d_get_component (entity, LRG_TYPE_LIGHT_COMPONENT) != NULL)
+	{
+		lrg_entity3d_set_visible (entity, on);
+		count++;
+	}
 	for (i = 0; i < lrg_entity3d_get_n_children (entity); i++)
 		count += light_below (lrg_entity3d_get_child (entity, i), prefix, on);
 	return count;

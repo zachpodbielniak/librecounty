@@ -64,6 +64,15 @@ typedef struct
 	gchar  *holds;          /* "muffs 1, batteries 4" */
 } Box;
 
+/* A title over the picture. */
+typedef struct
+{
+	gdouble  from;
+	gdouble  until;
+	gchar   *title;
+	gchar   *below;
+} Card;
+
 /* A keypad, and what its code does. */
 typedef struct
 {
@@ -121,6 +130,9 @@ struct _LcyChapter
 	GArray    *roles;
 	GArray    *boxes;
 	GArray    *locks;
+	GArray    *cards;
+	gdouble    fades_in;
+	gdouble    fades_out;
 	GArray    *airing;      /* tires that are being filled */
 
 	/* of the camera that follows */
@@ -152,6 +164,14 @@ box_clear(
 ){
 	g_free (((Box *)data)->title);
 	g_free (((Box *)data)->holds);
+}
+
+static void
+card_clear(
+	gpointer data
+){
+	g_free (((Card *)data)->title);
+	g_free (((Card *)data)->below);
 }
 
 static void
@@ -211,6 +231,7 @@ lcy_chapter_finalize(
 	g_array_unref (self->roles);
 	g_array_unref (self->boxes);
 	g_array_unref (self->locks);
+	g_array_unref (self->cards);
 	g_array_unref (self->airing);
 	G_OBJECT_CLASS (lcy_chapter_parent_class)->finalize (object);
 }
@@ -238,6 +259,10 @@ lcy_chapter_init(
 	g_array_set_clear_func (self->boxes, box_clear);
 	self->locks = g_array_new (FALSE, TRUE, sizeof (Lock));
 	g_array_set_clear_func (self->locks, lock_clear);
+	self->cards = g_array_new (FALSE, TRUE, sizeof (Card));
+	g_array_set_clear_func (self->cards, card_clear);
+	self->fades_in = 0.8;
+	self->fades_out = 0.8;
 	self->airing = g_array_new (FALSE, TRUE, sizeof (Airing));
 	g_array_set_clear_func (self->airing, airing_clear);
 	self->shot = G_MAXUINT;
@@ -431,6 +456,27 @@ read_box(
 	box.title = g_strdup (get_text (mapping, "title"));
 	box.holds = g_strdup (get_text (mapping, "holds"));
 	g_array_append_val (self->boxes, box);
+	return TRUE;
+}
+
+/* "{from: 1, until: 6, title: LIBRECOUNTY, below: a tech demo}" */
+static gboolean
+read_card(
+	LcyChapter   *self,
+	YamlMapping  *mapping,
+	const gchar  *place,
+	GError      **error
+){
+	Card card;
+
+	memset (&card, 0, sizeof card);
+	if (!has_only (mapping, "from until title below", place, error))
+		return FALSE;
+	if (!get_number (mapping, "from", &card.from) || !get_number (mapping, "until", &card.until) || card.until <= card.from || get_text (mapping, "title") == NULL)
+		return complain (error, place, "a card has a title, and from and until, one after the other");
+	card.title = g_strdup (get_text (mapping, "title"));
+	card.below = g_strdup (get_text (mapping, "below"));
+	g_array_append_val (self->cards, card);
 	return TRUE;
 }
 
@@ -736,7 +782,7 @@ read_list(
 		if (!read (self, yaml_node_get_mapping (item), place, error))
 			return FALSE;
 	}
-	return list != NULL || complain (error, name, "cues, cameras, lines, people, containers and keypads are lists");
+	return list != NULL || complain (error, name, "cues, cameras, lines, people, containers, keypads and cards are lists");
 }
 
 static gint
@@ -776,7 +822,7 @@ lcy_chapter_new_from_data(
 		return NULL;
 	}
 	mapping = yaml_node_get_mapping (root);
-	if (!has_only (mapping, "level length cues cameras lines people containers keypads ears", name, error))
+	if (!has_only (mapping, "level length cues cameras lines people containers keypads cards ears fade_in fade_out", name, error))
 		return NULL;
 	self->level = g_strdup (get_text (mapping, "level"));
 	self->ears = g_strdup (get_text (mapping, "ears"));
@@ -791,9 +837,15 @@ lcy_chapter_new_from_data(
 		(void)complain (error, name, "length is a number of seconds");
 		return NULL;
 	}
+	if (!get_number (mapping, "fade_in", &self->fades_in) || !get_number (mapping, "fade_out", &self->fades_out) || self->fades_in < 0.0 || self->fades_out < 0.0)
+	{
+		(void)complain (error, name, "fade_in and fade_out are seconds");
+		return NULL;
+	}
 	if (!read_list (self, mapping, "cues", read_cue, name, error) || !read_list (self, mapping, "cameras", read_camera, name, error)
 	    || !read_list (self, mapping, "lines", read_line, name, error) || !read_list (self, mapping, "people", read_role, name, error)
-	    || !read_list (self, mapping, "containers", read_box, name, error) || !read_list (self, mapping, "keypads", read_lock, name, error))
+	    || !read_list (self, mapping, "containers", read_box, name, error) || !read_list (self, mapping, "keypads", read_lock, name, error)
+	    || !read_list (self, mapping, "cards", read_card, name, error))
 		return NULL;
 	if (self->cameras->len == 0)
 	{
@@ -1355,6 +1407,54 @@ lcy_chapter_is_through_glasses(
 	for (i = 0; i < self->cameras->len && g_array_index (self->cameras, Camera, i).from <= time; i++)
 		glasses = g_array_index (self->cameras, Camera, i).glasses;
 	return glasses;
+}
+
+static gfloat
+smooth(
+	gfloat x
+){
+	return x * x * (3.0f - 2.0f * x);
+}
+
+const gchar *
+lcy_chapter_get_card(
+	LcyChapter   *self,
+	gdouble       time,
+	const gchar **below,
+	gfloat       *shows
+){
+	guint i;
+
+	g_return_val_if_fail (LCY_IS_CHAPTER (self), NULL);
+
+	for (i = 0; i < self->cards->len; i++)
+	{
+		const Card *card = &g_array_index (self->cards, Card, i);
+
+		if (time < card->from || time >= card->until)
+			continue;
+		*below = card->below;
+		*shows = smooth ((gfloat)MIN (MIN (time - card->from, card->until - time) / 0.9, 1.0));
+		return card->title;
+	}
+	return NULL;
+}
+
+gfloat
+lcy_chapter_get_darkness(
+	LcyChapter *self,
+	gdouble     time
+){
+	gdouble light;
+
+	g_return_val_if_fail (LCY_IS_CHAPTER (self), 0.0f);
+
+	light = 1.0;
+	if (self->fades_in > 0.0)
+		light = MIN (light, time / self->fades_in);
+	if (self->fades_out > 0.0)
+		light = MIN (light, (self->length - time) / self->fades_out);
+	return 1.0f - smooth ((gfloat)CLAMP (light, 0.0, 1.0));
 }
 
 const gchar *

@@ -1,0 +1,160 @@
+# bunker.rprefab - under the hut: a stair down, a steel door, and a room somebody meant to live in
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Written by tools/make-places.py.
+type: prefab
+name: bunker
+nodes:
+  - name: bunker
+    guid: b7941c13-f0ca-5840-af54-e6f7ad244941
+    children:
+      - name: bunker-carton
+        guid: 1565eef8-b85c-5282-8424-56c5c5c0a56b
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/bunker/carton.obj, material: textures/carton.rmat}
+      - name: bunker-concrete-raw
+        guid: a0336f81-4212-50ca-9fa2-c414ea12a703
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/bunker/concrete-raw.obj, material: textures/concrete-raw.texture.yaml}
+      - name: bunker-enamel-green
+        guid: cf3a7878-9673-5ac0-a5ad-b6ea40b58167
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/bunker/enamel-green.obj, material: textures/enamel-green.rmat}
+      - name: bunker-galvanized
+        guid: de5510b6-868e-5c54-93bf-0a016dc4655c
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/bunker/galvanized.obj, material: textures/galvanized.rmat}
+      - name: bunker-goods-blue
+        guid: 4a5200d5-123f-54a8-af52-be351f2da850
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/bunker/goods-blue.obj, material: textures/goods-blue.rmat}
+      - name: bunker-goods-green
+        guid: 19ba4f69-83c8-5d04-b8d2-1f9ab849f57b
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/bunker/goods-green.obj, material: textures/goods-green.rmat}
+      - name: bunker-goods-red
+        guid: 49f4a5cd-896c-510c-83e0-46a56144adc9
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/bunker/goods-red.obj, material: textures/goods-red.rmat}
+      - name: bunker-goods-white
+        guid: 5de9c074-6ef4-58e7-8a30-b96b41dbc1e2
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/bunker/goods-white.obj, material: textures/goods-white.rmat}
+      - name: bunker-goods-yellow
+        guid: debf5695-f8f6-5a69-8362-7617f387bfcc
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/bunker/goods-yellow.obj, material: textures/goods-yellow.rmat}
+      - name: bunker-lit-amber
+        guid: eaafc9f9-486e-520e-896b-b8c62e68ad59
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/bunker/lit-amber.obj, material: textures/lit-amber.rmat}
+      - name: bunker-lit-warm
+        guid: cb20251f-fdb1-5891-9d98-67548c685668
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/bunker/lit-warm.obj, material: textures/lit-warm.rmat}
+      - name: bunker-paper
+        guid: 7187499b-5187-5c16-8eb2-07e560342551
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/bunker/paper.obj, material: textures/paper.rmat}
+      - name: bunker-planks
+        guid: 571ccf57-7ae8-565b-b78b-3cb661af123d
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/bunker/planks.obj, material: textures/planks.texture.yaml}
+      - name: bunker-rubber-black
+        guid: 29882bf8-250d-5a4a-b579-842320e9edd8
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/bunker/rubber-black.obj, material: textures/rubber-black.rmat}
+      - name: bunker-rust
+        guid: c94cef03-8929-5a48-bc48-4ee269a36b08
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/bunker/rust.obj, material: textures/rust.texture.yaml}
+      - name: bunker-sheet
+        guid: b4848455-8493-5d9d-961b-4ba06a191417
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/bunker/sheet.obj, material: textures/sheet.rmat}
+      - name: bunker-sofa
+        guid: 5601bf56-300f-55da-84f2-33d5642be193
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/bunker/sofa.obj, material: textures/sofa.rmat}
+      - name: bunker-steel-worn
+        guid: dd41190c-74aa-5134-9ebd-9b74ecf10920
+        transform: {location: [0, 0, 0]}
+        visual: {kind: mesh_asset, asset: places/bunker/steel-worn.obj, material: textures/steel-worn.rmat}
+      - name: bunker-body-0
+        guid: 131bd1ce-5b95-51ba-965f-84e4d0802104
+        transform: {location: [0, 0, 0]}
+        physics:
+          body: static
+          shapes:
+            - {kind: box, half_extents: [0.025, 0.875, 0.025], offset: [1.025, 0.875, -2.325]}
+            - {kind: box, half_extents: [0.025, 0.875, 0.025], offset: [1.025, 0.875, -1.475]}
+            - {kind: box, half_extents: [0.025, 0.875, 0.025], offset: [2.975, 0.875, -2.325]}
+            - {kind: box, half_extents: [0.025, 0.875, 0.025], offset: [2.975, 0.875, -1.475]}
+            - {kind: box, half_extents: [1, 0.025, 0.45], offset: [2, 0.395, -1.9]}
+            - {kind: box, half_extents: [1, 0.025, 0.45], offset: [2, 1.255, -1.9]}
+            - {kind: box, half_extents: [0.025, 0.875, 0.025], offset: [3.325, 0.875, -2.325]}
+            - {kind: box, half_extents: [0.025, 0.875, 0.025], offset: [3.325, 0.875, -1.475]}
+            - {kind: box, half_extents: [0.025, 0.875, 0.025], offset: [5.275, 0.875, -2.325]}
+            - {kind: box, half_extents: [0.025, 0.875, 0.025], offset: [5.275, 0.875, -1.475]}
+            - {kind: box, half_extents: [1, 0.025, 0.45], offset: [4.3, 0.395, -1.9]}
+            - {kind: box, half_extents: [1, 0.025, 0.45], offset: [4.3, 1.255, -1.9]}
+            - {kind: box, half_extents: [0.845, 0.015, 0.265], offset: [1.545, 0.015, 2.115]}
+            - {kind: box, half_extents: [0.845, 0.015, 0.265], offset: [3.345, 0.015, 2.115]}
+            - {kind: box, half_extents: [0.845, 0.015, 0.265], offset: [5.145, 0.015, 2.115]}
+            - {kind: cylinder, radius: 0.28, height: 0.9, offset: [6.5, 0.45, 2.05]}
+            - {kind: cylinder, radius: 0.28, height: 0.9, offset: [7.1, 0.45, 2.05]}
+            - {kind: cylinder, radius: 0.28, height: 0.9, offset: [7.65, 0.45, 1.95]}
+      - name: bunker-body-1
+        guid: 5166a411-a263-5f45-9af5-d3a0ddbb96c8
+        transform: {location: [0, 0, 0]}
+        physics:
+          body: static
+          shapes:
+            - {kind: box, half_extents: [1.25, 0.15, 0.75], offset: [-6.15, 3.25, 0]}
+            - {kind: box, half_extents: [0.1339, 0.175, 0.75], offset: [-4.7661, 3.0461, 0]}
+            - {kind: box, half_extents: [0.1339, 0.175, 0.75], offset: [-4.5082, 2.8671, 0]}
+            - {kind: box, half_extents: [0.1339, 0.175, 0.75], offset: [-4.2503, 2.6882, 0]}
+            - {kind: box, half_extents: [0.1339, 0.175, 0.75], offset: [-3.9924, 2.5092, 0]}
+            - {kind: box, half_extents: [0.1339, 0.175, 0.75], offset: [-3.7345, 2.3303, 0]}
+            - {kind: box, half_extents: [0.1339, 0.175, 0.75], offset: [-3.4766, 2.1513, 0]}
+            - {kind: box, half_extents: [0.1339, 0.175, 0.75], offset: [-3.2187, 1.9724, 0]}
+            - {kind: box, half_extents: [0.1339, 0.175, 0.75], offset: [-2.9608, 1.7934, 0]}
+            - {kind: box, half_extents: [0.1339, 0.175, 0.75], offset: [-2.7029, 1.6145, 0]}
+            - {kind: box, half_extents: [0.1339, 0.175, 0.75], offset: [-2.445, 1.4355, 0]}
+            - {kind: box, half_extents: [0.1339, 0.175, 0.75], offset: [-2.1871, 1.2566, 0]}
+            - {kind: box, half_extents: [0.1339, 0.175, 0.75], offset: [-1.9292, 1.0776, 0]}
+            - {kind: box, half_extents: [0.1339, 0.175, 0.75], offset: [-1.6713, 0.8987, 0]}
+            - {kind: box, half_extents: [0.1339, 0.175, 0.75], offset: [-1.4134, 0.7197, 0]}
+            - {kind: box, half_extents: [0.1339, 0.175, 0.75], offset: [-1.1555, 0.5408, 0]}
+            - {kind: box, half_extents: [0.1339, 0.175, 0.75], offset: [-0.8976, 0.3618, 0]}
+            - {kind: box, half_extents: [0.1339, 0.175, 0.75], offset: [-0.6397, 0.1829, 0]}
+            - {kind: box, half_extents: [0.1339, 0.175, 0.75], offset: [-0.3818, 0.0039, 0]}
+            - {kind: box, half_extents: [0.1339, 0.175, 0.75], offset: [-0.1239, -0.175, 0]}
+            - {kind: box, half_extents: [3.7, 3.15, 0.1], offset: [-3.7, 2.85, -0.85]}
+            - {kind: box, half_extents: [3.7, 3.15, 0.1], offset: [-3.7, 2.85, 0.85]}
+            - {kind: box, half_extents: [0.1, 1.5, 0.95], offset: [-7.5, 4.5, 0]}
+            - {kind: box, half_extents: [1.5, 0.1, 0.95], offset: [-5.9, 5.65, 0]}
+            - {kind: box, half_extents: [2.535, 0.1, 0.95], offset: [-2.185, 4.2, 0], rotation: [0, 0, -34.7212]}
+            - {kind: box, half_extents: [4, 0.15, 2.4], offset: [4, -0.15, 0]}
+            - {kind: box, half_extents: [4, 0.125, 2.4], offset: [4, 2.575, 0]}
+            - {kind: box, half_extents: [0.1, 1.225, 1.025], offset: [-0.1, 1.225, -1.575]}
+            - {kind: box, half_extents: [0.1, 0.045, 0.55], offset: [-0.1, 2.405, 0]}
+            - {kind: box, half_extents: [0.1, 1.225, 1.025], offset: [-0.1, 1.225, 1.575]}
+            - {kind: box, half_extents: [0.1, 1.225, 2.6], offset: [8.1, 1.225, 0]}
+            - {kind: box, half_extents: [4, 1.225, 0.1], offset: [4, 1.225, -2.5]}
+            - {kind: box, half_extents: [4, 1.225, 0.1], offset: [4, 1.225, 2.5]}
+        components:
+          - {type: weight3d, props: {made-of: "concrete"}}
+      - name: bunker-body-2
+        guid: 4b4670a9-a1ba-51a0-8c8d-c2f75a980e22
+        transform: {location: [0, 0, 0]}
+        physics:
+          body: static
+          shapes:
+            - {kind: box, half_extents: [0.4, 0.025, 1.1], offset: [7.5, 0.725, -0.2]}
+            - {kind: box, half_extents: [0.17, 0.02, 0.17], offset: [6.5, 0.44, -0.7], rotation: [0, 17.1887, 0]}
+            - {kind: box, half_extents: [0.17, 0.02, 0.17], offset: [6.45, 0.44, 0.35], rotation: [0, -22.9183, 0]}
+        components:
+          - {type: weight3d, props: {made-of: "pine"}}

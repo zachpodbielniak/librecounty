@@ -1,0 +1,23 @@
+# night.chapter.yaml - every lamp on, and a bridge that has seen better days
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+level: levels/night-road.rlevel
+length: 38
+cues:
+  - {at: 0, tires: Truck, kpa: 240}
+  - {at: 0, tires: Lead, kpa: 220}
+  - {at: 0, set: Truck.motor-vehicle3d.lights, to: low}
+  - {at: 0, set: Lead.motor-vehicle3d.lights, to: low}
+  - {at: 0.3, set: Lead.motor-driver3d.job, to: follow}
+  - {at: 1.0, set: Truck.motor-driver3d.job, to: follow}
+  - {at: 3.2, lamps: Truck.light-bar, to: true}
+  - {at: 3.2, lamps: Truck.pod-, to: true}
+cameras:
+  - {from: 0, kind: beside, of: Truck, eye: [9.5, 1.3, 3.2], to: [0, 1.25, 0], fov: 42}
+  - {from: 7, kind: chase, of: Truck, fov: 50}
+  - {from: 17.5, kind: fixed, eye: [-9.5, 0.9, 6.4], of: Truck, to: [1.5, 0.9, 0], looks: true, fov: 46}
+  - {from: 25, kind: beside, of: Truck, eye: [3.9, 0.9, -3.1], to: [1.2, 0.5, -0.9], fov: 44}
+  - {from: 31, kind: chase, of: Truck, fov: 50}
+lines:
+  - {from: 13, until: 16.4, who: Mara, says: "Bridge ahead. Keep left, the right track is broken."}

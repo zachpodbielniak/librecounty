@@ -1,0 +1,29 @@
+# concrete-raw.texture.yaml - concrete as the boards left it, damp
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+version: 1
+name: concrete-raw
+seed: 21
+plane_size: 3
+height_scale: 0.004
+tileable: true
+nodes:
+  - {id: here, type: position}
+  - {id: joint, type: bricks, params: {offset: 0}, inputs: {columns: 1, rows: 10, mortar: 0.02, bevel: 0.004}}
+  - {id: grain, type: fbm, params: {octaves: 6, seed: 2}, inputs: {position: here.position, scale: 26}}
+  - {id: cloud, type: fbm, params: {octaves: 5, seed: 5}, inputs: {position: here.position, scale: 1.7}}
+  - {id: oil, type: fbm, params: {octaves: 5, seed: 13}, inputs: {position: here.position, scale: 0.7}}
+  - {id: bent, type: warp, params: {octaves: 4, seed: 3}, inputs: {position: here.position, amount: 0.25, scale: 1.4}}
+  - {id: net, type: cellular, params: {seed: 6}, inputs: {position: bent.out, scale: 0.7}}
+  - {id: crack, type: smoothstep, inputs: {edge0: 0.0, edge1: 0.014, x: net.edge}}
+  - {id: tone, type: ramp, params: {stops: [{at: 0.25, color: "#4f4e49"}, {at: 0.55, color: "#62605a"}, {at: 0.8, color: "#6f6c65"}]}, inputs: {t: cloud.out}}
+  - {id: spill, type: remap, inputs: {in: oil.out, in_min: 0.60, in_max: 0.80, out_min: 0.0, out_max: 0.6}}
+  - {id: oiled, type: blend, params: {mode: multiply}, inputs: {a: tone.rgb, b: "#4a443d", t: spill.out}}
+  - {id: split, type: blend, inputs: {a: "#3a3833", b: oiled.out, t: crack.out}}
+  - {id: laid, type: blend, inputs: {a: "#45433e", b: split.out, t: joint.out}}
+  - {id: speck, type: remap, inputs: {in: grain.out, in_min: 0.25, in_max: 0.75, out_min: 0.86, out_max: 1.10}}
+  - {id: colour, type: mul, inputs: {a: laid.out, b: speck.out}}
+  - {id: low, type: mul, inputs: {a: crack.out, b: joint.out}}
+  - {id: bump, type: lerp, inputs: {a: low.out, b: grain.out, t: 0.3}}
+  - {id: out, type: pbr_output, inputs: {albedo: colour.out, roughness: 0.88, height: bump.out}}

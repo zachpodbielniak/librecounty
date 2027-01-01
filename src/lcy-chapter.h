@@ -158,6 +158,36 @@ lcy_chapter_is_through_glasses(
 );
 
 /**
+ * lcy_chapter_get_card:
+ * @self: a chapter
+ * @time: seconds of the chapter
+ * @below: (out) (transfer none) (nullable): what stands under the title
+ * @shows: (out): 0 to 1, how much of it is there
+ *
+ * Returns: (transfer none) (nullable): a title that stands over the picture then
+ */
+const gchar *
+lcy_chapter_get_card(
+	LcyChapter   *self,
+	gdouble       time,
+	const gchar **below,
+	gfloat       *shows
+);
+
+/**
+ * lcy_chapter_get_darkness:
+ * @self: a chapter
+ * @time: seconds of the chapter
+ *
+ * Returns: 0 to 1, how dark the picture is: chapters come out of the dark and go there
+ */
+gfloat
+lcy_chapter_get_darkness(
+	LcyChapter *self,
+	gdouble     time
+);
+
+/**
  * lcy_chapter_get_subtitle:
  * @self: a chapter
  * @time: seconds of the chapter
