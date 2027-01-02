@@ -13,17 +13,21 @@
 | 2. The truck | 0.0.1 | done |
 | 3. Lake drive | 0.1 | done |
 | 4. Characters | 0.2 | done |
-| 5. Gas station | 0.3 | fight, hearing, loot and compressor done |
+| 5. Gas station | 0.3 | done |
 | 6. Night drive, farm | 0.4 | done |
 | 7. House, bunker | 0.5 | done |
-| 8. Whole demo, film | 0.6 | all of it can be played; the film is made by =tools/film.sh= |
+| 8. Whole demo, film | 0.6 | film done with 0.6.3 (10 minutes, 1080p, =tools/film.sh=); not yet played through by a person |
 
 ** Measured
 
-Pictures and steps are in [[file:playing.org][playing the demo]]. A film takes 0.22 s a picture at 1280 x 720 in the quality =photoreal=, without its sound.
+Pictures and steps are in [[file:playing.org][playing the demo]]. A film takes 0.22 s a picture at 1280 x 720 in the quality =photoreal=, without its sound. The whole film at 1920 x 1080, 18000 pictures with sound, took 91 minutes on an Iris Xe (about 0.3 s a picture).
 
 ** Open
 
 - nobody finds a way round an obstacle that is larger than a car
 - who walks backwards slides, there is no clip for it
 - voices: what is said is only written
+- the frame rate in play has not been measured again since the low quality got its automatic exposure
+- the roof of the barn shimmers from afar
+- the night drive has a shot at the bridge (0:52 to 0:58 of its chapter) that is nearly black
+- two shots stand still for long: the chest upstairs in the farmhouse, and the end in the bunker
