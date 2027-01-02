@@ -4,6 +4,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 level: levels/lake.rlevel
 length: 78
+steady: true
 gates:
   - {at: 60, near: [290, 0.5, 0], reach: 30, hint: "Follow Mara along the lake"}
 cards:

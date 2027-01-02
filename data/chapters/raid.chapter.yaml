@@ -41,6 +41,9 @@ cues:
   - {at: 30.6, order: Joss, go: [[30, 3.4], [60.2, 3.0]], pace: 2.5, low: true}
   - {at: 29.6, order: Mara, go: [[29, 4.2], [60.4, 4.2]], pace: 2.5, low: true}
   # they are at the house
+  # with the high beams on they would shine through both doors, as far as the hut
+  - {at: 26.2, set: Raider1.motor-vehicle3d.lights, to: side}
+  - {at: 27.6, set: Raider2.motor-vehicle3d.lights, to: side}
   - {at: 26.5, ride: Reaver1}
   - {at: 27, ride: Reaver2}
   - {at: 29, ride: Reaver3}

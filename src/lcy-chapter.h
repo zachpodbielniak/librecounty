@@ -82,6 +82,18 @@ lcy_chapter_get_ears(
 );
 
 /**
+ * lcy_chapter_is_steady:
+ * @self: a chapter
+ *
+ * Returns: whether its film is levelled as a drive is: nothing in it has to be as loud as
+ *   a shot
+ */
+gboolean
+lcy_chapter_is_steady(
+	LcyChapter *self
+);
+
+/**
  * lcy_chapter_take_over:
  * @self: a chapter
  * @who: (nullable): who is played by a person from now on

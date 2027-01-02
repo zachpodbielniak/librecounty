@@ -319,7 +319,7 @@ lcy_noise_get_level(
 ){
 	switch (kind)
 	{
-	case LCY_NOISE_WIND:       return 74.0f;
+	case LCY_NOISE_WIND:       return 86.0f;
 	case LCY_NOISE_SNARL:      return 97.0f;
 	case LCY_NOISE_SIREN:      return 116.0f;
 	case LCY_NOISE_BEEP:       return 84.0f;

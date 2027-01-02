@@ -21,7 +21,7 @@ nodes:
       - {type: landscape3d, props: {landscape-path: landscape/night-road.landscape.yaml, solid: true, solid-plants: true, plants-give: true, wind: "1.2 0 0.7"}}
   - name: Creek
     transform: {location: [0, -2.15, 0]}
-    visual: {kind: water, asset: levels/creek.rwater, params: {environment_reflection: 0.15, ripple_strength: 0.12, absorption_r: 1.6, absorption_g: 1.2, absorption_b: 1.3}}
+    visual: {kind: water, asset: levels/creek.rwater, params: {environment_reflection: 1.0, ripple_strength: 0.12, absorption_r: 1.6, absorption_g: 1.2, absorption_b: 1.3}}
   - name: Bridge
     transform: {location: [0, 0.02, 0]}
     prefab: {source: places/bridge.rprefab, storage: reference}

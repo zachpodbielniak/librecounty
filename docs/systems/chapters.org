@@ -96,11 +96,11 @@ Somebody called Sam carries the lights =SamLight= (a spot) and =SamGlow= (a weak
 
 =LcyNoise= works out what the engine has no sound for: snarls, a siren, a keypad, a compressor, wind. Nothing is recorded. They go through the air of the level as shots do: round corners, through doors, with echoes.
 
-In a level whose =air-sound3d= has =microphone: ear= shots harm the ears of who plays: above 140 dB hearing goes dull for a while and rings at 5.2 kHz. =audio.hearing= and =audio.ringing= of the [[file:config.org][configuration]] turn that down or off; =muffs= among their things keep it away.
+In a level whose =air-sound3d= has =microphone: ear= shots harm the ears of who plays: above 140 dB hearing goes dull for a while and rings at 5.2 kHz. =audio.hearing= and =audio.ringing= of the [[file:config.org][configuration]] turn that down or off; =muffs= among their things keep it away. They are muffs with microphones: up to 82 dB comes through as it is, and a shot does not.
 
 Measured in =--chapter yard=: 857 shots a minute from the carbine, which has no number for that: it follows from gas, bolt and spring. After four bursts the tone stands at -40 dBFS, and 2 to 4 kHz are 40 dB down.
 
-A film is levelled: ears have room for 100 dB between wind and a rifle, a living room has not.
+A film is levelled: ears have room for 100 dB between wind and a rifle, a living room has not. =steady: true= is for chapters without shots: an engine beside the camera is held down, well below a rifle in the next chapter.
 
 ** Making room
 

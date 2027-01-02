@@ -42,6 +42,20 @@ lcy_film_new(
 );
 
 /**
+ * lcy_film_set_steady:
+ * @self: a film
+ * @steady: whether an engine beside the camera is held down
+ *
+ * For films without shots: what is loud for longer stays well below one.  It counts when
+ * the film is closed.
+ */
+void
+lcy_film_set_steady(
+	LcyFilm  *self,
+	gboolean  steady
+);
+
+/**
  * lcy_film_get_canvas:
  * @self: a film
  *

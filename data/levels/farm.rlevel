@@ -81,9 +81,9 @@ nodes:
     components:
       - {type: wounds3d, props: {ground: grass, level: little, most-drops: 96, most-stains: 500, most-pools: 12, most-people: 6, smears: off}}
   - name: Air
-    transform: {location: [18, 3.5, 0]}
+    transform: {location: [-3, 3.5, -4]}
     components:
-      - {type: air-sound3d, props: {size-x: 56, size-y: 12, size-z: 44, cell: 1, live-cell: 0.5, microphone: ear, loudest: 122, ears: speakers, ringing: 34, ringing-delay: 1.6, ringing-beat: 2.5, recovery: 240}}
+      - {type: air-sound3d, props: {size-x: 102, size-y: 12, size-z: 56, cell: 1, live-cell: 0.5, microphone: ear, loudest: 122, ears: speakers, ringing: 34, ringing-delay: 1.6, ringing-beat: 2.5, recovery: 240}}
   # --- who comes
   - name: Survivor
     transform: {location: [-58, 0.1, 6.0], rotation: [0, 0, 0]}

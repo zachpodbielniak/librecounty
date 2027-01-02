@@ -28,6 +28,7 @@ struct _LcyFilm
 	gint              height;
 	guint             rate;
 	guint             n_pictures;
+	gboolean          steady;
 };
 
 G_DEFINE_FINAL_TYPE (LcyFilm, lcy_film, G_TYPE_OBJECT)
@@ -170,12 +171,23 @@ lcy_film_add_sound(
 	return g_output_stream_write_all (self->sound, samples, (gsize)n_frames * 2u * sizeof *samples, NULL, NULL, error);
 }
 
+void
+lcy_film_set_steady(
+	LcyFilm  *self,
+	gboolean  steady
+){
+	g_return_if_fail (LCY_IS_FILM (self));
+
+	self->steady = steady;
+}
+
 gboolean
 lcy_film_close(
 	LcyFilm  *self,
 	GError  **error
 ){
 	g_autoptr(GSubprocess) join = NULL;
+	g_autofree gchar      *filter = NULL;
 	gboolean               good;
 
 	g_return_val_if_fail (LCY_IS_FILM (self) && self->encoder != NULL, FALSE);
@@ -196,10 +208,12 @@ lcy_film_close(
 	/* Ears have room for 100 dB between wind and a rifle, a living room has not: what is
 	 * quiet comes up, and after a burst it takes a second to.  The limiter only touches
 	 * what would be cut off, and looks between the samples too. */
+	filter = g_strconcat ("compand=attacks=0.015:decays=0.8:points=-100/-60|-65/-42|-40/-29|-20/-17|-8/-7|0/-1:soft-knee=6:volume=-60:delay=0.012,"
+	                      "aresample=192000,alimiter=limit=0.84:attack=1:release=60:level=false,aresample=48000",
+	                      self->steady ? ",acompressor=threshold=-25dB:ratio=3.5:attack=12:release=500:knee=6:detection=rms:makeup=1,volume=4dB" : NULL, NULL);
 	join = g_subprocess_new (G_SUBPROCESS_FLAGS_NONE, error, "ffmpeg", "-loglevel", "error", "-y", "-i", self->silent,
 	                         "-f", "f32le", "-ar", "48000", "-ac", "2", "-i", self->wave, "-c:v", "copy",
-	                         "-af", "compand=attacks=0.015:decays=0.8:points=-100/-75|-65/-42|-40/-29|-20/-17|-8/-7|0/-1:soft-knee=6:volume=-60:delay=0.012,"
-	                         "aresample=192000,alimiter=limit=0.84:attack=1:release=60:level=false,aresample=48000", "-c:a", "aac", "-b:a", "256k", "-shortest",
+	                         "-af", filter, "-c:a", "aac", "-b:a", "256k", "-shortest",
 	                         "-movflags", "+faststart", self->path, NULL);
 	if (join == NULL || !g_subprocess_wait_check (join, NULL, error))
 		return FALSE;

@@ -59,7 +59,8 @@ cameras:
   - {from: 30.5, kind: fixed, eye: [-13.2, 1.3, -1.2], to: [-20, 1.0, -9], fov: 50}
   - {from: 33.5, kind: fixed, eye: [-9.3, 1.25, 7.0], of: Survivor, to: [0.4, 1.3, 0], looks: true, fov: 46}
   - {from: 36.5, kind: chase, of: Mara, eye: [-1.8, 1.8, 0.7], to: [6, 1.2, 0.1], fov: 52}
-  - {from: 42, kind: fixed, eye: [2.5, 1.0, -4.5], to: [9, 1.1, 5], fov: 52}
+  - {from: 42, kind: fixed, eye: [11.6, 1.35, 2.6], to: [8.8, 1.25, 8], fov: 54}
+  - {from: 47.5, kind: chase, of: Survivor, eye: [-1.9, 1.85, 0.75], to: [6, 1.2, 0.1], fov: 52}
   - {from: 52, kind: fixed, eye: [-5.6, 1.6, 3.9], of: Survivor, to: [0.6, 1.45, 0], looks: true, fov: 44}
   - {from: 60.5, kind: fixed, eye: [-4.3, 1.75, 6.6], of: Mara, to: [0, 1.5, 0], looks: true, fov: 40}
   - {from: 66, kind: fixed, eye: [-9.5, 2.4, 11.0], to: [0, 1.0, 2], fov: 54}

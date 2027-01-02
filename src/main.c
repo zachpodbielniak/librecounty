@@ -278,6 +278,8 @@ show_chapter(
 		film = lcy_film_new (showing->film, showing->width, showing->height, showing->rate, error);
 		if (film == NULL)
 			return FALSE;
+		if (chapter != NULL)
+			lcy_film_set_steady (film, lcy_chapter_is_steady (chapter));
 	}
 	else if (showing->stills != NULL)
 		canvas = grl_render_texture_new (showing->width, showing->height);

@@ -359,16 +359,22 @@ let_people_be_heard(
 	LcyStage *self
 ){
 	LrgAirSound *sound = find_sound (self);
+	gfloat       above[3] = { 0.0f, 0.0f, 0.0f };
+	Voice       *wind;
 	guint        i;
 
 	if (sound == NULL)
 		return;
-	if (self->voices == NULL || g_hash_table_lookup (self->voices, "wind") == NULL)
-	{
-		const gfloat above[3] = { 0.0f, 7.0f, 0.0f };
-
+	/* it blows everywhere: whoever listens has it in the trees beside them */
+	lrg_entity3d_get_position (self->ears, above);
+	above[0] += 4.0f;
+	above[1] = 7.0f;
+	above[2] += 3.0f;
+	wind = self->voices != NULL ? (Voice *)g_hash_table_lookup (self->voices, "wind") : NULL;
+	if (wind == NULL)
 		lcy_stage_play (self, "wind", LCY_NOISE_WIND, above);
-	}
+	else
+		lrg_air_sound_move (sound, wind->id, above, NULL);
 	for (i = 0; self->session != NULL && i < lcy_session_get_n_actors (self->session); i++)
 	{
 		LcyActor         *actor = lcy_session_get_nth (self->session, i);
@@ -476,7 +482,7 @@ lcy_stage_set_ears(
 		self->knows_ears = TRUE;
 	}
 	g_object_set (air, "hearing", hearing, "ringing", ringing > 0.0f ? CLAMP (self->rings + 20.0f * log10f (ringing), -100.0f, 60.0f) : -100.0f,
-	              "protection", muffs ? 27.0f : 0.0f, NULL);
+	              "protection", muffs ? 27.0f : 0.0f, "passes", muffs ? 82.0f : 0.0f, NULL);
 }
 
 gfloat

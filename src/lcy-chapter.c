@@ -159,6 +159,7 @@ struct _LcyChapter
 	gchar     *players_car;
 	gdouble    fades_in;
 	gdouble    fades_out;
+	gboolean   steady;      /* nobody shoots: its film is levelled more */
 	GArray    *airing;      /* tires that are being filled */
 
 	/* of the camera that follows */
@@ -891,11 +892,12 @@ lcy_chapter_new_from_data(
 		return NULL;
 	}
 	mapping = yaml_node_get_mapping (root);
-	if (!has_only (mapping, "level length cues cameras lines people containers keypads cards gates carries ears fade_in fade_out", name, error))
+	if (!has_only (mapping, "level length cues cameras lines people containers keypads cards gates carries ears fade_in fade_out steady", name, error))
 		return NULL;
 	self->level = g_strdup (get_text (mapping, "level"));
 	self->ears = g_strdup (get_text (mapping, "ears"));
 	self->carries = g_strdup (get_text (mapping, "carries"));
+	self->steady = get_flag (mapping, "steady");
 	if (self->level == NULL)
 	{
 		(void)complain (error, name, "level names a level");
@@ -1137,6 +1139,15 @@ lcy_chapter_get_ears(
 	g_return_val_if_fail (LCY_IS_CHAPTER (self), NULL);
 
 	return self->ears;
+}
+
+gboolean
+lcy_chapter_is_steady(
+	LcyChapter *self
+){
+	g_return_val_if_fail (LCY_IS_CHAPTER (self), FALSE);
+
+	return self->steady;
 }
 
 /* Somebody of that name, at any depth below. */
