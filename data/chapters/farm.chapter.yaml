@@ -9,12 +9,12 @@ people:
   - {name: Survivor, faction: wayfarers, mind: led, tough: 4}
   - {name: Mara, faction: wayfarers, mind: led, tough: 4}
   - {name: Joss, faction: wayfarers, mind: led, tough: 4}
-  - {name: Inf1, faction: infected, mind: infected, deaf: true}
-  - {name: Inf2, faction: infected, mind: infected, deaf: true}
-  - {name: Inf3, faction: infected, mind: infected, deaf: true}
-  - {name: Inf4, faction: infected, mind: infected, deaf: true}
-  - {name: Inf5, faction: infected, mind: infected, deaf: true}
-  - {name: Inf6, faction: infected, mind: infected, deaf: true}
+  - {name: Inf1, faction: infected, mind: infected, deaf: true, tough: 1.7}
+  - {name: Inf2, faction: infected, mind: infected, deaf: true, tough: 1.7}
+  - {name: Inf3, faction: infected, mind: infected, deaf: true, tough: 1.7}
+  - {name: Inf4, faction: infected, mind: infected, deaf: true, tough: 1.7}
+  - {name: Inf5, faction: infected, mind: infected, deaf: true, tough: 1.7}
+  - {name: Inf6, faction: infected, mind: infected, deaf: true, tough: 1.7}
 keypads:
   - {name: AlarmPad, stops: siren}
 containers:
@@ -46,12 +46,12 @@ cues:
   - {at: 90.8, type: Survivor, on: AlarmPad, keys: "1379"}
   - {at: 94.6, type: Survivor, on: AlarmPad}
   # it was heard
-  - {at: 93, wake: Inf1}
-  - {at: 93.5, wake: Inf3}
-  - {at: 95, wake: Inf2}
-  - {at: 97, wake: Inf5}
-  - {at: 98, wake: Inf4}
-  - {at: 99, wake: Inf6}
+  - {at: 94.5, wake: Inf1}
+  - {at: 96.5, wake: Inf3}
+  - {at: 98.6, wake: Inf2}
+  - {at: 100.5, wake: Inf5}
+  - {at: 102.5, wake: Inf4}
+  - {at: 104, wake: Inf6}
   - {at: 93.5, order: Mara, look: [-10, 1.4, 4], ready: true, fights: true, light: true}
   - {at: 93.5, order: Joss, look: [-12, 1.4, -6], ready: true, fights: true, light: true}
   - {at: 98, order: Survivor, go: [[14.7, 0.1]], look: [5, 1.3, 1], ready: true, fights: true, light: true}

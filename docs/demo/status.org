@@ -21,7 +21,7 @@
 
 ** Measured
 
-Pictures and steps are in [[file:playing.org][playing the demo]]. A film takes 0.22 s a picture at 1280 x 720 in the quality =photoreal=, without its sound. The whole film at 1920 x 1080, 18000 pictures with sound, took 91 minutes on an Iris Xe (about 0.3 s a picture).
+Pictures and steps are in [[file:playing.org][playing the demo]]. A film takes 0.22 s a picture at 1280 x 720 in the quality =photoreal=, without its sound. The whole film at 1920 x 1080, 18000 pictures with sound, took 91 minutes on an Iris Xe (about 0.3 s a picture); the second one 67 minutes with =JOBS=3= beside other work.
 
 ** Open
 
