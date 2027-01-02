@@ -1,0 +1,11 @@
+# shrub.tree.yaml - what grows knee high under trees
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+species: hawthorn
+seed: 9
+variants: 2
+height: 0.85
+crown-width: 1.5
+leaf-color: 0.16 0.23 0.09
+color-random: 0.35

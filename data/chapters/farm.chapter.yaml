@@ -70,16 +70,20 @@ cameras:
   - {from: 54, kind: fixed, eye: [1.6, 2.3, -26.2], of: Survivor, to: [0, 0.9, 0], looks: true, fov: 56}
   - {from: 66.5, kind: chase, of: Survivor, eye: [-2.3, 1.9, 0.6], to: [5, 1.3, 0.1], fov: 56}
   - {from: 88.6, kind: fixed, eye: [16.1, 2.15, 0.1], to: [14.4, 1.6, 0.8], fov: 50}
-  - {from: 90.6, kind: fixed, eye: [14.72, 1.93, 0.52], to: [14.30, 1.71, 0.86], fov: 42}
+  - {from: 90.6, kind: fixed, eye: [14.64, 1.85, 1.17], to: [14.30, 1.70, 0.85], fov: 44}
   - {from: 98, kind: chase, of: Survivor, eye: [-1.5, 1.8, 0.55], to: [6, 1.1, 0.1], fov: 58}
   - {from: 103, kind: fixed, eye: [9.8, 1.5, 4.6], to: [13, 1.3, -0.3], fov: 52}
   - {from: 107, kind: fixed, eye: [13.6, 1.9, -3.4], to: [5, 0.8, 1.5], fov: 56}
   - {from: 114, kind: fixed, eye: [22.9, 5.0, -0.3], of: Survivor, to: [0, 1.3, 0], looks: true, fov: 60}
   - {from: 120.2, kind: chase, of: Survivor, eye: [-1.5, 1.85, 0.35], to: [4, 1.2, 0.1], fov: 60}
-  - {from: 138, kind: fixed, eye: [18.6, 4.9, 2.3], to: [15.2, 4.3, 4.6], fov: 52}
+  - {from: 130.6, kind: fixed, eye: [14.55, 4.25, 3.3], of: Survivor, to: [0, 0.95, 0], looks: true, fov: 46}
+  - {from: 138, kind: fixed, eye: [18.6, 4.9, 2.3], to: [15.2, 4.3, 4.6], drift: [-0.05, 0, 0.03], fov: 52}
 lines:
-  - {from: 4, until: 7.4, who: Survivor, says: "No light in the house. Nobody at the door."}
-  - {from: 8.6, until: 11.8, who: Mara, says: "Barn first. Then the house."}
-  - {from: 12.8, until: 15.4, who: Joss, says: "Stay in the corn."}
-  - {from: 139, until: 142.4, who: Survivor, says: "Another four numbers. There is a hut behind the house."}
-  - {from: 143.4, until: 146.4, who: Mara, says: "Quiet. Do you hear engines?"}
+  - {from: 4, until: 7.4, who: Survivor, says: "No light in the house. Nobody at the door.", mood: low}
+  - {from: 8.6, until: 11.8, who: Mara, says: "Barn first. Then the house.", mood: low}
+  - {from: 12.8, until: 15.4, who: Joss, says: "Stay in the corn.", mood: low}
+  - {from: 87.6, until: 89.4, who: Joss, says: "Turn it off! Turn it off!", mood: shout}
+  - {from: 91.2, until: 92.8, who: Survivor, says: "Give me a second.", mood: tense}
+  - {from: 93.4, until: 95.6, who: Mara, says: "They heard it. Here they come!", mood: shout}
+  - {from: 139, until: 142.4, who: Survivor, says: "Another four numbers. There is a hut behind the house.", mood: calm}
+  - {from: 143.4, until: 146.4, who: Mara, says: "Quiet. Do you hear engines?", mood: low}

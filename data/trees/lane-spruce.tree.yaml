@@ -1,0 +1,10 @@
+# lane-spruce.tree.yaml - a young spruce beside a track that nobody cuts back: wide, down to the knee
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+species: spruce
+seed: 6
+variants: 2
+height: 9.5
+crown-width: 5.2
+crown-base: 0.5

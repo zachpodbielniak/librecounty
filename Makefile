@@ -6,6 +6,7 @@
 #   make          the game (and libregnum, the first time)
 #   make tests    builds and runs all tests
 #   make run      plays it
+#   make voices   speaks lines that have no recording yet (docs/systems/people.org)
 #   make deps     fetches and builds libregnum again
 #   make check-deps, print-deps, show-config, install, clean
 
@@ -19,7 +20,7 @@ TEST_SRC := $(wildcard tests/test-*.c)
 TEST_BIN := $(TEST_SRC:tests/%.c=$(BUILDDIR)/tests/%)
 
 .DEFAULT_GOAL := all
-.PHONY: all tests test run deps check-deps print-deps show-config install clean help tools
+.PHONY: all tests test run deps check-deps print-deps show-config install clean help tools venv voices
 .SECONDARY:
 
 all: $(GAME)
@@ -69,6 +70,17 @@ test: tests
 # what makes data, and is not needed to play
 tools: $(BUILDDIR)/tools/obj-to-rmesh
 
+# What people say: only for who changes a line.  Python 3.11 and some 5 GB of models, below build/
+VOICES_ENV := build/voices-venv
+venv: $(VOICES_ENV)/.done
+
+$(VOICES_ENV)/.done: tools/voices.requirements.txt
+	uv venv --python 3.11 $(VOICES_ENV)
+	VIRTUAL_ENV=$(VOICES_ENV) uv pip install --extra-index-url https://download.pytorch.org/whl/cpu --index-strategy unsafe-best-match -r $<
+	touch $@
+
+voices: venv
+	HF_HOME=build/voices-models HF_HUB_DISABLE_TELEMETRY=1 $(VOICES_ENV)/bin/python tools/make-voices.py
 
 run: $(GAME)
 	$(GAME)

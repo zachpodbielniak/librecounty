@@ -185,6 +185,10 @@ class Place(object):
 			self.lines.append('        physics:\n          body: static\n          shapes:\n' + '\n'.join(f'            - {shape}' for shape in shapes))
 			if made:
 				self.lines.append(f'        components:\n          - {{type: weight3d, props: {{made-of: "{made}"}}}}')
+				# How it sounds: the air does not ask what it weighs.  Bedding, boxes and clothes
+				# have no bodies that it could see, so the walls swallow what those would.
+				if made == 'concrete-block':
+					self.lines.append('          - {type: air-surface3d, props: {material: mineral-wool}}')
 		path.write_text(f'# {path.name} - {self.about}\n#\n{LICENSE}#\n# Written by tools/make-places.py.\ntype: prefab\nname: {self.name}\nnodes:\n'
 		                f'  - name: {self.name}\n    guid: {root}\n    children:\n' + '\n'.join(self.lines) + '\n')
 		print(f'{path.relative_to(ROOT)}: {self.count} parts')
@@ -632,19 +636,19 @@ def bunker() -> None:
 		x: float = -4.9 + 4.9 * i / steps
 		p.box('step', raw, x, x + 4.9 / steps + 0.01, top - 0.35, top, -0.75, 0.75, True, 'concrete')
 	for z0, z1 in ((-0.95, -0.75), (0.75, 0.95)):
-		p.box('shaft', raw, -7.4, 0.0, -0.3, 6.0, z0, z1, True, 'concrete')
-	p.box('shaft-end', raw, -7.6, -7.4, 3.0, 6.0, -0.95, 0.95, True, 'concrete')
-	p.box('shaft-roof', raw, -7.4, -4.4, 5.55, 5.75, -0.95, 0.95, True, 'concrete')
-	p.box('shaft-roof', raw, -4.72, 0.35, 4.10, 4.30, -0.95, 0.95, True, 'concrete', (0, 0, -0.606))
+		p.box('shaft', raw, -7.4, 0.0, -0.3, 6.0, z0, z1, True, 'concrete-block')
+	p.box('shaft-end', raw, -7.6, -7.4, 3.0, 6.0, -0.95, 0.95, True, 'concrete-block')
+	p.box('shaft-roof', raw, -7.4, -4.4, 5.55, 5.75, -0.95, 0.95, True, 'concrete-block')
+	p.box('shaft-roof', raw, -4.72, 0.35, 4.10, 4.30, -0.95, 0.95, True, 'concrete-block', (0, 0, -0.606))
 	p.pole('handrail', steel, -2.45, -0.68, -0.53, 5.43, 0.02, False, (0, 0, 0.964))
 	p.box('cable', 'textures/rubber-black.rmat', -4.9, 0.0, 4.02, 4.05, 0.72, 0.75, False, '', (0, 0, -0.606))
 	# the room: x 0 .. 8, z -2.4 .. 2.4, 2.45 high
 	p.box('floor', raw, 0.0, 8.0, -0.3, 0.0, -2.4, 2.4, True, 'concrete')
-	p.box('ceiling', raw, 0.0, 8.0, 2.45, 2.7, -2.4, 2.4, True, 'concrete')
-	p.wall_z('wall', raw, -2.6, 2.6, -0.1, 0.2, 2.45, [(-0.55, 0.55, 0.0, 2.36)], 'concrete')
-	p.wall_z('wall', raw, -2.6, 2.6, 8.1, 0.2, 2.45, [], 'concrete')
-	p.wall_x('wall', raw, 0.0, 8.0, -2.5, 0.2, 2.45, [], 'concrete')
-	p.wall_x('wall', raw, 0.0, 8.0, 2.5, 0.2, 2.45, [], 'concrete')
+	p.box('ceiling', raw, 0.0, 8.0, 2.45, 2.7, -2.4, 2.4, True, 'concrete-block')
+	p.wall_z('wall', raw, -2.6, 2.6, -0.1, 0.2, 2.45, [(-0.55, 0.55, 0.0, 2.36)], 'concrete-block')
+	p.wall_z('wall', raw, -2.6, 2.6, 8.1, 0.2, 2.45, [], 'concrete-block')
+	p.wall_x('wall', raw, 0.0, 8.0, -2.5, 0.2, 2.45, [], 'concrete-block')
+	p.wall_x('wall', raw, 0.0, 8.0, 2.5, 0.2, 2.45, [], 'concrete-block')
 	for z in (-0.60, 0.55):
 		p.box('door-frame', 'textures/rust.texture.yaml', -0.22, 0.03, 0, 2.38, z, z + 0.05, False)
 	p.box('door-frame', 'textures/rust.texture.yaml', -0.22, 0.03, 2.33, 2.38, -0.6, 0.6, False)

@@ -221,7 +221,8 @@ test_cues(
 	g_assert_false (view.cut);
 	lcy_chapter_look (chapter, stage, 2.0, 1.0 / 60.0, &view);
 	g_assert_true (view.cut);
-	g_assert_cmpfloat (view.eye[1], ==, 9.0f);
+	/* a hand holds it */
+	g_assert_cmpfloat_with_epsilon (view.eye[1], 9.0f, 0.02f);
 }
 
 /* The truck gets along the lake, through both muds and the shallows, behind the lead car. */

@@ -41,6 +41,8 @@ Begin at [[file:docs/index.org][docs/index.org]].
 
 Bodies, faces, hair, clothes and skins of the people are made from assets of the [[http://www.makehumancommunity.org][MakeHuman]] project, which are CC0 1.0; =tools/make-people.py= turns them into ours.
 
+Voices were made with [[https://huggingface.co/hexgrad/Kokoro-82M][Kokoro]] (Apache 2.0) and [[https://github.com/resemble-ai/chatterbox][Chatterbox]] (MIT) by =tools/make-voices.py=; no real person was copied.
+
 ** License
 
 AGPL-3.0-or-later, see [[file:LICENSE][LICENSE]].

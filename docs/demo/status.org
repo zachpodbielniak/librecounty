@@ -16,7 +16,8 @@
 | 5. Gas station | 0.3 | done |
 | 6. Night drive, farm | 0.4 | done |
 | 7. House, bunker | 0.5 | done |
-| 8. Whole demo, film | 0.6 | film done with 0.6.3 (10 minutes, 1080p, =tools/film.sh=); not yet played through by a person |
+| 8. Whole demo, film | 0.6 | first film done with 0.6.3 (10 minutes, 1080p, =tools/film.sh=); not yet played through by a person |
+| 9. Second pass | 0.7 | voices, doors of cars, hands and guns, branches in the way, stones from afar, keypad, night drive |
 
 ** Measured
 
@@ -25,9 +26,6 @@ Pictures and steps are in [[file:playing.org][playing the demo]]. A film takes 0
 ** Open
 
 - nobody finds a way round an obstacle that is larger than a car
-- who walks backwards slides, there is no clip for it
-- voices: what is said is only written
+- lines that are shouted between shots cannot be understood by ears that ring: that is meant, and the words are written below
 - the frame rate in play has not been measured again since the low quality got its automatic exposure
-- the roof of the barn shimmers from afar
-- the night drive has a shot at the bridge (0:52 to 0:58 of its chapter) that is nearly black
-- two shots stand still for long: the chest upstairs in the farmhouse, and the end in the bunker
+- a backpack goes through the pillar of a door when somebody gets into a car with it

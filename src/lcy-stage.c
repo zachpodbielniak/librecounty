@@ -11,11 +11,18 @@
 #include <raylib.h>
 #include <rlgl.h>
 
+/* m away that somebody is understood well */
+#define NEAR_ENOUGH (0.6f)
+/* dB of a radio that is turned up over an engine, 1 m away, for a sample of 1 */
+#define RADIO_LEVEL (106.0f)
+
 /* Something that is heard until it stops. */
 typedef struct
 {
-	LcyNoise *noise;
+	GObject  *noise;            /* an LcyNoise or an LcyVoice */
 	guint     id;
+	gchar    *who;              /* NULL for what nobody says */
+	gboolean  radio;
 } Voice;
 
 struct _LcyStage
@@ -164,7 +171,7 @@ on_snapped(
 	g_autofree gchar *name = NULL;
 
 	(void)land;
-	(void)radius;
+	g_debug ("a limb breaks at %.1f %.1f %.1f, %.0f mm thick", x, y, z, 2000.0 * radius);
 	/* a few at a time; a bush that is run over is one noise */
 	name = g_strdup_printf ("snap %u", self->snaps++ % 4u);
 	lcy_stage_play (self, name, LCY_NOISE_SNAP, at);
@@ -266,14 +273,34 @@ lcy_stage_get_renderer(
 	return self->renderer;
 }
 
+static void
+on_door(
+	LcyActor *actor,
+	gboolean  opens,
+	gpointer  user_data
+){
+	g_autofree gchar *name = NULL;
+	gfloat            at[3];
+
+	lcy_actor_get_position (actor, at);
+	at[1] += 1.1f;
+	name = g_strconcat ("door ", lcy_actor_get_name (actor), NULL);
+	lcy_stage_play (LCY_STAGE (user_data), name, opens ? LCY_NOISE_LATCH : LCY_NOISE_SLAM, at);
+}
+
 void
 lcy_stage_set_session(
 	LcyStage   *self,
 	LcySession *session
 ){
+	guint i;
+
 	g_return_if_fail (LCY_IS_STAGE (self));
 
-	(void)g_set_object (&self->session, session);
+	if (!g_set_object (&self->session, session) || session == NULL)
+		return;
+	for (i = 0; i < lcy_session_get_n_actors (session); i++)
+		(void)g_signal_connect_object (lcy_session_get_nth (session, i), "door", G_CALLBACK (on_door), self, (GConnectFlags)0);
 }
 
 LcySession *
@@ -309,6 +336,7 @@ voice_free(
 	gpointer data
 ){
 	g_object_unref (((Voice *)data)->noise);
+	g_free (((Voice *)data)->who);
 	g_free (data);
 }
 
@@ -348,9 +376,116 @@ lcy_stage_play(
 	if (self->voices == NULL)
 		self->voices = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, voice_free);
 	voice = g_new0 (Voice, 1);
-	voice->noise = lcy_noise_new (kind, g_str_hash (name));
+	voice->noise = G_OBJECT (lcy_noise_new (kind, g_str_hash (name)));
 	voice->id = lrg_air_sound_play_source (sound, LRG_AUDIO_SOURCE (voice->noise), lcy_noise_get_level (kind), at);
 	g_hash_table_insert (self->voices, g_strdup (name), voice);
+}
+
+/* Where what somebody says comes from: their mouth, or a radio on the dashboard. */
+static void
+find_mouth(
+	LcyStage    *self,
+	const gchar *who,
+	gboolean     radio,
+	gfloat      *out
+){
+	LrgEntity3D  *entity = lrg_world3d_find_by_name (self->world, who);
+	LrgComponent *person = entity != NULL ? lrg_entity3d_get_component (entity, LRG_TYPE_PERSON_COMPONENT) : NULL;
+
+	lrg_entity3d_get_position (self->ears, out);
+	out[1] -= 0.4f;
+	if (radio || person == NULL || !lrg_person_component_get_bone_position (LRG_PERSON_COMPONENT (person), "jaw", out))
+	{
+		gfloat m[16];
+
+		/* an arm's length before whoever listens */
+		lrg_entity3d_get_world_matrix (self->ears, m);
+		out[0] -= 0.8f * m[8];
+		out[2] -= 0.8f * m[10];
+		return;
+	}
+	{
+		gfloat       ear[3];
+		gfloat       away = 0.0f;
+		guint        k;
+
+		/* nobody hears themselves from nowhere */
+		lrg_entity3d_get_position (self->ears, ear);
+		for (k = 0; k < 3; k++)
+			away += (out[k] - ear[k]) * (out[k] - ear[k]);
+		if (away < 0.25f)
+			out[1] -= 0.45f;
+		/* who is meant to be understood has a microphone: from further away they come from
+		 * there, and not as much quieter and as lost among the walls as they would be */
+		away = sqrtf (away);
+		for (k = 0; k < 3 && away > NEAR_ENOUGH; k++)
+			out[k] = ear[k] + (out[k] - ear[k]) * (NEAR_ENOUGH + 0.07f * (away - NEAR_ENOUGH)) / away;
+	}
+}
+
+void
+lcy_stage_say(
+	LcyStage    *self,
+	const gchar *who,
+	const gchar *says,
+	LcyVoice    *voice,
+	LcyMood      mood,
+	gboolean     radio,
+	gdouble      seconds
+){
+	LrgEntity3D      *entity;
+	LrgComponent     *person;
+	LrgAirSound      *sound;
+	Voice            *plays;
+	g_autofree gchar *name = NULL;
+	gfloat            at[3];
+
+	g_return_if_fail (LCY_IS_STAGE (self) && who != NULL && says != NULL);
+
+	entity = lrg_world3d_find_by_name (self->world, who);
+	person = entity != NULL ? lrg_entity3d_get_component (entity, LRG_TYPE_PERSON_COMPONENT) : NULL;
+	if (person != NULL)
+		lrg_person_component_speak (LRG_PERSON_COMPONENT (person), says, (gfloat)seconds);
+	name = g_strconcat ("says ", who, NULL);
+	lcy_stage_stop (self, name);
+	sound = find_sound (self);
+	if (voice == NULL || sound == NULL)
+		return;
+	if (self->voices == NULL)
+		self->voices = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, voice_free);
+	lcy_voice_set_radio (voice, radio);
+	lrg_audio_source_reset (LRG_AUDIO_SOURCE (voice));
+	find_mouth (self, who, radio, at);
+	plays = g_new0 (Voice, 1);
+	plays->noise = G_OBJECT (g_object_ref (voice));
+	plays->who = g_strdup (who);
+	plays->radio = radio;
+	plays->id = lrg_air_sound_play_source (sound, LRG_AUDIO_SOURCE (voice), radio ? RADIO_LEVEL : lcy_voice_get_level (mood), at);
+	g_hash_table_insert (self->voices, (gchar *)g_steal_pointer (&name), plays);
+}
+
+/* What is said stays with who says it. */
+static void
+follow_mouths(
+	LcyStage *self
+){
+	LrgAirSound   *sound = find_sound (self);
+	GHashTableIter iter;
+	gpointer       value;
+
+	if (sound == NULL || self->voices == NULL)
+		return;
+	g_hash_table_iter_init (&iter, self->voices);
+	while (g_hash_table_iter_next (&iter, NULL, &value))
+	{
+		const Voice *voice = (const Voice *)value;
+		gfloat       at[3];
+
+		if (voice->who == NULL)
+			continue;
+		find_mouth (self, voice->who, voice->radio, at);
+		lrg_air_sound_move (sound, voice->id, at, NULL);
+	}
 }
 
 /* The infected that are awake are heard, and wind is there all the time. */
@@ -397,7 +532,7 @@ let_people_be_heard(
 		else
 		{
 			lrg_air_sound_move (sound, voice->id, at, NULL);
-			lcy_noise_set_force (voice->noise, 0.25f + 0.17f * lcy_actor_get_speed (actor));
+			lcy_noise_set_force (LCY_NOISE (voice->noise), 0.25f + 0.17f * lcy_actor_get_speed (actor));
 		}
 	}
 }
@@ -438,7 +573,10 @@ lcy_stage_step(
 	}
 	lrg_world3d_step (self->world, LCY_STEP);
 	if (self->steps++ % 3u == 0)
+	{
 		let_people_be_heard (self);
+		follow_mouths (self);
+	}
 }
 
 void

@@ -8,7 +8,7 @@ default_view: 3d
 materials: {wounds: on, bleeding: on, living: on, trajectory: on, handling: on, flames: on}
 environment:
   sky: {source: gradient, zenith: [0.016, 0.024, 0.055], horizon: [0.040, 0.052, 0.085], ground: [0.010, 0.012, 0.016]}
-  ambient: {color: [0.062, 0.080, 0.125], intensity: 1.0}
+  ambient: {color: [0.085, 0.108, 0.165], intensity: 1.0}
   fog: {enabled: true, type: exponential, color: [0.030, 0.038, 0.058, 0.96], density: 0.008, sky: 0.5}
   render_quality: {level: photoreal, ray_tracing: false, max_exposure: 2.4, light_streaks: 0.03}
 nodes:

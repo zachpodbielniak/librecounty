@@ -20,13 +20,50 @@
 #define GRAVITY  (9.81f)
 /* m/s2 that legs manage */
 #define PACE     (7.0f)
-#define BRAKE    (11.0f)
+#define BRAKE    (6.5f)
 /* radians a second a body turns with */
 #define TURNS    (5.5f)
 /* seconds of a grab: until the teeth close, and until hands are free again */
 #define BITES    (0.44f)
 #define GRABS    (1.25f)
 #define REELS    (0.70f)
+
+/* m before the edge of the seat that somebody stands who gets in, and beside the sill */
+#define DOOR_AHEAD (0.30f)
+#define DOOR_ASIDE (0.60f)
+/* seconds: to sit down or get up, until a hand is at a handle, and that it goes along with the door */
+#define SEAT_TAKES (1.75f)
+#define HAND_TAKES (0.32f)
+#define DOOR_TAKES (0.50f)
+/* seconds that a gun takes from the hands to the back */
+#define SLING_TAKES (0.40f)
+
+/* Getting into a car and out again, one after the other. */
+typedef enum
+{
+	RIDE_NONE,
+	RIDE_COMES,     /* to the handle */
+	RIDE_OPENS,
+	RIDE_PASSES,    /* round the edge of the open door */
+	RIDE_SITS_DOWN,
+	RIDE_SHUTS,
+	RIDE_RIDES,
+	RIDE_UNLOCKS,   /* opens it from within */
+	RIDE_GETS_UP,
+	RIDE_STEPS_BACK,
+	RIDE_LEAVES     /* shuts it from outside */
+} RideStage;
+
+/* Where handles are on the doors of the cars that are driven, from the hinge, for the left one. */
+static const struct
+{
+	gfloat hinge;       /* m ahead of the middle of the car: that tells them apart */
+	gfloat outside[3];
+	gfloat inside[3];
+} handles[] = {
+	{ 0.94f, { -0.930f, 0.665f, -0.075f }, { -0.500f, 0.590f, 0.040f } },
+	{ 0.78f, { -1.060f, 0.560f, -0.068f }, { -0.560f, 0.490f, 0.045f } }
+};
 
 struct _LcyActor
 {
@@ -56,21 +93,36 @@ struct _LcyActor
 	gfloat   grabs;
 	gboolean bites;
 	gfloat   stoops;
-	/* what they ride in, on which side, and seconds of getting out that are left */
+	/* what they ride in, on which side, and how far they are with that */
 	LrgEntity3D *car;
+	gchar    *seat;             /* NULL for who drives */
 	gfloat   side_of_car;
-	gfloat   gets_out;
-	/* the fingertip, and the palm that brings it there */
+	RideStage ride;
+	gfloat   ride_time;
+	gboolean hurries;           /* leaves the door open */
+	/* the gun on the back: 0 in the hands to 1 */
+	gfloat   slung;
+	gboolean slings;
+	gfloat   held[16];
+	/* where a fingertip is wanted */
 	gboolean touches;
 	gboolean reached;
 	gfloat   tip[3];
-	gfloat   palm[3];
 	gboolean low;
+	gboolean left;              /* the animation knows that they sit on the left */
 	gboolean searches;
 	gboolean points;
 	gboolean raised;
 	gboolean stowed;        /* the gun, while hands do something else */
 };
+
+enum
+{
+	SIGNAL_DOOR,
+	N_SIGNALS
+};
+
+static guint signals[N_SIGNALS];
 
 G_DEFINE_TYPE (LcyActor, lcy_actor, G_TYPE_OBJECT)
 
@@ -82,6 +134,7 @@ lcy_actor_finalize(
 
 	g_clear_object (&self->controller);
 	g_clear_object (&self->car);
+	g_free (self->seat);
 	g_clear_object (&self->light);
 	g_clear_object (&self->glow);
 	g_clear_object (&self->entity);
@@ -96,6 +149,14 @@ lcy_actor_class_init(
 	LcyActorClass *klass
 ){
 	G_OBJECT_CLASS (klass)->finalize = lcy_actor_finalize;
+	/**
+	 * LcyActor::door:
+	 * @self: an actor
+	 * @opens: whether it swings open now, or shut
+	 *
+	 * They have moved the door of a car, which stands beside them.
+	 */
+	signals[SIGNAL_DOOR] = g_signal_new ("door", G_TYPE_FROM_CLASS (klass), G_SIGNAL_RUN_LAST, 0, NULL, NULL, NULL, G_TYPE_NONE, 1, G_TYPE_BOOLEAN);
 }
 
 static void
@@ -464,69 +525,527 @@ lcy_actor_get_car(
 	return self->car;
 }
 
+/* The gun goes on the back, or into the hands again. */
 static void
-show_gun(
+sling_gun(
 	LcyActor *self,
-	gboolean  shows
+	gboolean  slings
 ){
 	LrgFirearmComponent *gun;
 
+	if (slings == self->slings)
+		return;
+	self->slings = slings;
 	gun = lcy_actor_get_gun (self);
-	if (gun != NULL)
-		lrg_entity3d_set_visible (lrg_component_get_entity (LRG_COMPONENT (gun)), shows);
-	if (self->shooter != NULL)
-		lrg_component_set_enabled (LRG_COMPONENT (self->shooter), shows);
+	if (gun == NULL)
+		return;
+	lrg_firearm_component_set_trigger (gun, FALSE);
+	lrg_entity3d_get_world_matrix (lrg_component_get_entity (LRG_COMPONENT (gun)), self->held);
+	lrg_component_set_enabled (LRG_COMPONENT (self->shooter), !slings);
 }
 
-/* The ground beside the door they get out at. */
-static void
-find_door(
+/* Where a gun hangs on a sling: across the back with its muzzle up, or beside a pack. */
+static gboolean
+find_sling(
 	LcyActor *self,
-	gfloat   *out,
-	gfloat   *yaw
+	gfloat   *out
 ){
-	gfloat q[4];
-	gfloat at[3];
-	gfloat ahead;
+	gfloat chest[3];
+	gfloat neck[3];
+	gfloat left[3];
+	gfloat right[3];
+	gfloat up[3];
+	gfloat side[3];
+	gfloat back[3];
+	gfloat size;
+	guint  k;
 
-	lrg_entity3d_get_world_position (self->car, at);
-	lrg_entity3d_get_world_rotation (self->car, q);
+	if (!lrg_person_component_get_bone_position (self->person, "chest", chest) || !lrg_person_component_get_bone_position (self->person, "neck", neck)
+	    || !lrg_person_component_get_bone_position (self->person, "upper_arm.L", left) || !lrg_person_component_get_bone_position (self->person, "upper_arm.R", right))
+		return FALSE;
+	for (k = 0; k < 3; k++)
+	{
+		up[k] = neck[k] - chest[k];
+		side[k] = right[k] - left[k];
+	}
+	size = MAX (sqrtf (up[0] * up[0] + up[1] * up[1] + up[2] * up[2]), 1e-4f);
+	for (k = 0; k < 3; k++)
+		up[k] /= size;
+	size = MAX (sqrtf (side[0] * side[0] + side[1] * side[1] + side[2] * side[2]), 1e-4f);
+	for (k = 0; k < 3; k++)
+		side[k] /= size;
+	/* behind them is their right hand side turned about what is up */
+	back[0] = side[1] * up[2] - side[2] * up[1];
+	back[1] = side[2] * up[0] - side[0] * up[2];
+	back[2] = side[0] * up[1] - side[1] * up[0];
+	memset (out, 0, 16 * sizeof *out);
+	out[15] = 1.0f;
+	for (k = 0; k < 3; k++)
+	{
+		/* the muzzle looks along -Z of a gun, and leans to the right shoulder; its sights look away */
+		const gfloat muzzle = 0.985f * up[k] + 0.17f * side[k];
+		const gfloat across = 0.985f * side[k] - 0.17f * up[k];
+
+		out[k] = -back[k];
+		out[4 + k] = across;
+		out[8 + k] = -muzzle;
+		out[12 + k] = chest[k] + 0.215f * side[k] + 0.155f * back[k] - 0.02f * up[k];
+	}
+	return TRUE;
+}
+
+/* How a matrix without scale is turned. */
+static void
+find_turn(
+	const gfloat *m,
+	gfloat       *q
+){
+	const gfloat sum = m[0] + m[5] + m[10];
+	gfloat       s;
+
+	if (sum > 0.0f)
+	{
+		s = 2.0f * sqrtf (sum + 1.0f);
+		q[0] = (m[6] - m[9]) / s;
+		q[1] = (m[8] - m[2]) / s;
+		q[2] = (m[1] - m[4]) / s;
+		q[3] = 0.25f * s;
+	}
+	else
+	{
+		const guint i = m[5] > m[0] ? (m[10] > m[5] ? 2u : 1u) : (m[10] > m[0] ? 2u : 0u);
+		const guint k = (i + 1u) % 3u;
+		const guint l = (i + 2u) % 3u;
+
+		s = 2.0f * sqrtf (MAX (m[5u * i] - m[5u * k] - m[5u * l] + 1.0f, 1e-6f));
+		q[i] = 0.25f * s;
+		q[3] = (m[4u * k + l] - m[4u * l + k]) / s;
+		q[k] = (m[4u * i + k] + m[4u * k + i]) / s;
+		q[l] = (m[4u * i + l] + m[4u * l + i]) / s;
+	}
+	lrg_math3d_quat_normalize (q, q);
+}
+
+/* Carries a gun that is not in the hands, and brings it there and back. */
+static void
+carry_slung(
+	LcyActor *self,
+	gfloat    delta
+){
+	LrgFirearmComponent *gun = lcy_actor_get_gun (self);
+	LrgEntity3D         *entity;
+	gfloat               hangs[16];
+	gfloat               from[4];
+	gfloat               to[4];
+	gfloat               part;
+	guint                k;
+
+	if (gun == NULL)
+		return;
+	entity = lrg_component_get_entity (LRG_COMPONENT (gun));
+	/* in a seat it lies somewhere behind them */
+	lrg_entity3d_set_visible (entity, self->ride != RIDE_RIDES && self->ride != RIDE_SHUTS && self->ride != RIDE_UNLOCKS
+	                                  && !(self->ride == RIDE_SITS_DOWN && self->ride_time > 0.6f * SEAT_TAKES) && !(self->ride == RIDE_GETS_UP && self->ride_time < 0.4f * SEAT_TAKES));
+	self->slung = CLAMP (self->slung + (self->slings ? delta : -4.0f * delta) / SLING_TAKES, 0.0f, 1.0f);
+	if (!self->slings || !find_sling (self, hangs))
+		return;
+	part = self->slung * self->slung * (3.0f - 2.0f * self->slung);
+	if (part < 1.0f)
+	{
+		gfloat place[3];
+
+		find_turn (self->held, from);
+		find_turn (hangs, to);
+		lrg_math3d_quat_slerp (from, to, part, to);
+		for (k = 0; k < 3; k++)
+			place[k] = self->held[12 + k] + part * (hangs[12 + k] - self->held[12 + k]);
+		/* over the shoulder, and not through it */
+		place[1] += 0.20f * sinf ((gfloat)G_PI * part);
+		lrg_math3d_quat_to_matrix (to, hangs);
+		memcpy (hangs + 12, place, sizeof place);
+	}
+	lrg_entity3d_set_world_matrix (entity, hangs);
+}
+
+static LrgEntity3D *
+find_part(
+	LcyActor    *self,
+	const gchar *name
+){
+	return lrg_entity3d_find_child (self->car, name, TRUE);
+}
+
+static LrgEntity3D *
+find_car_door(
+	LcyActor *self
+){
+	return find_part (self, self->side_of_car > 0.0f ? "door-right" : "door-left");
+}
+
+static void
+swing_door(
+	LcyActor *self,
+	gdouble   how_far
+){
+	LrgComponent *motor = lrg_entity3d_get_component (self->car, LRG_TYPE_MOTOR_VEHICLE_COMPONENT);
+
+	if (motor != NULL)
+		(void)lrg_motor_vehicle_component_open_door (LRG_MOTOR_VEHICLE_COMPONENT (motor), self->side_of_car > 0.0f ? "door-right" : "door-left", how_far);
+	g_signal_emit (self, signals[SIGNAL_DOOR], 0, how_far > 0.5);
+}
+
+/* The hand of the side of the hinge goes to a handle, and along with it; without one it comes back. */
+static void
+hold_handle(
+	LcyActor *self,
+	gint      inside,
+	gfloat    seconds
+){
+	LrgEntity3D *door = inside >= 0 ? find_car_door (self) : NULL;
+	const gchar *hand = self->side_of_car > 0.0f ? "hand.R" : "hand.L";
+	gfloat       m[16];
+	gfloat       hinge[3];
+	gfloat       at[3];
+	guint        k;
+	guint        kind;
+
+	if (door == NULL)
+	{
+		(void)lrg_person_component_reach (self->person, hand, NULL, seconds);
+		return;
+	}
+	lrg_entity3d_get_position (door, hinge);
+	kind = fabsf (hinge[0] - handles[0].hinge) < fabsf (hinge[0] - handles[1].hinge) ? 0 : 1;
+	lrg_entity3d_get_world_matrix (door, m);
+	for (k = 0; k < 3; k++)
+	{
+		const gfloat *place = inside > 0 ? handles[kind].inside : handles[kind].outside;
+
+		at[k] = m[12 + k] + m[k] * place[0] + m[4 + k] * place[1] - m[8 + k] * place[2] * self->side_of_car;
+	}
+	(void)lrg_person_component_reach (self->person, hand, at, seconds);
+}
+
+/* A place on the ground beside the car: @along ahead of its seat, @aside out from the door. */
+static gfloat
+find_beside(
+	LcyActor *self,
+	gfloat    along,
+	gfloat    aside,
+	gfloat   *out
+){
+	LrgEntity3D *door = find_car_door (self);
+	LrgEntity3D *seat = find_part (self, self->seat != NULL ? self->seat : "driver");
+	gfloat       m[16];
+	gfloat       size;
+	gfloat       ahead[2];
+	gfloat       x = -0.1f;
+	gfloat       z = 0.95f;
+	gfloat       at[3];
+
+	lrg_entity3d_get_world_matrix (self->car, m);
 	/* only the way it looks counts: it may stand on a slope */
-	ahead = atan2f (-2.0f * (q[0] * q[2] - q[3] * q[1]), 1.0f - 2.0f * (q[1] * q[1] + q[2] * q[2]));
-	out[0] = at[0] + 0.35f * cosf (ahead) + 1.62f * self->side_of_car * sinf (ahead);
-	out[1] = at[1] + 0.4f;
-	out[2] = at[2] - 0.35f * sinf (ahead) + 1.62f * self->side_of_car * cosf (ahead);
-	*yaw = ahead;
+	size = MAX (hypotf (m[0], m[2]), 1e-4f);
+	ahead[0] = m[0] / size;
+	ahead[1] = m[2] / size;
+	if (seat != NULL)
+	{
+		lrg_entity3d_get_position (seat, at);
+		x = at[0];
+	}
+	if (door != NULL)
+	{
+		lrg_entity3d_get_position (door, at);
+		z = fabsf (at[2]);
+	}
+	x += along;
+	z = (z + aside) * self->side_of_car;
+	out[0] = m[12] + ahead[0] * x - ahead[1] * z;
+	out[1] = self->at[1];
+	out[2] = m[14] + ahead[1] * x + ahead[0] * z;
+	return atan2f (-ahead[1], ahead[0]);
+}
+
+/* Which way to walk to get beside the door, round the car when it is on its other side. */
+static gfloat
+head_for_door(
+	LcyActor *self,
+	gfloat   *wish
+){
+	gfloat m[16];
+	gfloat to[3];
+	gfloat ahead[2];
+	gfloat here[2];
+	gfloat size;
+	gfloat far;
+
+	(void)find_beside (self, -0.52f, 0.52f, to);
+	far = hypotf (to[0] - self->at[0], to[2] - self->at[2]);
+	lrg_entity3d_get_world_matrix (self->car, m);
+	size = MAX (hypotf (m[0], m[2]), 1e-4f);
+	ahead[0] = m[0] / size;
+	ahead[1] = m[2] / size;
+	here[0] = (self->at[0] - m[12]) * ahead[0] + (self->at[2] - m[14]) * ahead[1];
+	here[1] = (self->at[2] - m[14]) * ahead[0] - (self->at[0] - m[12]) * ahead[1];
+	if (here[1] * self->side_of_car < 1.15f)
+	{
+		const gfloat end = here[0] < 0.0f ? -3.9f : 3.3f;
+		const gfloat x = end;
+		/* along the side they are on, and then across before it or behind it */
+		const gfloat z = fabsf (here[0]) < fabsf (end) - 0.3f ? (here[1] < 0.0f ? MIN (here[1], -1.55f) : MAX (here[1], 1.55f)) : 1.6f * self->side_of_car;
+
+		to[0] = m[12] + ahead[0] * x - ahead[1] * z;
+		to[2] = m[14] + ahead[1] * x + ahead[0] * z;
+	}
+	size = MAX (hypotf (to[0] - self->at[0], to[2] - self->at[2]), 1e-3f);
+	wish[0] = (to[0] - self->at[0]) / size;
+	wish[1] = (to[2] - self->at[2]) / size;
+	return far;
+}
+
+static void
+walk(
+	LcyActor     *self,
+	const gfloat *wish,
+	gfloat        delta
+);
+
+static void
+face(
+	LcyActor *self,
+	gfloat    yaw,
+	gfloat    delta
+){
+	const gfloat turn = remainderf (yaw - self->yaw, 2.0f * (gfloat)G_PI);
+
+	self->yaw += CLAMP (turn * 7.0f * delta, -TURNS * delta, TURNS * delta);
+}
+
+/* Walks there, and returns whether they are there. */
+static gboolean
+step_to(
+	LcyActor     *self,
+	const gfloat *to,
+	gfloat        pace,
+	gfloat        delta
+){
+	const gfloat far = hypotf (to[0] - self->at[0], to[2] - self->at[2]);
+	gfloat       wish[2] = { 0.0f, 0.0f };
+
+	if (far > 0.06f)
+	{
+		const gfloat speed = MIN (pace, 0.35f + 3.5f * far);
+
+		wish[0] = speed * (to[0] - self->at[0]) / far;
+		wish[1] = speed * (to[2] - self->at[2]) / far;
+	}
+	walk (self, wish, delta);
+	return far <= 0.10f;
+}
+
+static void
+next_ride(
+	LcyActor  *self,
+	RideStage  stage
+){
+	self->ride = stage;
+	self->ride_time = 0.0f;
+}
+
+static void
+take_seat(
+	LcyActor *self,
+	gfloat    seconds
+){
+	g_autofree gchar *path = NULL;
+
+	path = self->seat != NULL ? g_strdup_printf ("%s/%s", lrg_entity3d_get_name (self->car), self->seat) : g_strdup (lrg_entity3d_get_name (self->car));
+	tell_graph (self, "left", self->side_of_car < 0.0f, &self->left);
+	g_object_set (self->person, "seat-time", seconds, self->seat != NULL ? "seat" : "drives", path, NULL);
+}
+
+/* One step of getting in or out.  Returns FALSE when there is nothing of that to do any more. */
+static gboolean
+go_on_riding(
+	LcyActor *self,
+	gfloat    delta
+){
+	const gfloat axis[3] = { 0.0f, 1.0f, 0.0f };
+	gfloat       to[3];
+	gfloat       wish[2];
+	gfloat       q[4];
+	gfloat       yaw;
+
+	if (self->ride == RIDE_NONE)
+		return FALSE;
+	self->ride_time += delta;
+	/* towards the car from beside it */
+	yaw = find_beside (self, DOOR_AHEAD, DOOR_ASIDE, to);
+	switch (self->ride)
+	{
+	case RIDE_COMES:
+	{
+		const gfloat far = head_for_door (self, wish);
+		const gfloat pace = MIN (far > 3.5f ? 2.4f : 1.7f, 0.35f + 3.0f * far);
+
+		wish[0] *= pace;
+		wish[1] *= pace;
+		if (far < 0.09f)
+			wish[0] = wish[1] = 0.0f;
+		walk (self, wish, delta);
+		if (far > 0.5f)
+			face (self, atan2f (-self->way[1], self->way[0]), delta);
+		else
+			face (self, yaw + 1.05f * self->side_of_car, delta);
+		if (far < 0.12f || self->ride_time > 14.0f)
+			next_ride (self, RIDE_OPENS);
+		break;
+	}
+	case RIDE_OPENS:
+		wish[0] = wish[1] = 0.0f;
+		walk (self, wish, delta);
+		face (self, yaw + 1.05f * self->side_of_car, delta);
+		if (self->ride_time > 0.12f)
+			hold_handle (self, 0, HAND_TAKES);
+		if (self->ride_time - delta <= 0.50f && self->ride_time > 0.50f)
+			swing_door (self, 1.0);
+		if (self->ride_time > 0.50f + DOOR_TAKES)
+		{
+			hold_handle (self, -1, 0.35f);
+			next_ride (self, RIDE_PASSES);
+		}
+		break;
+	case RIDE_PASSES:
+		face (self, yaw, delta);
+		if (step_to (self, to, 1.2f, delta) || self->ride_time > 1.6f)
+		{
+			take_seat (self, SEAT_TAKES);
+			next_ride (self, RIDE_SITS_DOWN);
+		}
+		break;
+	case RIDE_SITS_DOWN:
+		face (self, yaw, delta);
+		if (self->ride_time > SEAT_TAKES)
+			next_ride (self, RIDE_SHUTS);
+		break;
+	case RIDE_SHUTS:
+		hold_handle (self, 1, HAND_TAKES);
+		if (self->ride_time - delta <= 0.36f && self->ride_time > 0.36f)
+			swing_door (self, 0.0);
+		if (self->ride_time > 0.36f + 0.8f)
+		{
+			hold_handle (self, -1, 0.4f);
+			next_ride (self, RIDE_RIDES);
+		}
+		break;
+	case RIDE_RIDES:
+		lrg_entity3d_get_world_position (self->car, self->at);
+		return TRUE;
+	case RIDE_UNLOCKS:
+		hold_handle (self, 1, HAND_TAKES);
+		if (self->ride_time - delta <= 0.34f && self->ride_time > 0.34f)
+			swing_door (self, 1.0);
+		if (self->ride_time > 0.34f + 0.55f)
+		{
+			hold_handle (self, -1, 0.3f);
+			/* the ground beside the sill is where they will stand */
+			lrg_entity3d_get_world_position (self->car, self->at);
+			(void)find_beside (self, DOOR_AHEAD, DOOR_ASIDE, self->at);
+			self->at[1] += 0.4f;
+			lcy_actor_place (self, self->at, yaw);
+			self->grounded = FALSE;
+			g_object_set (self->person, "seat-time", SEAT_TAKES, "seat", NULL, "drives", NULL, NULL);
+			next_ride (self, RIDE_GETS_UP);
+		}
+		else
+			return TRUE;
+		break;
+	case RIDE_GETS_UP:
+		wish[0] = wish[1] = 0.0f;
+		walk (self, wish, delta);
+		if (self->ride_time > SEAT_TAKES + 0.05f)
+			next_ride (self, RIDE_STEPS_BACK);
+		break;
+	case RIDE_STEPS_BACK:
+		(void)find_beside (self, -0.52f, 0.66f, to);
+		face (self, yaw + 0.75f * self->side_of_car, delta);
+		if (self->hurries || step_to (self, to, 1.5f, delta) || self->ride_time > 1.5f)
+			next_ride (self, RIDE_LEAVES);
+		break;
+	case RIDE_LEAVES:
+	default:
+		wish[0] = wish[1] = 0.0f;
+		walk (self, wish, delta);
+		if (!self->hurries)
+		{
+			face (self, yaw + 0.75f * self->side_of_car, delta);
+			hold_handle (self, 0, 0.25f);
+			if (self->ride_time - delta <= 0.26f && self->ride_time > 0.26f)
+				swing_door (self, 0.0);
+		}
+		if (self->hurries || self->ride_time > 0.26f + 0.55f)
+		{
+			hold_handle (self, -1, 0.35f);
+			g_clear_object (&self->car);
+			next_ride (self, RIDE_NONE);
+			sling_gun (self, FALSE);
+		}
+		break;
+	}
+	lrg_math3d_quat_from_axis_angle (axis, self->yaw, q);
+	lrg_entity3d_set_world_position (self->entity, self->at);
+	lrg_entity3d_set_world_rotation (self->entity, q);
+	return TRUE;
 }
 
 void
 lcy_actor_ride(
-	LcyActor    *self,
-	LrgEntity3D *car,
-	const gchar *seat
+	LcyActor     *self,
+	LrgEntity3D  *car,
+	const gchar  *seat,
+	LcyRideManner manner
 ){
 	g_return_if_fail (LCY_IS_ACTOR (self));
 
-	if (self->down || car == self->car)
+	if (self->down || (car != NULL && car == self->car))
 		return;
+	self->hurries = manner == LCY_RIDE_HURRIES;
 	if (car != NULL)
 	{
-		g_autofree gchar *path = NULL;
-
 		(void)g_set_object (&self->car, car);
+		g_free (self->seat);
+		self->seat = g_strdup (seat);
 		self->side_of_car = seat != NULL ? 1.0f : -1.0f;
-		path = seat != NULL ? g_strdup_printf ("%s/%s", lrg_entity3d_get_name (car), seat) : g_strdup (lrg_entity3d_get_name (car));
-		g_object_set (self->person, seat != NULL ? "seat" : "drives", path, "seat-time", 1.4f, NULL);
-		self->gets_out = 0.0f;
-		show_gun (self, FALSE);
+		sling_gun (self, TRUE);
+		if (manner == LCY_RIDE_AT_ONCE || find_car_door (self) == NULL)
+		{
+			take_seat (self, manner == LCY_RIDE_AT_ONCE ? 0.0f : SEAT_TAKES);
+			self->slung = 1.0f;
+			next_ride (self, RIDE_RIDES);
+		}
+		else
+			next_ride (self, RIDE_COMES);
 		return;
 	}
-	find_door (self, self->at, &self->yaw);
-	lcy_actor_place (self, self->at, self->yaw);
-	g_object_set (self->person, "seat", NULL, "drives", NULL, NULL);
-	g_clear_object (&self->car);
-	self->grounded = FALSE;
-	self->gets_out = 1.7f;
+	if (self->car == NULL)
+		return;
+	/* who is not in yet stays outside */
+	if (self->ride == RIDE_COMES || self->ride == RIDE_OPENS || self->ride == RIDE_PASSES)
+	{
+		hold_handle (self, -1, 0.3f);
+		next_ride (self, RIDE_LEAVES);
+		return;
+	}
+	next_ride (self, RIDE_UNLOCKS);
+}
+
+gboolean
+lcy_actor_is_seated(
+	LcyActor *self
+){
+	g_return_val_if_fail (LCY_IS_ACTOR (self), FALSE);
+
+	return self->ride == RIDE_RIDES;
 }
 
 void
@@ -547,39 +1066,15 @@ lcy_actor_touch(
 	memcpy (self->tip, at, sizeof self->tip);
 }
 
-/* The engine puts a palm somewhere; where the fingertip is then hangs on the hand.  So the
- * palm is moved by what the tip is off, step by step. */
+/* The engine puts a fingertip somewhere; it goes into what the body stands before. */
 static void
 guide_finger(
 	LcyActor *self
 ){
-	gfloat last[3];
-	gfloat joint[3];
-	gfloat off;
-	gfloat size;
-	guint  i;
+	const gfloat toward[3] = { cosf (self->yaw), 0.0f, -sinf (self->yaw) };
 
-	if (!self->touches)
-		return;
-	if (!self->reached)
-	{
-		/* a hand's length before it, to begin with */
-		self->palm[0] = self->tip[0] - 0.17f * cosf (self->yaw);
-		self->palm[1] = self->tip[1] - 0.02f;
-		self->palm[2] = self->tip[2] + 0.17f * sinf (self->yaw);
-		self->reached = lrg_person_component_reach (self->person, "hand.R", self->palm, 0.45f);
-		return;
-	}
-	if (!lrg_person_component_get_bone_position (self->person, "index3.R", last) || !lrg_person_component_get_bone_position (self->person, "index2.R", joint))
-		return;
-	size = MAX (sqrtf ((last[0] - joint[0]) * (last[0] - joint[0]) + (last[1] - joint[1]) * (last[1] - joint[1]) + (last[2] - joint[2]) * (last[2] - joint[2])), 1e-4f);
-	for (i = 0; i < 3; i++)
-	{
-		/* the bone ends at a joint; the tip is 24 mm beyond it */
-		off = self->tip[i] - (last[i] + 0.024f * (last[i] - joint[i]) / size);
-		self->palm[i] += 0.22f * CLAMP (off, -0.08f, 0.08f);
-	}
-	(void)lrg_person_component_reach (self->person, "hand.R", self->palm, 0.0f);
+	if (self->touches)
+		self->reached = lrg_person_component_press (self->person, "hand.R", self->tip, toward, 0.45f);
 }
 
 /* Where the feet get to in a step. */
@@ -652,20 +1147,13 @@ lcy_actor_step(
 
 	if (self->down)
 		return;
-	if (self->car != NULL)
+	carry_slung (self, delta);
+	if (go_on_riding (self, delta))
 	{
 		carry_light (self, intent);
-		lrg_entity3d_get_world_position (self->car, self->at);
 		return;
 	}
 	memcpy (wish, intent->move, sizeof wish);
-	if (self->gets_out > 0.0f)
-	{
-		self->gets_out -= delta;
-		wish[0] = wish[1] = 0.0f;
-		if (self->gets_out <= 0.0f)
-			show_gun (self, TRUE);
-	}
 	/* hands first: a grab takes its time, and a hit ends it */
 	if (self->reels > 0.0f)
 	{
@@ -724,14 +1212,14 @@ lcy_actor_step(
 
 	/* the gun goes up before the finger pulls, and not in a run or with full hands */
 	gun = lcy_actor_get_gun (self);
-	if (gun == NULL || self->gets_out > 0.0f)
+	if (gun == NULL)
 		return;
 	/* who searches or types has no hand for it */
 	if ((intent->searches || intent->points || self->touches) != self->stowed)
 	{
 		self->stowed = !self->stowed;
 		lrg_firearm_component_set_trigger (gun, FALSE);
-		show_gun (self, !self->stowed);
+		sling_gun (self, self->stowed);
 	}
 	if (self->stowed)
 		return;

@@ -10,6 +10,7 @@
 #include <graylib.h>
 
 #include "lcy-noise.h"
+#include "lcy-voice.h"
 #include "lcy-session.h"
 
 G_BEGIN_DECLS
@@ -156,6 +157,29 @@ lcy_stage_play(
 	const gchar  *name,
 	LcyNoiseKind  kind,
 	const gfloat *at
+);
+
+/**
+ * lcy_stage_say:
+ * @self: a stage
+ * @who: an entity of the level; somebody else is heard all the same
+ * @says: what they say, for how the mouth moves
+ * @voice: (nullable): the sound of it; without one only the mouth moves
+ * @mood: how they say it
+ * @radio: whether it comes out of a radio beside whoever listens
+ * @seconds: how long the mouth moves
+ *
+ * Somebody talks.  What they said before ends.
+ */
+void
+lcy_stage_say(
+	LcyStage    *self,
+	const gchar *who,
+	const gchar *says,
+	LcyVoice    *voice,
+	LcyMood      mood,
+	gboolean     radio,
+	gdouble      seconds
 );
 
 /**

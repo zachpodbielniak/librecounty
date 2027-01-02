@@ -7,4 +7,7 @@ name: keypad
 base_color: [1, 1, 1, 1]
 metallic: 0
 roughness: 0.6
-textures: {albedo: keypad.png}
+# lit from behind, as far as light comes through what is printed
+emission_color: [0.75, 0.9, 1.0]
+emission_strength: 0.35
+textures: {albedo: keypad.png, emission: keypad.png}

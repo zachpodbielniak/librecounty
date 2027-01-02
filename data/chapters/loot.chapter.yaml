@@ -3,7 +3,7 @@
 # Copyright 2027 Zach Podbielniak
 # SPDX-License-Identifier: AGPL-3.0-or-later
 level: levels/station-night.rlevel
-length: 86
+length: 89
 ears: Survivor
 people:
   - {name: Survivor, faction: wayfarers, mind: led}
@@ -21,9 +21,9 @@ cues:
   - {at: 63, order: Survivor, go: [[-4.6, 5.4]], pace: 1.3, look: [-1.5, 1.5, 5.2], light: true}
   - {at: 62, order: Mara, go: [[-1.9, 5.2]], look: [-4.6, 1.5, 5.4], light: true}
   - {at: 62, order: Joss, go: [[-3.0, 3.6]], pace: 2.0, look: [-3.6, 1.4, 5.4], light: true}
-  - {at: 78, ride: Survivor, car: Truck}
-  - {at: 79, lamps: Truck.light-bar, to: true}
-  - {at: 79.5, lamps: Truck.pod-, to: true}
+  - {at: 75.4, ride: Survivor, car: Truck}
+  - {at: 82.6, lamps: Truck.light-bar, to: true}
+  - {at: 83.1, lamps: Truck.pod-, to: true}
   - {at: 0, tires: Truck, kpa: 95}
   - {at: 0, set: Truck.motor-vehicle3d.tires-bulge, to: 2}
   - {at: 0, set: Truck.motor-vehicle3d.lights, to: low}
@@ -50,8 +50,9 @@ cameras:
   - {from: 55, kind: beside, of: Truck, eye: [3.6, 0.5, -3.0], to: [1.9, 0.42, -0.9], fov: 34}
   - {from: 64, kind: fixed, eye: [-6.4, 1.8, 3.4], to: [-3.0, 1.3, 5.3], fov: 50}
   - {from: 71, kind: fixed, eye: [-1.0, 1.7, 6.6], of: Survivor, to: [0, 1.45, 0], looks: true, fov: 42}
-  - {from: 77, kind: beside, of: Truck, eye: [8.5, 1.1, 3.4], to: [0, 1.2, 0], fov: 46}
+  - {from: 76.4, kind: beside, of: Truck, eye: [-3.4, 1.6, -4.3], to: [0.2, 1.05, -0.9], fov: 50}
+  - {from: 82.2, kind: beside, of: Truck, eye: [8.5, 1.1, 3.4], to: [0, 1.2, 0], fov: 46}
 lines:
-  - {from: 65, until: 68.6, who: Survivor, says: "There was a note. Four numbers, and a farm drawn under it."}
-  - {from: 69.2, until: 71.4, who: Joss, says: "Somebody's alarm code."}
-  - {from: 72.2, until: 75.6, who: Mara, says: "Nobody locks an empty house. We go tonight."}
+  - {from: 65, until: 68.6, who: Survivor, says: "There was a note. Four numbers, and a farm drawn under it.", mood: calm}
+  - {from: 69.2, until: 71.4, who: Joss, says: "Somebody's alarm code.", mood: low}
+  - {from: 72.2, until: 75.6, who: Mara, says: "Nobody locks an empty house. We go tonight.", mood: calm}

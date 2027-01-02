@@ -18,6 +18,8 @@ usage () {
 	echo '  -h, --help      this'
 	echo '  --license       AGPL-3.0-or-later'
 	echo
+	echo 'JOBS=3 makes three chapters at a time.'
+	echo
 	echo 'example: a quick one'
 	echo '  tools/film.sh 960 540'
 }
@@ -35,15 +37,38 @@ program="${LIBRECOUNTY:-build/release/librecounty}"
 parts="films/parts-${height}"
 mkdir -p "${parts}"
 list="${parts}/list.txt"
+jobs="${JOBS:-1}"
+
+# one chapter, unless it is there; what is not finished has another name
+make_part () {
+	local chapter="${1}"
+	local part="${parts}/${chapter}.mp4"
+
+	[[ -s "${part}" ]] && return 0
+	echo "${chapter} ..."
+	"${program}" --chapter "${chapter}" --film "${parts}/new-${chapter}.mp4" --width "${width}" --height "${height}" 2> "${parts}/${chapter}.log"
+	mv "${parts}/new-${chapter}.mp4" "${part}"
+}
+
+for chapter in "${chapters[@]}"
+do
+	while (( $(jobs -rp | wc -l) >= jobs ))
+	do
+		wait -n
+	done
+	make_part "${chapter}" &
+done
+while (( $(jobs -rp | wc -l) > 0 ))
+do
+	wait -n
+done
 : > "${list}"
 for chapter in "${chapters[@]}"
 do
-	part="${parts}/${chapter}.mp4"
-	if [[ ! -s "${part}" ]]
+	if [[ ! -s "${parts}/${chapter}.mp4" ]]
 	then
-		echo "${chapter} ..."
-		"${program}" --chapter "${chapter}" --film "${parts}/new.mp4" --width "${width}" --height "${height}" 2> "${parts}/${chapter}.log"
-		mv "${parts}/new.mp4" "${part}"
+		echo "${chapter} was not made, see ${parts}/${chapter}.log" >&2
+		exit 1
 	fi
 	echo "file '${chapter}.mp4'" >> "${list}"
 done

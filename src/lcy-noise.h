@@ -23,7 +23,9 @@ G_DECLARE_FINAL_TYPE (LcyNoise, lcy_noise, LCY, NOISE, GObject)
  * @LCY_NOISE_REFUSED: a wrong code; over by itself
  * @LCY_NOISE_ACCEPTED: the right one; over by itself
  * @LCY_NOISE_COMPRESSOR: a small piston that fills tires
- * @LCY_NOISE_SNAP: green wood breaks; over by itself
+ * @LCY_NOISE_SNAP: wood breaks; over by itself
+ * @LCY_NOISE_LATCH: the door of a car is opened; over by itself
+ * @LCY_NOISE_SLAM: it swings shut, for half a second, and falls into its lock; over by itself
  *
  * What makes a sound.
  */
@@ -36,7 +38,9 @@ typedef enum
 	LCY_NOISE_REFUSED,
 	LCY_NOISE_ACCEPTED,
 	LCY_NOISE_COMPRESSOR,
-	LCY_NOISE_SNAP
+	LCY_NOISE_SNAP,
+	LCY_NOISE_LATCH,
+	LCY_NOISE_SLAM
 } LcyNoiseKind;
 
 /**

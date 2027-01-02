@@ -167,19 +167,47 @@ lcy_actor_is_blocked(
 );
 
 /**
+ * LcyRideManner:
+ * @LCY_RIDE_CALMLY: by the door, and that is shut afterwards
+ * @LCY_RIDE_HURRIES: the same, but who gets out leaves it open
+ * @LCY_RIDE_AT_ONCE: they have sat there all the time
+ *
+ * How somebody gets in or out of a car.
+ */
+typedef enum
+{
+	LCY_RIDE_CALMLY,
+	LCY_RIDE_HURRIES,
+	LCY_RIDE_AT_ONCE
+} LcyRideManner;
+
+/**
  * lcy_actor_ride:
  * @self: an actor
  * @car: (nullable): a vehicle; %NULL to get out
  * @seat: (nullable): an entity below it to sit on, %NULL to drive it
+ * @manner: how
  *
- * Gets in, or out at the door of that side.  Who rides goes where the car goes, and their
- * gun is put away.
+ * Gets in: walks to the door of that side, opens it, sits down and shuts it.  Or gets out the
+ * same way.  Who rides goes where the car goes, with the gun on the back.
  */
 void
 lcy_actor_ride(
 	LcyActor    *self,
-	LrgEntity3D *car,
-	const gchar *seat
+	LrgEntity3D  *car,
+	const gchar  *seat,
+	LcyRideManner manner
+);
+
+/**
+ * lcy_actor_is_seated:
+ * @self: an actor
+ *
+ * Returns: whether they sit in a car with its door shut, and not on their way in or out
+ */
+gboolean
+lcy_actor_is_seated(
+	LcyActor *self
 );
 
 /**

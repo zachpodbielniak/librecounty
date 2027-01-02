@@ -303,7 +303,7 @@ static void
 test_noises(
 	void
 ){
-	static const gdouble ends[] = { 0.0, 0.0, 0.0, 0.09, 0.75, 0.36, 0.0, 0.40 };
+	static const gdouble ends[] = { 0.0, 0.0, 0.0, 0.09, 0.75, 0.36, 0.0, 0.40, 0.75, 0.95 };
 	g_autofree gfloat   *out = NULL;
 	guint                kind;
 
@@ -329,6 +329,89 @@ test_noises(
 	}
 }
 
+/* The first step of a chapter shows no car that falls, and nobody beside one who drives it. */
+static void
+test_at_rest(
+	void
+){
+	static const struct { const gchar *chapter; const gchar *who; const gchar *car; } begins[] = {
+		{ "station", "Survivor", "Truck" }, { "night", "Mara", "Lead" }, { "raid", "Reaver2", "Raider1" }, { "lake", NULL, "Truck" }
+	};
+	guint i;
+
+	for (i = 0; i < G_N_ELEMENTS (begins); i++)
+	{
+		g_autoptr(LcyStage) stage = play (begins[i].chapter, 0.1);
+		LrgEntity3D        *car = lrg_world3d_find_by_name (lcy_stage_get_world (stage), begins[i].car);
+		gfloat              before[3];
+		gfloat              after[3];
+
+		lrg_entity3d_get_world_position (car, before);
+		lrg_world3d_step (lcy_stage_get_world (stage), LCY_STEP);
+		lrg_entity3d_get_world_position (car, after);
+		g_test_message ("%s: %s moves up and down with %.3f m/s", begins[i].chapter, begins[i].car, (gdouble)((after[1] - before[1]) / LCY_STEP));
+		g_assert_cmpfloat (ABS (after[1] - before[1]) / LCY_STEP, <, 0.08f);
+		if (begins[i].who != NULL)
+			g_assert_true (lcy_actor_is_seated (lcy_session_get_actor (lcy_stage_get_session (stage), begins[i].who)));
+	}
+}
+
+static gdouble
+get_door(
+	LcyStage    *stage,
+	const gchar *car,
+	const gchar *door
+){
+	LrgComponent *motor = lrg_entity3d_get_component (lrg_world3d_find_by_name (lcy_stage_get_world (stage), car), LRG_TYPE_MOTOR_VEHICLE_COMPONENT);
+
+	return lrg_motor_vehicle_component_get_door (LRG_MOTOR_VEHICLE_COMPONENT (motor), door);
+}
+
+/* Somebody gets in by a door that opens before them and shuts behind them, and out again. */
+static void
+test_doors(
+	void
+){
+	static const gdouble times[] = { 1.5, 5.0, 10.5, 13.5, 19.0 };
+	static const gdouble doors[] = { 0.0, 1.0, 0.0, 1.0, 0.0 };
+	guint                i;
+
+	for (i = 0; i < G_N_ELEMENTS (times); i++)
+	{
+		g_autoptr(LcyStage) stage = play ("doors", times[i]);
+		LcyActor           *actor = lcy_session_get_actor (lcy_stage_get_session (stage), "Survivor");
+
+		g_test_message ("after %.1f s the door is open by %.2f", times[i], get_door (stage, "Truck", "door-left"));
+		g_assert_cmpfloat_with_epsilon (get_door (stage, "Truck", "door-left"), doors[i], 0.05);
+		g_assert_cmpint (lcy_actor_is_seated (actor), ==, i == 2);
+		g_assert_cmpint (lcy_actor_get_car (actor) != NULL, ==, i < 4);
+	}
+}
+
+/* All that is said can be heard, one after the other. */
+static void
+test_voices(
+	void
+){
+	static const gchar *const names[] = { "lake", "station", "loot", "night", "farm", "raid", "bunker" };
+	g_autofree gchar         *data = lcy_data_folder ();
+	guint                     i;
+
+	for (i = 0; i < G_N_ELEMENTS (names); i++)
+	{
+		g_autoptr(LcyChapter) chapter = NULL;
+		g_autoptr(GError)     error = NULL;
+		g_autofree gchar     *file = g_strconcat (names[i], ".chapter.yaml", NULL);
+		g_autofree gchar     *path = g_build_filename (data, "chapters", file, NULL);
+
+		chapter = lcy_chapter_new_from_file (path, &error);
+		g_assert_no_error (error);
+		lcy_chapter_load_voices (chapter);
+		if (!lcy_chapter_check_voices (chapter, &error))
+			g_error ("%s: %s", names[i], error->message);
+	}
+}
+
 int
 main(
 	int    argc,
@@ -341,6 +424,9 @@ main(
 	g_test_add_func ("/story/raid", test_raid);
 	g_test_add_func ("/story/night-and-bunker", test_between);
 	g_test_add_func ("/places/parked", test_parked);
+	g_test_add_func ("/places/at-rest", test_at_rest);
+	g_test_add_func ("/people/doors", test_doors);
+	g_test_add_func ("/people/voices", test_voices);
 	g_test_add_func ("/keypad/codes", test_keypad);
 	g_test_add_func ("/loot/containers", test_containers);
 	g_test_add_func ("/noise/kinds", test_noises);

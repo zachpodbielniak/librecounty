@@ -418,13 +418,13 @@ do_use(
 	switch (self->use)
 	{
 	case USE_GET_OUT:
-		lcy_actor_ride (actor, NULL, NULL);
+		lcy_actor_ride (actor, NULL, NULL, LCY_RIDE_CALMLY);
 		self->yaw = lcy_actor_get_yaw (actor) * 180.0f / (gfloat)G_PI;
 		self->pitch = 0.0f;
 		self->cut = TRUE;
 		break;
 	case USE_GET_IN:
-		lcy_actor_ride (actor, car, NULL);
+		lcy_actor_ride (actor, car, NULL, LCY_RIDE_CALMLY);
 		self->pitch = 0.0f;
 		self->cut = TRUE;
 		break;
@@ -605,7 +605,7 @@ lcy_player_step(
 
 	actor = get_actor (self);
 	car = get_car (self);
-	self->driving = car != NULL && (actor == NULL || lcy_actor_get_car (actor) == car);
+	self->driving = car != NULL && (actor == NULL || (lcy_actor_get_car (actor) == car && lcy_actor_is_seated (actor)));
 	self->glasses = keys->glasses && !self->driving;
 	self->yaw -= keys->turn * (self->glasses ? 0.25f : 1.0f);
 	self->pitch = CLAMP (self->pitch + keys->tilt * (self->glasses ? 0.25f : 1.0f), -65.0f, 60.0f);

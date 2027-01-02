@@ -76,7 +76,43 @@ It needs =python3-numpy= and =python3-pillow=. The game needs neither.
 
 =levels/people.rlevel= has all of them in a row, =--chapter yard= a fight to try things in.
 
+** Guns, and arms around what they wear
+
+=shooter3d= holds the gun. Arms bring it 37 degrees to either side and no further: for what is beside or behind them a body turns first, and the gun comes along. One that nobody aims is carried before the chest, the butt in front of the right shoulder and the muzzle down to the left, so it hangs on the body and not on what was aimed at last.
+
+Who needs their hands slings it: on the back, or beside the pack. That is where it is while somebody searches, types or rides.
+
+** Into a car and out of it
+
+=ride= in a chapter, and E for who plays, is a way of several steps (=RideStage= in =src/lcy-actor.c=):
+
+1. To the handle, round the car when they stand on its other side.
+2. A hand goes to the handle, the door opens, and the hand goes with it.
+3. Round the edge of the door, one foot in, then the other, and back into the seat.
+4. The door is pulled shut from within.
+
+Out of it is the same the other way about, in 4 s. =hurried: true= leaves the door open. Who rides =at: 0= has sat there all the time. The clips =get_in_left= and its three sisters are those of the engine, mirrored for the other side and with feet that clear the sill of a tall car.
+
+** Voices
+
+Every line of a chapter is spoken. =make voices= reads the lines and writes =data/voices/WHO/WORDS.ogg= for what has no recording yet:
+
+1. Kokoro (Apache 2.0) reads a text as one of its made-up speakers: that is the voice of somebody. Nobody real is copied.
+2. Chatterbox (MIT) acts the line in that voice, as calm or as upset as =mood= says.
+3. Whisper (MIT) writes down what it hears. A take that misses a word, drags or hurries is made again.
+
+In the game a line comes out of a mouth, goes through the air of the level, and is dull for ears that ring. =radio: true= has it come out of a small loudspeaker beside whoever listens: 350 to 2900 Hz, overdriven, with a hiss before and after. Mouths move with it.
+
+| =mood= | |
+|--------+-|
+| =low= | under their breath |
+| =calm= | as people talk, also without the key |
+| =tense= | louder than they want to |
+| =shout= | over gunfire |
+
+To change a line, change it in the chapter and run =make voices= again. It needs =uv=, Python 3.11 and some 5 GB for models below =build/=.
+
 ** Limits
 
 - Nobody finds a way: they go straight, along trails, and sideways along what is in between.
-- Somebody who walks backwards slides, there is no clip for it.
+- A backpack goes through the pillar of a door when somebody gets in with it.

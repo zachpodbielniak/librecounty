@@ -28,9 +28,15 @@ cameras:
   # through the shallows, from the shore
   - {from: 18.8, kind: fixed, eye: [13, 0.95, -7.5], of: Truck, to: [0, 1.0, 0], looks: true, fov: 40}
   - {from: 24.5, kind: chase, of: Truck, fov: 48}
+  # into the forest: what hangs over the track gives way, or breaks
+  - {from: 34.6, kind: beside, of: Truck, eye: [0.62, 2.12, 0.0], to: [5, 0.95, 0.25], fov: 74}
+  - {from: 40.2, kind: chase, of: Truck, eye: [-6.9, 3.0, 0.3], fov: 54}
   # past what is left of an airliner
   - {from: 50.5, kind: fixed, eye: [172.5, 9.6, -20.5], of: Truck, to: [0, 1.2, 0], looks: true, fov: 56}
-  - {from: 57.5, kind: chase, of: Truck, fov: 48}
+  - {from: 55.4, kind: chase, of: Truck, eye: [-6.9, 3.0, 0.3], fov: 54}
+  - {from: 64.4, kind: beside, of: Truck, eye: [5.6, 1.75, -0.3], to: [0.8, 1.45, 0], fov: 58}
+  - {from: 69.6, kind: chase, of: Truck, eye: [-6.9, 3.0, 0.3], fov: 54}
 lines:
-  - {from: 4, until: 7.5, who: Mara, says: "Stay in my tracks. The shore is soft after the rain."}
-  - {from: 52, until: 55.5, who: Mara, says: "Two hundred people. Nobody ever came for them."}
+  - {from: 4, until: 7.5, who: Mara, says: "Stay in my tracks. The shore is soft after the rain.", mood: calm, radio: true}
+  - {from: 52, until: 55.5, who: Mara, says: "Two hundred people. Nobody ever came for them.", mood: low, radio: true}
+  - {from: 35.6, until: 38, who: Mara, says: "Nobody has cut this road in years. Push through.", mood: calm, radio: true}

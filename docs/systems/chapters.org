@@ -54,6 +54,14 @@ Each goes on until the next one begins. A change is a cut.
 | =beside= | the same, bolted to =of= |
 | =fixed= | places of the world; with =looks: true= it turns after =of=, and =to= is added to where that is |
 
+=drift= moves a fixed one by so many metres a second, "[x, y, z]". Every fixed camera sways a little, as if somebody held it. One behind a person comes nearer when a wall or a car gets between them.
+
+*** Before it begins
+Cars come to rest on their tires for 2.5 s that nobody sees or hears, and what cues say =at: 0= about tires, lamps, seats and properties is so from the first picture on.
+
+*** Lines
+=from=, =until=, =who= and =says=, and =mood= and =radio= for [[file:people.org][how it is spoken]]. A line stays as long as it is heard.
+
 ** Driving
 
 Keys become an =LcyDriveIntent= (=src/lcy-intent.h=), and =lcy_drive()= works the pedals with it. In the lake chapter the truck follows the lead car by itself until somebody presses a key.
@@ -76,7 +84,7 @@ Keys become an =LcyDriveIntent= (=src/lcy-intent.h=), and =lcy_drive()= works th
 | Cue | |
 |-----+-|
 | =order=, =wake=, =noise= | see [[file:people.org][people]]; an order has =light: true= for a flashlight |
-| =ride= | with =car= somebody gets in, to drive, or on =seat=; without it they get out at the door of that side |
+| =ride= | with =car= somebody gets in, to drive, or on =seat=; without it they get out at the door of that side; =hurried: true= leaves that open. See [[file:people.org][people]] |
 | =air= | with =kpa= and =rate= (kPa a second): a compressor fills the tires of that car |
 | =type= | =on= a keypad: a finger goes to its keys. =keys= says which; without it, the right code |
 | =open=, =close= | a =door3d= of the level |
@@ -94,7 +102,7 @@ Somebody called Sam carries the lights =SamLight= (a spot) and =SamGlow= (a weak
 
 ** Sound
 
-=LcyNoise= works out what the engine has no sound for: snarls, a siren, a keypad, a compressor, wind. Nothing is recorded. They go through the air of the level as shots do: round corners, through doors, with echoes.
+=LcyNoise= works out what the engine has no sound for: snarls, a siren, a keypad, a compressor, wind. Nothing is recorded but what people say. They go through the air of the level as shots do: round corners, through doors, with echoes.
 
 In a level whose =air-sound3d= has =microphone: ear= shots harm the ears of who plays: above 140 dB hearing goes dull for a while and rings at 5.2 kHz. =audio.hearing= and =audio.ringing= of the [[file:config.org][configuration]] turn that down or off; =muffs= among their things keep it away. They are muffs with microphones: up to 82 dB comes through as it is, and a shot does not.
 

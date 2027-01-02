@@ -851,7 +851,7 @@ slow_for_corner(
 		size = MAX (far * hypotf (out[0], out[1]), 1e-4f);
 		through = MAX (order->pace * 0.5f * (1.0f + (in[0] * out[0] + in[1] * out[1]) / size), 1.0f);
 	}
-	return MIN (order->pace, sqrtf (through * through + 2.0f * 7.0f * far));
+	return MIN (order->pace, sqrtf (through * through + 2.0f * 3.4f * far));
 }
 
 static void

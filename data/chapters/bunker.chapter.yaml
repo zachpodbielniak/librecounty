@@ -34,12 +34,12 @@ cameras:
   - {from: 21, kind: fixed, eye: [0.35, 1.85, 1.2], to: [5.5, 0.95, -0.4], fov: 64}
   - {from: 26, kind: fixed, eye: [6.4, 1.75, 1.1], of: Survivor, to: [0, 1.2, 0], looks: true, fov: 50}
   - {from: 31.4, kind: fixed, eye: [2.5, 1.6, -0.9], of: Mara, to: [0, 1.4, 0], looks: true, fov: 46}
-  - {from: 37, kind: fixed, eye: [0.35, 1.85, 1.2], to: [5.5, 0.95, -0.4], fov: 64}
+  - {from: 37, kind: fixed, eye: [1.3, 1.65, 1.0], to: [5.5, 1.05, -0.4], drift: [-0.075, 0.016, 0.014], fov: 62}
 lines:
-  - {from: 17.6, until: 20.6, who: Joss, says: "Somebody thought of everything."}
-  - {from: 21.4, until: 24.4, who: Mara, says: "Everything but coming back for it."}
-  - {from: 26.4, until: 29.6, who: Joss, says: "Water. Beans. A whole wall of it."}
-  - {from: 31.8, until: 34.8, who: Mara, says: "The door holds. Nobody is knocking."}
-  - {from: 38, until: 41, who: Survivor, says: "Then we stay tonight."}
+  - {from: 17.6, until: 20.6, who: Joss, says: "Somebody thought of everything.", mood: calm}
+  - {from: 21.4, until: 24.4, who: Mara, says: "Everything but coming back for it.", mood: low}
+  - {from: 26.4, until: 29.6, who: Joss, says: "There is enough food here for a year.", mood: calm}
+  - {from: 31.8, until: 34.8, who: Mara, says: "The door holds. Nobody is knocking.", mood: low}
+  - {from: 38, until: 41, who: Survivor, says: "Then we stay tonight.", mood: calm}
 cards:
   - {from: 46.5, until: 55.6, title: LIBRECOUNTY, below: "a tech demo on libregnum  -  free software, AGPL-3.0"}

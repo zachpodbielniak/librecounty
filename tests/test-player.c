@@ -170,10 +170,14 @@ test_loot(
 	truck = lrg_motor_vehicle_component_get_vehicle (LRG_MOTOR_VEHICLE_COMPONENT (lrg_entity3d_get_component (lrg_world3d_find_by_name (lcy_stage_get_world (hand.stage), "Truck"),
 	                                                                                                          LRG_TYPE_MOTOR_VEHICLE_COMPONENT)));
 	g_assert_cmpfloat (lrg_tire_get_pressure (lrg_motor_vehicle_get_tire (truck, 1, 1)), >, 235.0);
+	/* to the door, in, and it is shut: nobody drives before that */
 	press_use (&hand, "get in");
+	hold (&hand, 0.5);
+	g_assert_false (lcy_player_is_driving (hand.player));
+	hold (&hand, 14.0);
 	g_assert_true (lcy_player_is_driving (hand.player));
 	press_use (&hand, "get out");
-	hold (&hand, 0.1);
+	hold (&hand, 5.0);
 	g_assert_false (lcy_player_is_driving (hand.player));
 	close_chapter (&hand);
 }

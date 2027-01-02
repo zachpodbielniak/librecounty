@@ -15,6 +15,8 @@
 #include <string.h>
 
 #define TURN (2.0 * G_PI)
+/* seconds that a door swings before it is shut */
+#define SLAMS (0.50)
 
 /* A resonance, as a filter of second order */
 typedef struct
@@ -221,6 +223,28 @@ make(
 		self->low[1] += (self->low[0] - self->low[1]) * 0.05;
 		*out = 1.5 * self->pulse * (self->low[0] - 0.6 * self->low[1]) + (t > 0.10 ? 1.9 * self->low[1] * exp (-22.0 * (t - 0.10)) : 0.0);
 		return t < 0.40;
+	case LCY_NOISE_LATCH:
+		/* the handle, the lock a moment after it, and hinges that want grease */
+		self->low[0] += (draw (self) - self->low[0]) * 0.45;
+		self->low[1] += (self->low[0] - self->low[1]) * 0.08;
+		self->second += TURN * (310.0 + 160.0 * t) / rate;
+		*out = 0.55 * (self->low[0] - self->low[1]) * exp (-160.0 * t)
+		       + (t > 0.085 ? 1.5 * (self->low[0] - 0.4 * self->low[1]) * exp (-75.0 * (t - 0.085)) + 0.5 * sin (TURN * 165.0 * t) * exp (-38.0 * (t - 0.085)) : 0.0)
+		       + 0.045 * sin (self->second + 2.5 * sin (TURN * 31.0 * t)) * MAX (sin (G_PI * CLAMP ((t - 0.2) / 0.5, 0.0, 1.0)), 0.0);
+		return t < 0.75;
+	case LCY_NOISE_SLAM:
+	{
+		/* sheet metal and rubber, the air of the cabin behind it, and the lock */
+		const gdouble since = t - SLAMS;
+
+		self->low[0] += (draw (self) - self->low[0]) * 0.30;
+		self->low[1] += (self->low[0] - self->low[1]) * 0.05;
+		*out = since < 0.0 ? 0.0
+		       : 0.95 * sin (TURN * (74.0 - 22.0 * MIN (since * 6.0, 1.0)) * since) * exp (-15.0 * since)
+		         + 2.6 * self->low[1] * exp (-22.0 * since) + 0.8 * (self->low[0] - self->low[1]) * exp (-95.0 * since)
+		         + (since > 0.021 ? 0.45 * (self->low[0] - self->low[1]) * exp (-120.0 * (since - 0.021)) : 0.0);
+		return since < 0.45;
+	}
 	case LCY_NOISE_COMPRESSOR:
 	default:
 		/* a stroke forty times a second, the motor over it, and the rattle of its feet */
@@ -321,12 +345,14 @@ lcy_noise_get_level(
 	{
 	case LCY_NOISE_WIND:       return 86.0f;
 	case LCY_NOISE_SNARL:      return 97.0f;
-	case LCY_NOISE_SIREN:      return 116.0f;
+	case LCY_NOISE_SIREN:      return 102.0f;
 	case LCY_NOISE_BEEP:       return 84.0f;
 	case LCY_NOISE_REFUSED:    return 88.0f;
 	case LCY_NOISE_ACCEPTED:   return 84.0f;
 	case LCY_NOISE_COMPRESSOR: return 90.0f;
 	case LCY_NOISE_SNAP:       return 108.0f;
+	case LCY_NOISE_LATCH:      return 88.0f;
+	case LCY_NOISE_SLAM:       return 101.0f;
 	default:                   return 80.0f;
 	}
 }

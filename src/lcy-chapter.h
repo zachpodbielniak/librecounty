@@ -263,6 +263,34 @@ lcy_chapter_get_darkness(
 );
 
 /**
+ * lcy_chapter_load_voices:
+ * @self: a chapter
+ *
+ * Reads the recordings of all its lines; lcy_chapter_populate() does it too.  Blocks: for
+ * while a level loads.
+ */
+void
+lcy_chapter_load_voices(
+	LcyChapter *self
+);
+
+/**
+ * lcy_chapter_check_voices:
+ * @self: a chapter that has been populated
+ * @error: (nullable): return location for what is wrong
+ *
+ * Whether everything that is said in it has been spoken by tools/make-voices.py, and nobody
+ * talks while somebody else does.
+ *
+ * Returns: %FALSE with @error set when that is not so
+ */
+gboolean
+lcy_chapter_check_voices(
+	LcyChapter  *self,
+	GError     **error
+);
+
+/**
  * lcy_chapter_get_subtitle:
  * @self: a chapter
  * @time: seconds of the chapter

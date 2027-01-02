@@ -48,3 +48,17 @@ Single trees and stones are thrown by =tools/scatter.sh=: it prints the =points=
 ** Corn
 
 Rows of the =maize= species of the engine, 0.8 m apart, on both sides of the track in =farm.landscape.yaml=. =lcy_stage_step()= tells the landscape where people are, so stalks give way to them; those that were trodden down stay down.
+
+** Beside a track
+
+Branches bend, snap and fall when a car goes through them (=plants-give= of =landscape3d=), and =dead-limbs= says how many are dry and snap at once. That only shows where something grows into the track:
+
+- =lane-spruce.tree.yaml= is a wide young spruce with limbs down to the knee. Its trunk stands 2.6 to 3.2 m from the middle of a track, which leaves half a metre beside the truck.
+- Bushes stand from 1.5 m on; they give way.
+- =shrub.tree.yaml= is what grows knee high under trees.
+
+=tools/scatter.sh --along= throws them along a line. Keep them away from where a fixed camera looks. =G_MESSAGES_DEBUG=all librecounty --chapter lake --report= says where a limb breaks and how thick it was: 13 along the lake, up to 82 mm, and the truck keeps its pace. Measure it with =--film= and =--report= together: that is the stage that films have, and a limb more or less falls otherwise there.
+
+** How a room sounds
+
+The air does not know what a wall weighs: without an =air-surface3d= it takes every wall for plaster. =tools/make-places.py= gives the bunker walls that swallow as much as the bedding, boxes and clothes in it would, which have no bodies that the air could see. Before that nobody could be understood down there.

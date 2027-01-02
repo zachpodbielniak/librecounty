@@ -132,12 +132,20 @@ nodes:
             - {kind: box, half_extents: [0.1339, 0.175, 0.75], offset: [-0.6397, 0.1829, 0]}
             - {kind: box, half_extents: [0.1339, 0.175, 0.75], offset: [-0.3818, 0.0039, 0]}
             - {kind: box, half_extents: [0.1339, 0.175, 0.75], offset: [-0.1239, -0.175, 0]}
+            - {kind: box, half_extents: [4, 0.15, 2.4], offset: [4, -0.15, 0]}
+        components:
+          - {type: weight3d, props: {made-of: "concrete"}}
+      - name: bunker-body-2
+        guid: 4b4670a9-a1ba-51a0-8c8d-c2f75a980e22
+        transform: {location: [0, 0, 0]}
+        physics:
+          body: static
+          shapes:
             - {kind: box, half_extents: [3.7, 3.15, 0.1], offset: [-3.7, 2.85, -0.85]}
             - {kind: box, half_extents: [3.7, 3.15, 0.1], offset: [-3.7, 2.85, 0.85]}
             - {kind: box, half_extents: [0.1, 1.5, 0.95], offset: [-7.5, 4.5, 0]}
             - {kind: box, half_extents: [1.5, 0.1, 0.95], offset: [-5.9, 5.65, 0]}
             - {kind: box, half_extents: [2.535, 0.1, 0.95], offset: [-2.185, 4.2, 0], rotation: [0, 0, -34.7212]}
-            - {kind: box, half_extents: [4, 0.15, 2.4], offset: [4, -0.15, 0]}
             - {kind: box, half_extents: [4, 0.125, 2.4], offset: [4, 2.575, 0]}
             - {kind: box, half_extents: [0.1, 1.225, 1.025], offset: [-0.1, 1.225, -1.575]}
             - {kind: box, half_extents: [0.1, 0.045, 0.55], offset: [-0.1, 2.405, 0]}
@@ -146,9 +154,10 @@ nodes:
             - {kind: box, half_extents: [4, 1.225, 0.1], offset: [4, 1.225, -2.5]}
             - {kind: box, half_extents: [4, 1.225, 0.1], offset: [4, 1.225, 2.5]}
         components:
-          - {type: weight3d, props: {made-of: "concrete"}}
-      - name: bunker-body-2
-        guid: 4b4670a9-a1ba-51a0-8c8d-c2f75a980e22
+          - {type: weight3d, props: {made-of: "concrete-block"}}
+          - {type: air-surface3d, props: {material: mineral-wool}}
+      - name: bunker-body-3
+        guid: 43c3f13a-061c-5a27-9f40-74bdcb24480b
         transform: {location: [0, 0, 0]}
         physics:
           body: static

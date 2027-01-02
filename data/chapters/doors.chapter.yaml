@@ -1,0 +1,20 @@
+# doors.chapter.yaml - to look at how people get into cars and out again
+#
+# Copyright 2027 Zach Podbielniak
+# SPDX-License-Identifier: AGPL-3.0-or-later
+level: levels/doors.rlevel
+length: 20
+fade_in: 0
+fade_out: 0
+people:
+  - {name: Survivor, faction: wayfarers, mind: led}
+  - {name: Mara, faction: wayfarers, mind: led}
+cues:
+  # he goes to the left door of the truck, she round the other car to hers
+  - {at: 0.3, ride: Survivor, car: Truck}
+  - {at: 0.3, ride: Mara, car: Lead, seat: seat-right}
+  - {at: 11, ride: Survivor}
+  - {at: 11, ride: Mara}
+cameras:
+  - {from: 0, kind: fixed, eye: [-2.6, 1.7, -4.6], to: [0.3, 1.0, -1.1], fov: 46}
+  - {from: 10, kind: fixed, eye: [3.2, 1.7, -3.9], to: [0.2, 1.0, -1.1], fov: 46}

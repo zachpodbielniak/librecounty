@@ -1,9 +1,9 @@
-# earth.texture.yaml - examples/photoreal-game.c
+# earth.texture.yaml - the floor of a forest
 #
-# Copyright 2026 Zach Podbielniak
+# Copyright 2026-2027 Zach Podbielniak
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
-# Trodden earth with small stones and leaves.
+# Trodden earth of examples/photoreal-game.c, with moss and brown needles and fewer stones.
 version: 1
 name: earth
 seed: 44
@@ -14,13 +14,19 @@ nodes:
   - {id: here, type: position}
   - {id: clods, type: fbm, params: {octaves: 6, seed: 5}, inputs: {position: here.position, scale: 5}}
   - {id: stones, type: cellular, params: {seed: 6}, inputs: {position: here.position, scale: 16}}
-  - {id: some, type: smoothstep, inputs: {edge0: 0.80, edge1: 0.84, x: stones.id}}
+  - {id: some, type: smoothstep, inputs: {edge0: 0.90, edge1: 0.93, x: stones.id}}
   - {id: round, type: smoothstep, inputs: {edge0: 0.06, edge1: 0.2, x: stones.edge}}
   - {id: pebble, type: mul, inputs: {a: some.out, b: round.out}}
   - id: tone
     type: ramp
-    params: {stops: [{at: 0.2, color: "#3a2d20"}, {at: 0.5, color: "#5c4833"}, {at: 0.75, color: "#78614a"}]}
+    params: {stops: [{at: 0.2, color: "#2a2318"}, {at: 0.5, color: "#453a29"}, {at: 0.75, color: "#5d4f39"}]}
     inputs: {t: clods.out}
-  - {id: skin, type: blend, inputs: {a: tone.rgb, b: "#8b8478", t: pebble.out}}
+  - {id: patches, type: fbm, params: {octaves: 4, seed: 21}, inputs: {position: here.position, scale: 2}}
+  - {id: moss, type: smoothstep, inputs: {edge0: 0.50, edge1: 0.70, x: patches.out}}
+  - {id: green, type: blend, inputs: {a: tone.rgb, b: "#363c1e", t: moss.out}}
+  - {id: needles, type: cellular, params: {seed: 31}, inputs: {position: here.position, scale: 44}}
+  - {id: thin, type: smoothstep, inputs: {edge0: 0.62, edge1: 0.70, x: needles.id}}
+  - {id: litter, type: blend, inputs: {a: green.out, b: "#6b5334", t: thin.out}}
+  - {id: skin, type: blend, inputs: {a: litter.out, b: "#8b8478", t: pebble.out}}
   - {id: high, type: lerp, inputs: {a: clods.out, b: 1.0, t: pebble.out}}
   - {id: out, type: pbr_output, inputs: {albedo: skin.out, roughness: 0.95, height: high.out}}

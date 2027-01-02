@@ -13,6 +13,9 @@
 
 #include "lcy-config.h"
 
+/* steps until cars have come to rest on their tires */
+#define SETTLES (150u)
+
 typedef enum
 {
 	CUE_SET,        /* a property of a component, or of an entity */
@@ -129,6 +132,7 @@ typedef struct
 	gfloat      fov;
 	gboolean    looks;      /* a fixed one that turns after @of */
 	gboolean    glasses;    /* through binoculars */
+	gfloat      drift[3];   /* metres a second that a fixed one is moved with */
 } Camera;
 
 typedef struct
@@ -137,6 +141,9 @@ typedef struct
 	gdouble  until;
 	gchar   *who;
 	gchar   *says;
+	LcyMood  mood;
+	gboolean radio;
+	LcyVoice *voice;        /* NULL when nobody has spoken it yet */
 } Line;
 
 struct _LcyChapter
@@ -168,6 +175,8 @@ struct _LcyChapter
 	gfloat     eye[3];
 	gfloat     target[3];
 	gboolean   begun;
+	gboolean  settled;      /* the cues of its beginning have been played */
+	gfloat    near;         /* part of its way that a camera is behind somebody */
 };
 
 G_DEFINE_FINAL_TYPE (LcyChapter, lcy_chapter, G_TYPE_OBJECT)
@@ -249,6 +258,7 @@ line_clear(
 ){
 	g_free (((Line *)data)->who);
 	g_free (((Line *)data)->says);
+	g_clear_object (&((Line *)data)->voice);
 }
 
 static void
@@ -625,7 +635,7 @@ read_cue(
 	g_auto(GStrv) parts = NULL;
 
 	memset (&cue, 0, sizeof cue);
-	if (!has_only (mapping, "at set tires lamps to kpa order go pace follow look low ready fights searches points wake noise reach ride car seat light air rate play name stop from type on keys open close", place, error))
+	if (!has_only (mapping, "at set tires lamps to kpa order go pace follow look low ready fights searches points wake noise reach ride car seat hurried light air rate play name stop from type on keys open close", place, error))
 		return FALSE;
 	if (!get_number (mapping, "at", &cue.at) || cue.at < 0.0)
 		return complain (error, place, "at is a number of seconds");
@@ -703,6 +713,7 @@ read_cue(
 		cue.entity = g_strdup (what);
 		cue.value = g_strdup (get_text (mapping, "car"));
 		cue.property = g_strdup (get_text (mapping, "seat"));
+		cue.number = get_flag (mapping, "hurried") ? (gdouble)LCY_RIDE_HURRIES : cue.at <= 0.0 ? (gdouble)LCY_RIDE_AT_ONCE : (gdouble)LCY_RIDE_CALMLY;
 		g_array_append_val (self->cues, cue);
 		return TRUE;
 	}
@@ -763,7 +774,7 @@ read_camera(
 	gdouble      fov;
 
 	memset (&camera, 0, sizeof camera);
-	if (!has_only (mapping, "from kind of eye to fov looks glasses", place, error))
+	if (!has_only (mapping, "from kind of eye to fov looks glasses drift", place, error))
 		return FALSE;
 	kind = get_text (mapping, "kind");
 	if (g_strcmp0 (kind, "chase") == 0)
@@ -785,6 +796,8 @@ read_camera(
 		return complain (error, place, "from is a number of seconds");
 	if (!get_number (mapping, "fov", &fov) || fov < 2.0 || fov > 120.0)
 		return complain (error, place, "fov is a number from 2 to 120");
+	if (yaml_mapping_has_member (mapping, "drift") && !get_point (mapping, "drift", camera.drift))
+		return complain (error, place, "drift is three numbers, metres a second");
 	if (!get_point (mapping, "eye", camera.eye) || !get_point (mapping, "to", camera.to))
 		return complain (error, place, "eye and to are three numbers each");
 	camera.fov = (gfloat)fov;
@@ -809,8 +822,21 @@ read_line(
 	Line line;
 
 	memset (&line, 0, sizeof line);
-	if (!has_only (mapping, "from until who says", place, error))
+	if (!has_only (mapping, "from until who says mood radio", place, error))
 		return FALSE;
+	line.mood = LCY_MOOD_CALM;
+	if (get_text (mapping, "mood") != NULL)
+	{
+		const gchar *const moods[] = { "low", "calm", "tense", "shout" };
+		guint              i;
+
+		for (i = 0; i < G_N_ELEMENTS (moods) && g_strcmp0 (get_text (mapping, "mood"), moods[i]) != 0; i++)
+			;
+		if (i == G_N_ELEMENTS (moods))
+			return complain (error, place, "mood is low, calm, tense or shout");
+		line.mood = (LcyMood)i;
+	}
+	line.radio = get_flag (mapping, "radio");
 	if (!get_number (mapping, "from", &line.from) || !get_number (mapping, "until", &line.until) || line.until <= line.from)
 		return complain (error, place, "from and until are seconds, one after the other");
 	if (get_text (mapping, "says") == NULL)
@@ -1075,7 +1101,7 @@ do_cue(
 			g_set_error (error, LCY_CONFIG_ERROR, LCY_CONFIG_ERROR_KEY, "%s cannot ride in %s: one of them is not here", cue->entity, cue->value != NULL ? cue->value : "nothing");
 			return FALSE;
 		}
-		lcy_actor_ride (actor, entity, cue->property);
+		lcy_actor_ride (actor, entity, cue->property, (LcyRideManner)(gint)cue->number);
 		return TRUE;
 	}
 	if (cue->kind == CUE_ORDER || cue->kind == CUE_WAKE || cue->kind == CUE_NOISE)
@@ -1282,6 +1308,84 @@ fill_tires(
 	}
 }
 
+static gboolean
+is_for_player(
+	LcyChapter *self,
+	const Cue  *cue
+);
+
+/* Whether a cue says how things are at the beginning, and not what happens then. */
+static gboolean
+is_beginning(
+	const Cue *cue
+){
+	return cue->at <= 0.0 && (cue->kind == CUE_TIRES || cue->kind == CUE_LAMPS || cue->kind == CUE_RIDE
+	                          || (cue->kind == CUE_SET && g_strcmp0 (cue->component, "motor-driver3d") != 0));
+}
+
+/*
+ * Before a chapter begins its cars come to rest on their tires, and whoever rides in them
+ * sits there.  Nobody hears that or sees it, and nobody of the session thinks meanwhile.
+ */
+static gboolean
+settle(
+	LcyChapter  *self,
+	LcyStage    *stage,
+	GError     **error
+){
+	LrgWorld3D   *world = lcy_stage_get_world (stage);
+	LrgEntity3D  *air = lrg_world3d_find_by_name (world, "Air");
+	LrgComponent *sound = air != NULL ? lrg_entity3d_get_component (air, LRG_TYPE_AIR_SOUND_COMPONENT) : NULL;
+	gboolean      good = TRUE;
+	guint         i;
+
+	if (sound != NULL)
+		lrg_component_set_enabled (sound, FALSE);
+	/* what cues do to tires and lamps is there after the first step */
+	lrg_world3d_step (world, LCY_STEP);
+	for (i = 0; i < self->cues->len && good; i++)
+		if (is_beginning (&g_array_index (self->cues, Cue, i)) && !is_for_player (self, &g_array_index (self->cues, Cue, i)))
+			good = do_cue (&g_array_index (self->cues, Cue, i), stage, error);
+	for (i = 0; i < SETTLES && good; i++)
+		lrg_world3d_step (world, LCY_STEP);
+	if (sound != NULL)
+		lrg_component_set_enabled (sound, TRUE);
+	self->settled = TRUE;
+	return good;
+}
+
+/* All that is said in it, while the level loads: nothing is read while it plays. */
+void
+lcy_chapter_load_voices(
+	LcyChapter *self
+){
+	g_autofree gchar *data = NULL;
+	guint             i;
+
+	g_return_if_fail (LCY_IS_CHAPTER (self));
+
+	data = lcy_data_folder ();
+
+	for (i = 0; data != NULL && i < self->lines->len; i++)
+	{
+		Line             *line = &g_array_index (self->lines, Line, i);
+		g_autofree gchar *path = NULL;
+
+		if (line->who == NULL || line->voice != NULL)
+			continue;
+		path = lcy_voice_find_path (data, line->who, line->says);
+		line->voice = lcy_voice_new_from_file (path);
+		if (line->voice == NULL)
+		{
+			g_debug ("nobody has spoken %s", path);
+			continue;
+		}
+		lcy_voice_set_radio (line->voice, line->radio);
+		/* words stay as long as they are spoken */
+		line->until = MAX (line->until, line->from + lcy_voice_get_length (line->voice) + 0.25);
+	}
+}
+
 gboolean
 lcy_chapter_populate(
 	LcyChapter  *self,
@@ -1295,8 +1399,9 @@ lcy_chapter_populate(
 
 	g_return_val_if_fail (LCY_IS_CHAPTER (self) && LCY_IS_STAGE (stage) && LCY_IS_RULES (rules), FALSE);
 
+	lcy_chapter_load_voices (self);
 	if (self->roles->len == 0)
-		return TRUE;
+		return settle (self, stage, error);
 	session = lcy_session_new (lcy_stage_get_world (stage), rules, seed);
 	for (i = 0; i < self->roles->len; i++)
 	{
@@ -1356,7 +1461,7 @@ lcy_chapter_populate(
 		(void)g_signal_connect_data (session, "key-pressed", G_CALLBACK (on_key_pressed), listening, listening_free, (GConnectFlags)0);
 	}
 	lcy_stage_set_session (stage, session);
-	return TRUE;
+	return settle (self, stage, error);
 }
 
 void
@@ -1500,7 +1605,7 @@ lcy_chapter_play(
 		const Cue *cue;
 
 		cue = &g_array_index (self->cues, Cue, i);
-		if (cue->at < from || cue->at >= to || is_for_player (self, cue))
+		if (cue->at < from || cue->at >= to || is_for_player (self, cue) || (self->settled && is_beginning (cue)))
 			continue;
 		if (cue->kind == CUE_AIR)
 		{
@@ -1513,6 +1618,14 @@ lcy_chapter_play(
 		}
 		else if (!do_cue (cue, stage, error))
 			return FALSE;
+	}
+	for (i = 0; i < self->lines->len; i++)
+	{
+		const Line *line = &g_array_index (self->lines, Line, i);
+
+		if (line->from >= from && line->from < to && line->who != NULL)
+			lcy_stage_say (stage, line->who, line->says, line->voice, line->mood, line->radio,
+			               line->voice != NULL ? lcy_voice_get_length (line->voice) : line->until - line->from);
 	}
 	fill_tires (self, stage, to > from ? to - from : 1.0 / 60.0);
 	return TRUE;
@@ -1529,6 +1642,39 @@ ease(
 	gdouble time
 ){
 	return (gfloat)(1.0 - exp (-delta / time));
+}
+
+/*
+ * A camera behind somebody comes nearer when a wall or a car is between them, at once, and
+ * goes back slowly.  How much of its way is left is what @self->near remembers.
+ */
+static void
+keep_in_sight(
+	LcyChapter   *self,
+	LcyStage     *stage,
+	LrgEntity3D  *entity,
+	const gfloat *m,
+	gboolean      cut,
+	gdouble       delta,
+	gfloat       *eye
+){
+	LrgDynamicsWorld *physics = lrg_world3d_get_physics (lcy_stage_get_world (stage));
+	gfloat            from[3] = { m[12], m[13] + 1.55f, m[14] };
+	gfloat            way[3];
+	gfloat            part = 1.0f;
+	LrgRayHit         hit;
+	guint             k;
+
+	/* a car fills its own picture, and nothing stands that near to it */
+	if (physics == NULL || lrg_entity3d_get_component (entity, LRG_TYPE_PERSON_COMPONENT) == NULL)
+		return;
+	for (k = 0; k < 3; k++)
+		way[k] = eye[k] - from[k];
+	if (lrg_dynamics_world_raycast (physics, from, way, 1.18f, LRG_PHYSICS_LAYERS_ALL, LRG_PHYSICS_NO_BODY, &hit))
+		part = CLAMP (hit.fraction - 0.18f, 0.25f, 1.0f);
+	self->near = cut || part < self->near ? part : self->near + (part - self->near) * ease (delta, 0.5);
+	for (k = 0; k < 3; k++)
+		eye[k] = from[k] + self->near * way[k];
 }
 
 void
@@ -1562,7 +1708,12 @@ lcy_chapter_look(
 		lrg_entity3d_get_world_matrix (entity, m);
 	if (camera->kind == CAMERA_FIXED)
 	{
-		memcpy (eye, camera->eye, sizeof eye);
+		/* somebody holds it: it is never quite still, and least of all with a long lens */
+		const gfloat t = (gfloat)time;
+
+		for (k = 0; k < 3; k++)
+			eye[k] = camera->eye[k] + camera->drift[k] * (gfloat)(time - camera->from)
+			         + 0.0045f * (sinf (0.83f * t + 1.7f * (gfloat)k) + 0.6f * sinf (1.97f * t + 2.9f * (gfloat)k));
 		for (k = 0; k < 3; k++)
 			target[k] = camera->looks ? m[12 + k] + camera->to[k] : camera->to[k];
 		/* somebody who turns a camera by hand is a little late */
@@ -1600,6 +1751,8 @@ lcy_chapter_look(
 	}
 	memcpy (self->eye, eye, sizeof eye);
 	memcpy (self->target, target, sizeof target);
+	if (camera->kind == CAMERA_CHASE && entity != NULL)
+		keep_in_sight (self, stage, entity, m, cut, delta, eye);
 	memcpy (view->eye, eye, sizeof eye);
 	memcpy (view->target, target, sizeof target);
 	view->fov = camera->fov;
@@ -1667,6 +1820,39 @@ lcy_chapter_get_darkness(
 	if (self->fades_out > 0.0)
 		light = MIN (light, (self->length - time) / self->fades_out);
 	return 1.0f - smooth ((gfloat)CLAMP (light, 0.0, 1.0));
+}
+
+gboolean
+lcy_chapter_check_voices(
+	LcyChapter  *self,
+	GError     **error
+){
+	guint i;
+	guint k;
+
+	g_return_val_if_fail (LCY_IS_CHAPTER (self), FALSE);
+
+	for (i = 0; i < self->lines->len; i++)
+	{
+		const Line *line = &g_array_index (self->lines, Line, i);
+
+		if (line->who != NULL && line->voice == NULL)
+		{
+			g_set_error (error, LCY_CONFIG_ERROR, LCY_CONFIG_ERROR_VALUE, "nobody has spoken \"%s\" for %s yet: make voices", line->says, line->who);
+			return FALSE;
+		}
+		for (k = 0; k < i; k++)
+		{
+			const Line *other = &g_array_index (self->lines, Line, k);
+
+			if (line->from < other->until && other->from < line->until)
+			{
+				g_set_error (error, LCY_CONFIG_ERROR, LCY_CONFIG_ERROR_VALUE, "\"%s\" and \"%s\" are said at the same time", other->says, line->says);
+				return FALSE;
+			}
+		}
+	}
+	return TRUE;
 }
 
 const gchar *

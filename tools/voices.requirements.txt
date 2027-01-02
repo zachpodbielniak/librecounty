@@ -1,0 +1,10 @@
+# tools/make-voices.py; Python 3.11.  None of it is needed to build or to play.
+chatterbox-tts==0.1.7
+faster-whisper==1.2.1
+kokoro==0.9.4
+numpy==1.26.4
+pyyaml==6.0.5
+setuptools==80.10.2
+soundfile==0.14.0
+torch==2.6.0
+torchaudio==2.6.0
